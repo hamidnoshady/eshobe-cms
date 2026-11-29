@@ -27,7 +27,7 @@ const mintOnCreate: CollectionBeforeValidateHook = ({ data, operation, req }) =>
   // never accepted as input. `req.context` hands the one-time raw value to the
   // issuing endpoint; nothing else ever sees it.
   const { raw, hash, prefix } = generateApiKey()
-  req.context.eshobeIssuedApiKey = raw
+  req.context.bizamizIssuedApiKey = raw
 
   return { ...data, keyHash: hash, keyPrefix: prefix }
 }

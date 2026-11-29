@@ -20,7 +20,7 @@ export const themeArtifactRegistrationEndpoint: Endpoint = {
   path: '/platform/theme-packages/:id/artifacts',
   method: 'post',
   handler: async (req) => {
-    // HMAC callbacks do not use an Eshobe bearer token. If one is supplied, still
+    // HMAC callbacks do not use a Bizamiz bearer token. If one is supplied, still
     // enforce the platform boundary so a site-scoped key cannot probe this route.
     if (req.headers.get('authorization')) {
       const denied = await requireOperator(req)

@@ -18,13 +18,13 @@ import { decryptStorageSecret, encryptStorageSecret, fingerprintStorageSecret, i
  *    sort order at the moment it matters.
  */
 
-export const STORAGE_SECRET_READ_CONTEXT_KEY = 'eshobeStorageSecretRead'
+export const STORAGE_SECRET_READ_CONTEXT_KEY = 'bizamizStorageSecretRead'
 
 /** Allows self-test / scheduled health jobs to write derived health columns. */
-export const STORAGE_HEALTH_WRITE_CONTEXT_KEY = 'eshobeStorageHealthWrite'
+export const STORAGE_HEALTH_WRITE_CONTEXT_KEY = 'bizamizStorageHealthWrite'
 
 /** Patch object merged in `mergeContextStorageHealth` (after field access). */
-export const STORAGE_HEALTH_PATCH_CONTEXT_KEY = 'eshobeStorageHealthPatch'
+export const STORAGE_HEALTH_PATCH_CONTEXT_KEY = 'bizamizStorageHealthPatch'
 
 type StorageConnectionData = {
   clearCredentials?: unknown

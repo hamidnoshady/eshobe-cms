@@ -51,9 +51,9 @@ const StatLink: React.FC<{ href: string; label: string; value: number | string }
   label,
   value,
 }) => (
-  <a className="eshobe-card" href={href}>
-    <span className="eshobe-card__value">{typeof value === 'number' ? fa(value) : value}</span>
-    <span className="eshobe-card__label">{label}</span>
+  <a className="bizamiz-card" href={href}>
+    <span className="bizamiz-card__value">{typeof value === 'number' ? fa(value) : value}</span>
+    <span className="bizamiz-card__label">{label}</span>
   </a>
 )
 
@@ -64,7 +64,7 @@ const Action: React.FC<{ external?: boolean; href: string; label: string; primar
   primary,
 }) => (
   <a
-    className={`eshobe-action${primary ? ' eshobe-action--primary' : ''}`}
+    className={`bizamiz-action${primary ? ' bizamiz-action--primary' : ''}`}
     href={href}
     rel={external ? 'noreferrer' : undefined}
     target={external ? '_blank' : undefined}
@@ -74,14 +74,14 @@ const Action: React.FC<{ external?: boolean; href: string; label: string; primar
 )
 
 const Section: React.FC<{ children: React.ReactNode; title: string }> = ({ children, title }) => (
-  <section className="eshobe-section">
-    <h3 className="eshobe-section__title">{title}</h3>
+  <section className="bizamiz-section">
+    <h3 className="bizamiz-section__title">{title}</h3>
     {children}
   </section>
 )
 
 const Chip: React.FC<{ children: React.ReactNode; tone?: 'ok' | 'warn' }> = ({ children, tone }) => (
-  <span className={`eshobe-chip${tone ? ` eshobe-chip--${tone}` : ''}`}>{children}</span>
+  <span className={`bizamiz-chip${tone ? ` bizamiz-chip--${tone}` : ''}`}>{children}</span>
 )
 
 const SLOT_STATE_LABEL: Record<ThemeSlotRow['state'], string> = {
@@ -239,15 +239,15 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
   }
 
   return (
-    <div className="eshobe-stack">
-      <header className="eshobe-hero">
-        <h2 className="eshobe-hero__title">{site?.name ? `مدیریت ${site.name}` : 'مدیریت سایت'}</h2>
-        <div className="eshobe-hero__meta">
+    <div className="bizamiz-stack">
+      <header className="bizamiz-hero">
+        <h2 className="bizamiz-hero__title">{site?.name ? `مدیریت ${site.name}` : 'مدیریت سایت'}</h2>
+        <div className="bizamiz-hero__meta">
           <Chip tone={site?.status === 'active' || !site?.status ? 'ok' : 'warn'}>{lifecycleLabel}</Chip>
           <Chip>{shop ? 'فروشگاهی' : site?.type === 'portfolio' ? 'نمونه‌کار' : 'کسب‌وکار'}</Chip>
           {site?.domain ? (
             <Chip tone={site.domainVerified ? 'ok' : 'warn'}>
-              <span className="eshobe-ltr">{String(site.domain)}</span>
+              <span className="bizamiz-ltr">{String(site.domain)}</span>
               {` — ${statusLabel}`}
             </Chip>
           ) : (
@@ -260,7 +260,7 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
       </header>
 
       {warnings.length > 0 ? (
-        <section className="eshobe-section">
+        <section className="bizamiz-section">
           {warnings.map((warning) => (
             <div className="banner banner--type-warning" key={warning} style={{ margin: 0 }}>
               {warning}
@@ -270,7 +270,7 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
       ) : null}
 
       <Section title="دسترسی سریع">
-        <div className="eshobe-actions">
+        <div className="bizamiz-actions">
           {quickActions.map((action) => (
             <Action
               href={
@@ -290,7 +290,7 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
       </Section>
 
       <Section title="یک نگاه به سایت">
-        <div className="eshobe-grid">
+        <div className="bizamiz-grid">
           {statLinks.map((stat: DashboardStat) => (
             <StatLink
               href={entityHref(adminRoute, stat.entity)}
@@ -304,7 +304,7 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
 
       {store ? (
         <Section title="فروشگاه">
-          <div className="eshobe-grid">
+          <div className="bizamiz-grid">
             <StatLink
               href={ordersHref}
               label="سفارش‌های در انتظار پرداخت"
@@ -320,19 +320,19 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
 
       {theme && theme.rows.length > 0 ? (
         <Section title={`محتوای پوسته — ${theme.name}`}>
-          <ul className="eshobe-list">
+          <ul className="bizamiz-list">
             {theme.rows.map((row) => (
-              <li className="eshobe-list__row" key={row.key}>
-                <div className="eshobe-list__main">
-                  <span className="eshobe-list__label">{row.label}</span>
-                  <span className="eshobe-list__hint">
+              <li className="bizamiz-list__row" key={row.key}>
+                <div className="bizamiz-list__main">
+                  <span className="bizamiz-list__label">{row.label}</span>
+                  <span className="bizamiz-list__hint">
                     {row.title ?? (row.required && row.state !== 'bound' ? 'الزامی' : '—')}
                   </span>
                 </div>
                 <Chip tone={row.state === 'bound' ? 'ok' : row.required ? 'warn' : undefined}>
                   {SLOT_STATE_LABEL[row.state]}
                 </Chip>
-                <div className="eshobe-list__links">
+                <div className="bizamiz-list__links">
                   {row.extra ? <a href={row.extra.href}>{row.extra.label}</a> : null}
                   <a href={row.href}>{row.linkLabel}</a>
                 </div>
@@ -344,9 +344,9 @@ const CustomerDashboard: React.FC<Props> = async ({ payload, permissions, user }
 
       {panelGroups.map((group) => (
         <Section key={group.label} title={group.label}>
-          <div className="eshobe-links">
+          <div className="bizamiz-links">
             {group.entities.map((entity) => (
-              <a className="eshobe-link" href={entityHref(adminRoute, entity)} key={entity.slug}>
+              <a className="bizamiz-link" href={entityHref(adminRoute, entity)} key={entity.slug}>
                 {collectionLabel(entity.slug, entity.label)}
               </a>
             ))}

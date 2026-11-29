@@ -44,7 +44,7 @@ export const migrationSourceField = ({ optional = false }: { optional?: boolean 
   label: 'منشأ و مهاجرت',
   admin: {
     description:
-      'رد مبدأ این سند. برای محتوای ساخته‌شده در همین‌جا سامانه «ای‌شوب» می‌ماند؛ رکورد مهاجر، شناسه و نشانی اصلی وردپرس/ووکامرس را این‌جا نگه می‌دارد تا ورود مجدد بدون تکرار و قابل تطبیق باشد.',
+      'رد مبدأ این سند. برای محتوای ساخته‌شده در همین‌جا سامانه «بیزامیز» می‌ماند؛ رکورد مهاجر، شناسه و نشانی اصلی وردپرس/ووکامرس را این‌جا نگه می‌دارد تا ورود مجدد بدون تکرار و قابل تطبیق باشد.',
     // Provenance belongs to the import engine, not the editor. It is still
     // read through the admin's data layer so `MigrationDetails` can show it.
     hidden: true,
@@ -72,7 +72,7 @@ export const migrationSourceField = ({ optional = false }: { optional?: boolean 
           defaultValue: 'eshobe',
           index: true,
           options: [
-            { label: 'ای‌شوب (بومی)', value: 'eshobe' },
+            { label: 'بیزامیز (بومی)', value: 'eshobe' },
             { label: 'وردپرس', value: 'wordpress' },
             { label: 'ووکامرس', value: 'woocommerce' },
             { label: 'سامانه دیگر', value: 'other' },

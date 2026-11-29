@@ -31,7 +31,7 @@ test.describe('deployment routes over HTTP', () => {
   let acmeId: string
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
+    admin = await login('admin@bizamiz.test')
     anonymous = await request.newContext({ baseURL: base })
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
@@ -115,10 +115,10 @@ test.describe('deployment routes over HTTP', () => {
     expect(Array.isArray(body.fields)).toBe(true)
     expect(JSON.stringify(body)).not.toContain('enc:')
 
-    const owner = await login('acme@eshobe.test')
+    const owner = await login('acme@bizamiz.test')
     expect((await owner.get(`/api/site-theme-settings/current?site=${acmeId}`)).status()).toBe(200)
 
-    const otherOwner = await login('shop@eshobe.test')
+    const otherOwner = await login('shop@bizamiz.test')
     expect((await otherOwner.get(`/api/site-theme-settings/current?site=${acmeId}`)).status()).toBe(403)
     expect((await withSiteKey.get(`/api/site-theme-settings/current?site=${acmeId}`)).status()).toBe(403)
     expect((await anonymous.get(`/api/site-theme-settings/current?site=${acmeId}`)).status()).toBe(403)
@@ -128,7 +128,7 @@ test.describe('deployment routes over HTTP', () => {
 test.describe('the deployment and theme-settings tabs', () => {
   test('render for an operator', async ({ page }) => {
     await page.goto(`${base}/admin/login`)
-    await page.locator('#field-email').fill('admin@eshobe.test')
+    await page.locator('#field-email').fill('admin@bizamiz.test')
     await page.locator('#field-password').fill('test1234')
     await page.locator('form button[type="submit"]').click()
     await page.waitForURL(/\/admin(\?|$)/, { timeout: 60_000 })

@@ -18,7 +18,7 @@ browser ──► studio.localhost:3000 ──► CMS (pnpm dev, on the host) �
 |---|---|
 | Coolify stack (`coolify`, `coolify-db`, `coolify-redis`, `coolify-testing-host`, proxy, sentinel) | `D:\Development\coolify-local` — **outside** this repo, git-ignored, its `.env` holds the admin login and `api-token.txt` the API token |
 | Coolify UI | <http://localhost:8000> |
-| CMS | `pnpm dev` → <http://localhost:3000> (the `.claude/launch.json` entry `eshobe-cms`) |
+| CMS | `pnpm dev` → <http://localhost:3000> (the `.claude/launch.json` entry `bizamiz-cms`) |
 | CMS Postgres | `docker compose up -d db` → `127.0.0.1:5433` |
 | A theme on its customer domain | <http://studio.localhost/> (port 80, Traefik) |
 

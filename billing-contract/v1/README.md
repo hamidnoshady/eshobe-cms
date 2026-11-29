@@ -1,7 +1,8 @@
 # billing-contract/v1
 
-Canonical wire shapes between **eshobe-cms** (execution plane) and **cafe-restaurant-pos**
-(central Billing). Namespace: `billing-contract/v1`. Usage source: `eshobe-cms`.
+Canonical wire shapes between **eshobe-cms** (Bizamiz CMS, the execution plane) and
+**cafe-restaurant-pos** (central Billing). Namespace: `billing-contract/v1`. Usage
+source: `eshobe-cms`.
 
 ## Auth (service-to-service)
 

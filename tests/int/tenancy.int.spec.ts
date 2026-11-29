@@ -62,8 +62,8 @@ describe('multi-tenancy', () => {
     payload = await getPayload({ config: await config })
     acme = await site('acme.localhost')
     studio = await site('studio.localhost')
-    acmeOwner = await owner('acme@eshobe.test')
-    acmeEditor = await owner('acme-editor@eshobe.test')
+    acmeOwner = await owner('acme@bizamiz.test')
+    acmeEditor = await owner('acme-editor@bizamiz.test')
 
     const { docs } = await payload.find({
       collection: 'pages',
@@ -501,7 +501,7 @@ describe('multi-tenancy', () => {
 
     it('hides one site’s folders from another site', async () => {
       const parent = await folder('خصوصی')
-      const studioOwner = await owner('studio-naghsh@eshobe.test')
+      const studioOwner = await owner('studio-naghsh@bizamiz.test')
       expect(studioOwner.role).toBe('user')
 
       const { docs } = await payload.find({

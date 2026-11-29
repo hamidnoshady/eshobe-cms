@@ -50,6 +50,6 @@ describe('mintSiteKey', () => {
 
     expect(match.docs[0]?.id).toBe(id)
     // The raw value is handed over once and is not left lying on the request.
-    expect(req.context.eshobeIssuedApiKey).toBeUndefined()
+    expect(req.context.bizamizIssuedApiKey).toBeUndefined()
   })
 })

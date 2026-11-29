@@ -38,7 +38,7 @@ describe('team — platform-admin cannot be self-granted by a customer', () => {
 
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
-    owner = await asUser('acme@eshobe.test')
+    owner = await asUser('acme@bizamiz.test')
     originalName = nameOf(owner)
     // Fixture sanity: a site user is a plain `user`, or the assertion is vacuous.
     expect(roleOf(owner)).toBe('user')
@@ -79,7 +79,7 @@ describe('team — platform-admin cannot be self-granted by a customer', () => {
     // The positive control: a platform admin session may write `role`. Proven by
     // re-writing the operator's own role to its current value (a no-op change that
     // would still be rejected for a customer), so nothing is mutated.
-    const operator = await asUser('admin@eshobe.test')
+    const operator = await asUser('admin@bizamiz.test')
     expect(roleOf(operator)).toBe('platformAdmin')
 
     const saved = await payload.update({

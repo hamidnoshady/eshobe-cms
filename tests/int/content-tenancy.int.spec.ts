@@ -166,8 +166,8 @@ beforeAll(async () => {
   ids.acme = await findSite('acme.localhost')
   ids.studio = await findSite('studio.localhost')
   ids.shop = await findSite('shop.localhost')
-  ids.acmeOwner = String((await findUser('acme@eshobe.test')).id)
-  ids.acmeEditor = String((await findUser('acme-editor@eshobe.test')).id)
+  ids.acmeOwner = String((await findUser('acme@bizamiz.test')).id)
+  ids.acmeEditor = String((await findUser('acme-editor@bizamiz.test')).id)
 
   ids.acmeGenre = await create('taxonomy-definitions', {
     archiveSlug: 'سبک',
@@ -350,7 +350,7 @@ describe('custom content engine tenancy', () => {
   })
 
   it('lets site staff read their own drafts — and only their own', async () => {
-    const owner = await findUser('acme@eshobe.test')
+    const owner = await findUser('acme@bizamiz.test')
     const docs = await readAs('content-entries', owner)
     const titles = docs.map((doc) => doc.title)
 
@@ -359,7 +359,7 @@ describe('custom content engine tenancy', () => {
   })
 
   it('gates publishing to the site owner', async () => {
-    const editor = await findUser('acme-editor@eshobe.test')
+    const editor = await findUser('acme-editor@bizamiz.test')
     const editorReq = await createLocalReq({ user: editor }, payload)
 
     await expect(

@@ -338,8 +338,8 @@ export const MigrationCenterForm: React.FC<{
     if (
       !window.confirm(
         t(
-          'برای کاربران تازه، ایمیل تعیین گذرواژه ای‌شوب ارسال می‌شود؛ گذرواژه وردپرس کپی نمی‌شود. ادامه می‌دهید؟',
-          'New users receive an Eshobe set-password email; no WordPress password is copied. Continue?',
+          'برای کاربران تازه، ایمیل تعیین گذرواژه بیزامیز ارسال می‌شود؛ گذرواژه وردپرس کپی نمی‌شود. ادامه می‌دهید؟',
+          'New users receive a Bizamiz set-password email; no WordPress password is copied. Continue?',
         ),
       )
     ) {
@@ -859,8 +859,8 @@ export const MigrationCenterForm: React.FC<{
         <h2>{t('۵) افراد و حساب‌ها', '5) People & accounts')}</h2>
         <p>
           {t(
-            'گذرواژه یا هش وردپرس هرگز کپی نمی‌شود. مشتری با پیوند یک‌بارمصرف مالکیت رایانامه را ثابت می‌کند و قالب فروشگاه آن نشانه را با حساب خودش مبادله می‌کند؛ کارکنان نیز فقط با انتخاب صریح مالک و ایمیل تعیین گذرواژه ای‌شوب وارد می‌شوند.',
-            'No WordPress password or hash is copied. A customer proves email ownership with a one-time link that the storefront theme exchanges for its own account; staff are added only by explicit owner selection and an Eshobe set-password email.',
+            'گذرواژه یا هش وردپرس هرگز کپی نمی‌شود. مشتری با پیوند یک‌بارمصرف مالکیت رایانامه را ثابت می‌کند و قالب فروشگاه آن نشانه را با حساب خودش مبادله می‌کند؛ کارکنان نیز فقط با انتخاب صریح مالک و ایمیل تعیین گذرواژه بیزامیز وارد می‌شوند.',
+            'No WordPress password or hash is copied. A customer proves email ownership with a one-time link that the storefront theme exchanges for its own account; staff are added only by explicit owner selection and a Bizamiz set-password email.',
           )}
         </p>
 

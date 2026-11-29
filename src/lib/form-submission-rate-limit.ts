@@ -99,7 +99,7 @@ export const rejectPublicFormSubmission = (): never => {
   throw new APIError('Submission was rejected.', 400, undefined, true)
 }
 
-const PUBLIC_FORM_SITE_ASSIGNMENT_API_CONTEXT = 'eshobePublicFormSiteAssignmentAPI'
+const PUBLIC_FORM_SITE_ASSIGNMENT_API_CONTEXT = 'bizamizPublicFormSiteAssignmentAPI'
 
 /**
  * A public form has no logged-in tenant member, but its site is not caller-controlled:

@@ -35,7 +35,7 @@ beforeAll(async () => {
     depth: 0,
     limit: 1,
     overrideAccess: true,
-    where: { email: { equals: 'admin@eshobe.test' } },
+    where: { email: { equals: 'admin@bizamiz.test' } },
   })
   if (!admins[0]) throw new Error('admin missing')
   adminReq = await createLocalReq({ user: { ...admins[0], collection: 'users' } }, payload)

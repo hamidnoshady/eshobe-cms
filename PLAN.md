@@ -1,4 +1,4 @@
-# eshobe-cms — Plan
+# bizamiz-cms — Plan
 
 Multi-tenant website platform on Payload 3: one deployment hosting many customer
 sites (business, portfolio, store), each with its own domain, languages, content
@@ -42,7 +42,7 @@ is an INSERT, not a deploy.
 ### Start from the website template, not from blank
 
 ```bash
-pnpx create-payload-app eshobe-cms -t website
+pnpx create-payload-app bizamiz-cms -t website
 ```
 
 The template already ships Pages, Posts, Media, Categories, 5 layout blocks

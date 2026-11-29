@@ -84,7 +84,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   // The fixture being an accidental platform admin is the one thing that would make
   // every refusal assertion below pass vacuously.
   expect(admin.role).toBe('platformAdmin')
@@ -726,7 +726,7 @@ describe('the theme environment', () => {
     // Encrypted at rest: the raw column, read with the deploy job's own context flag.
     const raw = (await payload.findByID({
       collection: 'site-theme-settings',
-      context: { eshobeDeploySecretRead: true },
+      context: { bizamizDeploySecretRead: true },
       depth: 0,
       id: String(settings.id),
       overrideAccess: true,

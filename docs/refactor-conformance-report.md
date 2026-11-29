@@ -1,4 +1,4 @@
-# ESHOBE CMS — Product-Oriented Refactor: Conformance & Completeness Report
+# BIZAMIZ CMS — Product-Oriented Refactor: Conformance & Completeness Report
 
 Branch `arena/01a0d7ce-eshobe-cms`, baseline `2c2c191`. This report is evidence-based:
 every ✅ points at code and/or a test in this repository. Sandbox-blocked items say so
@@ -72,7 +72,7 @@ No dead code was removed because none was found. Proof of the search:
 
 - No `*.old`/`*.bak`/`*legacy*`/`*deprecated*` files under `src/`.
 - All admin UI components are registered: `OperatorDashboard` + `CustomerDashboard`
-  (`beforeDashboard`), `EshobeNav` → `EshobeNav.client` (`admin.components.Nav`).
+  (`beforeDashboard`), `BizamizNav` → `BizamizNav.client` (`admin.components.Nav`).
   There is exactly one customer experience and one platform experience — no duplicate/legacy UI.
 - Exported symbols of `src/admin/navigation.ts` are all consumed except `adminBase`
   (used only internally) and `ResolvedNavEntity` (a member of the exported

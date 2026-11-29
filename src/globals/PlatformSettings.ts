@@ -25,7 +25,7 @@ export const PlatformSettings: GlobalConfig = {
   },
   admin: {
     description:
-      'رفتار کلی سکو: هویت، سیاست اعمال سقف‌ها، نگهداشت گزارش‌ها و حالت تعمیر. قیمت، اشتراک و صورتحساب مشتری در سکوی اشوبه است، نه اینجا.',
+      'رفتار کلی سکو: هویت، سیاست اعمال سقف‌ها، نگهداشت گزارش‌ها و حالت تعمیر. قیمت، اشتراک و صورتحساب مشتری در پلتفرم بیزامیز است، نه اینجا.',
     group: PLATFORM_GROUPS.operations,
     // Platform-only (`access.read` is `platformAdmin`); keep it out of customer nav.
     hidden: hiddenFromCustomers,
@@ -44,7 +44,7 @@ export const PlatformSettings: GlobalConfig = {
                   name: 'platformName',
                   type: 'text',
                   label: 'نام سکو',
-                  defaultValue: 'اشوبه',
+                  defaultValue: 'بیزامیز',
                   admin: { width: '50', description: 'در ایمیل‌ها و پاسخ API معرفی می‌شود.' },
                 },
                 {
@@ -156,7 +156,7 @@ export const PlatformSettings: GlobalConfig = {
         {
           label: 'بایگانی صورتحساب',
           description:
-            'این مقدارها دیگر صورتحسابی نمی‌سازند. مهلت، مالیات و تمدید را سکوی اشوبه تعیین می‌کند. فیلدها فقط برای بایگانی خواندنی مانده‌اند.',
+            'این مقدارها دیگر صورتحسابی نمی‌سازند. مهلت، مالیات و تمدید را پلتفرم بیزامیز تعیین می‌کند. فیلدها فقط برای بایگانی خواندنی مانده‌اند.',
           fields: [
             {
               type: 'row',
@@ -191,7 +191,7 @@ export const PlatformSettings: GlobalConfig = {
               access: { update: () => false },
               admin: {
                 readOnly: true,
-                description: 'دیگر اجرا نمی‌شود. تمدید و صورتحساب در سکوی اشوبه است.',
+                description: 'دیگر اجرا نمی‌شود. تمدید و صورتحساب در پلتفرم بیزامیز است.',
               },
             },
             {

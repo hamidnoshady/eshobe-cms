@@ -633,7 +633,7 @@ export const mintSiteKey = async (
   // hash is the one that hook stashes on `req.context` — generating a second one here
   // hands the theme a credential that authenticates nothing, and fails only when it
   // reads a draft or calls a key-only route, never on a public read.
-  delete req.context.eshobeIssuedApiKey
+  delete req.context.bizamizIssuedApiKey
 
   const doc = await req.payload.create({
     collection: 'api-keys',
@@ -647,8 +647,8 @@ export const mintSiteKey = async (
     req,
   })
 
-  const raw = req.context.eshobeIssuedApiKey as string | undefined
-  delete req.context.eshobeIssuedApiKey
+  const raw = req.context.bizamizIssuedApiKey as string | undefined
+  delete req.context.bizamizIssuedApiKey
   if (!raw) throw new Error('api-keys: the minting hook did not stash a raw key')
 
   return { id: String((doc as { id: unknown }).id), raw }
@@ -1336,7 +1336,7 @@ const probeHealth = async (url: string): Promise<HealthProbe> => {
     const remaining = budgetMs - (Date.now() - startedAt)
     try {
       const response = await fetch(url, {
-        headers: { 'user-agent': 'eshobe-cms-healthcheck' },
+        headers: { 'user-agent': 'bizamiz-cms-healthcheck' },
         redirect: 'manual',
         signal: AbortSignal.timeout(Math.min(10_000, Math.max(1_000, remaining))),
       })

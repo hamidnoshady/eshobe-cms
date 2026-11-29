@@ -10,7 +10,7 @@ import {
 } from '@/cdn/crypto'
 import { normalizeDomain } from '@/lib/domains'
 
-export const CDN_SECRET_READ_CONTEXT_KEY = 'eshobeCdnSecretRead'
+export const CDN_SECRET_READ_CONTEXT_KEY = 'bizamizCdnSecretRead'
 
 type CredentialData = { apiToken?: unknown }
 type CdnData = {

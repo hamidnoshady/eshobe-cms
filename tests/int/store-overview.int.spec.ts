@@ -52,8 +52,8 @@ describe('store overview (tenant-scoped)', () => {
     payload = await getPayload({ config: await config })
     await site('shop.localhost')
     await site('acme.localhost')
-    shopOwner = await owner('shop@eshobe.test')
-    acmeOwner = await owner('acme@eshobe.test')
+    shopOwner = await owner('shop@bizamiz.test')
+    acmeOwner = await owner('acme@bizamiz.test')
   })
 
   it('summarises the seeded store site', async () => {

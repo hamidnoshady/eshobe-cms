@@ -55,7 +55,7 @@ const modifiers = [{
 }]
 
 const issueKey = async (siteId: string) => {
-  const admin = (await payload.find({ collection: 'users', where: { email: { equals: 'admin@eshobe.test' } }, limit: 1 })).docs[0]!
+  const admin = (await payload.find({ collection: 'users', where: { email: { equals: 'admin@bizamiz.test' } }, limit: 1 })).docs[0]!
   expect(admin.role).toBe('platformAdmin')
   const req = await createLocalReq({
     req: { json: async () => ({ name: 'café integration test', role: 'site', siteId }) } as Partial<PayloadRequest>,

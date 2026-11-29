@@ -19,7 +19,7 @@ import {
  * its name. The explicit door is the `clearCredential` checkbox.
  */
 
-export const PLATFORM_SECRET_READ_CONTEXT_KEY = 'eshobePlatformSecretRead'
+export const PLATFORM_SECRET_READ_CONTEXT_KEY = 'bizamizPlatformSecretRead'
 
 const MASK = '••••••••'
 

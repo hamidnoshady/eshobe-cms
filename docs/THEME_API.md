@@ -1,4 +1,4 @@
-# Eshobe CMS — Theme API Reference
+# Bizamiz CMS — Theme API Reference
 
 **For AI agents and human developers building headless themes (including ecommerce).**
 
@@ -39,7 +39,7 @@
 
 ## 1. Theme Repository Quick Start for an AI Agent
 
-Build a compatible theme repository in this order. Eshobe does **not** require a
+Build a compatible theme repository in this order. Bizamiz does **not** require a
 specific frontend framework; these steps work for Next, Remix, SvelteKit, Astro, a
 plain Node server, or any app that can answer HTTP.
 
@@ -61,7 +61,7 @@ plain Node server, or any app that can answer HTTP.
     such as your page renderer and `/api/revalidate` local.
 12. Add a Dockerfile or build-pack-compatible package scripts.
 13. Push the repository to GitHub.
-14. Register the repository as a Theme in Eshobe CMS.
+14. Register the repository as a Theme in Bizamiz CMS.
 15. Sync the manifest.
 16. Build an immutable GHCR artifact (recommended; CI setup and its three repository
     secrets are in [`theme-artifacts.md`](./theme-artifacts.md)) or let Coolify build from
@@ -1647,7 +1647,7 @@ When prompted to *build a theme*, have the AI run this sequence — don't skip s
 
 **Prompt to give the agent:**
 
-> Build a Persian-first ecommerce theme for Eshobe CMS. Tenant comes from Host or the server-held site API key, never a param. First fetch `/api/site` for the tenant's locales, blocks, currency and theme tokens, render them through `@eshobe/site-runtime` helpers. Before content/404 routing, resolve the tenant's `redirects` server-side with the site API key and answer one permanent 301/308 hop. The store sells with `GET /api/products` (price is integer minor units in site.store.currency — format only via formatPrice); honor `simple|variable|grouped|external`, buy simple/variable products via `POST /api/checkout` with honeypot field `company`, a stable `variation` key for variable products and an optional server-resolved `couponCode`, and render every `order.items` line on the receipt at `/checkout/:id?r=`. Block `productGrid` is the catalogue; other 13 blocks are static. Theme tokens go via themeCss() as body CSS variables; all dates Jalali on fa via formatDate. Never invent a currency conversion — site owns the unit.
+> Build a Persian-first ecommerce theme for Bizamiz CMS. Tenant comes from Host or the server-held site API key, never a param. First fetch `/api/site` for the tenant's locales, blocks, currency and theme tokens, render them through `@eshobe/site-runtime` helpers. Before content/404 routing, resolve the tenant's `redirects` server-side with the site API key and answer one permanent 301/308 hop. The store sells with `GET /api/products` (price is integer minor units in site.store.currency — format only via formatPrice); honor `simple|variable|grouped|external`, buy simple/variable products via `POST /api/checkout` with honeypot field `company`, a stable `variation` key for variable products and an optional server-resolved `couponCode`, and render every `order.items` line on the receipt at `/checkout/:id?r=`. Block `productGrid` is the catalogue; other 13 blocks are static. Theme tokens go via themeCss() as body CSS variables; all dates Jalali on fa via formatDate. Never invent a currency conversion — site owns the unit.
 
 ---
 

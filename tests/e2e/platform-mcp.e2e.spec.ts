@@ -36,8 +36,8 @@ test.describe.serial('platform MCP over Streamable HTTP', () => {
   let platformClient: Client
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
-    acme = await login('acme@eshobe.test')
+    admin = await login('admin@bizamiz.test')
+    acme = await login('acme@bizamiz.test')
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
     const site = sites.docs.find((doc: { domain: string }) => doc.domain === 'acme.localhost')

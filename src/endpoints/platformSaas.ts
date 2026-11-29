@@ -88,7 +88,7 @@ const retiredCommercial = async (req: PayloadRequest): Promise<Response> => {
     {
       commercialAuthority: 'cafe-restaurant-pos',
       message:
-        'مدیریت طرح، اشتراک و صورتحساب در پلتفرم اشوب است. این مسیر در اشوب‌سی‌ام‌اس بازنشسته شده است.',
+        'مدیریت طرح، اشتراک و صورتحساب در پلتفرم بیزامیز است. این مسیر در سیستم مدیریت محتوای بیزامیز بازنشسته شده است.',
       ok: false,
     },
     410,
@@ -513,7 +513,7 @@ export const siteFeatureEndpoint: Endpoint = {
     if (body?.enabled !== false) {
       return json(
         {
-          message: 'روشن‌کردن یک امکان حق تجاری است و فقط از پلتفرم اشوب می‌آید. اینجا فقط نگه‌داشت فنی مجاز است.',
+          message: 'روشن‌کردن یک امکان حق تجاری است و فقط از پلتفرم بیزامیز می‌آید. اینجا فقط نگه‌داشت فنی مجاز است.',
           ok: false,
         },
         409,

@@ -85,7 +85,7 @@ const userByEmail = async (email: string): Promise<User> => {
 /** A customer session. Asserts the fixture is *not* a platform admin, or every refusal below passes vacuously. */
 const reqAs = async (email: string, extra: Partial<PayloadRequest> = {}): Promise<PayloadRequest> => {
   const user = await userByEmail(email)
-  if (email !== 'admin@eshobe.test') expect(user.role).not.toBe('platformAdmin')
+  if (email !== 'admin@bizamiz.test') expect(user.role).not.toBe('platformAdmin')
   return createLocalReq({ req: extra, user: cmsTypedUser(user) }, payload)
 }
 
@@ -169,7 +169,7 @@ beforeAll(async () => {
   })
 
   const issued = await issueApiKeyEndpoint.handler!(
-    await reqAs('admin@eshobe.test', { json: async () => ({ name: 'کلید آکمه (تنظیمات پوسته)', role: 'site', siteId: siteId.acme }) } as Partial<PayloadRequest>),
+    await reqAs('admin@bizamiz.test', { json: async () => ({ name: 'کلید آکمه (تنظیمات پوسته)', role: 'site', siteId: siteId.acme }) } as Partial<PayloadRequest>),
   )
   acmeSiteKey = String(((await issued.json()) as { key?: string }).key ?? '')
 })
@@ -183,7 +183,7 @@ afterAll(async () => {
 
 describe('the settings form a site owner sees', () => {
   it('is generated from the manifest of the theme the site runs — tenant variables only', async () => {
-    const res = await themeSettingsGetEndpoint.handler!(await reqAs('acme@eshobe.test', get(siteId.acme)))
+    const res = await themeSettingsGetEndpoint.handler!(await reqAs('acme@bizamiz.test', get(siteId.acme)))
     expect(res.status).toBe(200)
     const { json } = await bodyOf(res)
 
@@ -196,7 +196,7 @@ describe('the settings form a site owner sees', () => {
   })
 
   it('shows a helpful empty state for a site without a deployable theme', async () => {
-    const res = await themeSettingsGetEndpoint.handler!(await reqAs('shop@eshobe.test', get(siteId.shop)))
+    const res = await themeSettingsGetEndpoint.handler!(await reqAs('shop@bizamiz.test', get(siteId.shop)))
     expect(res.status).toBe(200)
     expect((await bodyOf(res)).json).toMatchObject({ fields: [], package: null })
   })
@@ -205,7 +205,7 @@ describe('the settings form a site owner sees', () => {
 describe('saving', () => {
   it('stores the owner’s answers, the secret encrypted, and never echoes it', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'G-111', MAP_API_KEY: SECRET } })),
+      await reqAs('acme@bizamiz.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'G-111', MAP_API_KEY: SECRET } })),
     )
     expect(res.status).toBe(200)
     const { json, raw } = await bodyOf(res)
@@ -214,7 +214,7 @@ describe('saving', () => {
     expect(json.fields[0]).toMatchObject({ key: 'MAP_API_KEY', set: true })
     expect(json.fields[1]).toMatchObject({ key: 'ANALYTICS_ID', value: 'G-111' })
 
-    const stored = await storedTenantValues(await reqAs('admin@eshobe.test'), siteId.acme, packageId)
+    const stored = await storedTenantValues(await reqAs('admin@bizamiz.test'), siteId.acme, packageId)
     expect(stored.secrets.MAP_API_KEY).toBe(SECRET)
     expect(stored.plain).toEqual({ ANALYTICS_ID: 'G-111' })
     settingsId = String(stored.id)
@@ -224,7 +224,7 @@ describe('saving', () => {
     const asOwner = await payload.find({
       collection: 'site-theme-settings',
       overrideAccess: false,
-      user: await userByEmail('acme@eshobe.test'),
+      user: await userByEmail('acme@bizamiz.test'),
     })
     const asAdmin = await payload.findByID({ collection: 'site-theme-settings', id: settingsId, overrideAccess: true })
     for (const payloadText of [JSON.stringify(asOwner), JSON.stringify(asAdmin)]) {
@@ -236,10 +236,10 @@ describe('saving', () => {
 
   it('treats a blank secret as unchanged', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'G-222', MAP_API_KEY: '' } })),
+      await reqAs('acme@bizamiz.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'G-222', MAP_API_KEY: '' } })),
     )
     expect(res.status).toBe(200)
-    const stored = await storedTenantValues(await reqAs('admin@eshobe.test'), siteId.acme, packageId)
+    const stored = await storedTenantValues(await reqAs('admin@bizamiz.test'), siteId.acme, packageId)
     expect(stored.secrets.MAP_API_KEY).toBe(SECRET)
     expect(stored.plain.ANALYTICS_ID).toBe('G-222')
   })
@@ -253,38 +253,38 @@ describe('saving', () => {
       id: settingsId,
       overrideAccess: true,
     })
-    const stored = await storedTenantValues(await reqAs('admin@eshobe.test'), siteId.acme, packageId)
+    const stored = await storedTenantValues(await reqAs('admin@bizamiz.test'), siteId.acme, packageId)
     expect(stored.secrets.MAP_API_KEY).toBe(SECRET)
   })
 
   it('clears a secret only through the explicit clear list', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ clear: ['MAP_API_KEY'], site: siteId.acme, values: {} })),
+      await reqAs('acme@bizamiz.test', post({ clear: ['MAP_API_KEY'], site: siteId.acme, values: {} })),
     )
     expect(res.status).toBe(200)
     expect((await bodyOf(res)).json.fields[0]).toMatchObject({ key: 'MAP_API_KEY', set: false })
-    const stored = await storedTenantValues(await reqAs('admin@eshobe.test'), siteId.acme, packageId)
+    const stored = await storedTenantValues(await reqAs('admin@bizamiz.test'), siteId.acme, packageId)
     expect(stored.secrets.MAP_API_KEY).toBeUndefined()
 
     // Put it back for the environment test below.
     await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ site: siteId.acme, values: { MAP_API_KEY: SECRET } })),
+      await reqAs('acme@bizamiz.test', post({ site: siteId.acme, values: { MAP_API_KEY: SECRET } })),
     )
   })
 
   it('refuses a platform variable and an undeclared key, and writes nothing', async () => {
     for (const values of [{ ESHOBE_CMS_URL: 'https://evil.example' }, { ESHOBE_API_KEY: 'x' }, { NOT_DECLARED: 'x' }]) {
-      const res = await themeSettingsSaveEndpoint.handler!(await reqAs('acme@eshobe.test', post({ site: siteId.acme, values })))
+      const res = await themeSettingsSaveEndpoint.handler!(await reqAs('acme@bizamiz.test', post({ site: siteId.acme, values })))
       expect(res.status, JSON.stringify(values)).toBe(400)
     }
-    const stored = await storedTenantValues(await reqAs('admin@eshobe.test'), siteId.acme, packageId)
+    const stored = await storedTenantValues(await reqAs('admin@bizamiz.test'), siteId.acme, packageId)
     expect(Object.keys({ ...stored.plain, ...stored.secrets }).sort()).toEqual(['ANALYTICS_ID', 'MAP_API_KEY'])
   })
 
   it('ignores any attempt to choose the package or the site in the body', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
       await reqAs(
-        'acme@eshobe.test',
+        'acme@bizamiz.test',
         post({ site: siteId.acme, themePackage: 'another-package', values: { ANALYTICS_ID: 'G-333' } }),
       ),
     )
@@ -323,18 +323,18 @@ describe('content bindings after a theme change', () => {
     })
 
     const view = await bodyOf(
-      await themeSettingsGetEndpoint.handler!(await reqAs('acme@eshobe.test', get(siteId.acme))),
+      await themeSettingsGetEndpoint.handler!(await reqAs('acme@bizamiz.test', get(siteId.acme))),
     )
     expect(view.json.bindings).toEqual({})
 
     const stale = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ bindings: { homePage: pageId }, site: siteId.acme })),
+      await reqAs('acme@bizamiz.test', post({ bindings: { homePage: pageId }, site: siteId.acme })),
     )
     expect(stale.status).toBe(400)
     expect((await bodyOf(stale)).json.message).toContain('در پوستهٔ فعلی تعریف نشده است')
 
     const saved = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ bindings: { home: pageId }, site: siteId.acme })),
+      await reqAs('acme@bizamiz.test', post({ bindings: { home: pageId }, site: siteId.acme })),
     )
     expect(saved.status).toBe(200)
     expect((await bodyOf(saved)).json.bindings).toEqual({ home: { id: pageId, type: 'page' } })
@@ -343,10 +343,10 @@ describe('content bindings after a theme change', () => {
 
 describe('who may', () => {
   it('refuses another site’s owner, both ways', async () => {
-    const read = await themeSettingsGetEndpoint.handler!(await reqAs('shop@eshobe.test', get(siteId.acme)))
+    const read = await themeSettingsGetEndpoint.handler!(await reqAs('shop@bizamiz.test', get(siteId.acme)))
     expect(read.status).toBe(403)
     const write = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('shop@eshobe.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'stolen' } })),
+      await reqAs('shop@bizamiz.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'stolen' } })),
     )
     expect(write.status).toBe(403)
 
@@ -354,17 +354,17 @@ describe('who may', () => {
     const { docs } = await payload.find({
       collection: 'site-theme-settings',
       overrideAccess: false,
-      user: await userByEmail('shop@eshobe.test'),
+      user: await userByEmail('shop@bizamiz.test'),
     })
     expect(docs.map((doc) => String(doc.id))).not.toContain(settingsId)
   })
 
   it('lets an editor read but not write', async () => {
-    const read = await themeSettingsGetEndpoint.handler!(await reqAs('acme-editor@eshobe.test', get(siteId.acme)))
+    const read = await themeSettingsGetEndpoint.handler!(await reqAs('acme-editor@bizamiz.test', get(siteId.acme)))
     expect(read.status).toBe(200)
     expect((await bodyOf(read)).json.canEdit).toBe(false)
     const write = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme-editor@eshobe.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'x' } })),
+      await reqAs('acme-editor@bizamiz.test', post({ site: siteId.acme, values: { ANALYTICS_ID: 'x' } })),
     )
     expect(write.status).toBe(403)
   })
@@ -383,7 +383,7 @@ describe('who may', () => {
   })
 
   it('refuses a customer’s write through the raw collection', async () => {
-    const owner = await userByEmail('acme@eshobe.test')
+    const owner = await userByEmail('acme@bizamiz.test')
     await expect(
       payload.update({
         collection: 'site-theme-settings',
@@ -404,7 +404,7 @@ describe('who may', () => {
   })
 
   it('lets platform staff support a customer through the same route', async () => {
-    const res = await themeSettingsGetEndpoint.handler!(await reqAs('admin@eshobe.test', get(siteId.acme)))
+    const res = await themeSettingsGetEndpoint.handler!(await reqAs('admin@bizamiz.test', get(siteId.acme)))
     expect(res.status).toBe(200)
     expect((await bodyOf(res)).json.canEdit).toBe(true)
   })
@@ -412,7 +412,7 @@ describe('who may', () => {
 
 describe('what reaches the build', () => {
   it('includes the tenant’s answers, and the platform values win', async () => {
-    const req = await reqAs('admin@eshobe.test')
+    const req = await reqAs('admin@bizamiz.test')
     const site = (await payload.findByID({ collection: 'sites', depth: 0, id: siteId.acme, overrideAccess: true })) as unknown as Record<
       string,
       unknown
@@ -456,7 +456,7 @@ describe('responsive typography and legacy values', () => {
   }
 
   const view = async () => {
-    const res = await themeSettingsGetEndpoint.handler!(await reqAs('acme@eshobe.test', get(siteId.acme)))
+    const res = await themeSettingsGetEndpoint.handler!(await reqAs('acme@bizamiz.test', get(siteId.acme)))
     expect(res.status).toBe(200)
     return (await bodyOf(res)).json as {
       legacyRuntimeKeys: string[]
@@ -469,7 +469,7 @@ describe('responsive typography and legacy values', () => {
   it('saves and reloads per-device px with a locale override', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
       await reqAs(
-        'acme@eshobe.test',
+        'acme@bizamiz.test',
         post({
           runtimeSettings: { titleSize: { desktop: 48, locales: { fa: { tablet: 30 } } } },
           site: siteId.acme,
@@ -496,7 +496,7 @@ describe('responsive typography and legacy values', () => {
     for (const value of [100, '42px', { desktop: 900 }, { desktop: 15.5 }, { watch: 30 }]) {
       const res = await themeSettingsSaveEndpoint.handler!(
         await reqAs(
-          'acme@eshobe.test',
+          'acme@bizamiz.test',
           post({ runtimeSettings: { titleSize: value }, site: siteId.acme }),
         ),
       )
@@ -530,7 +530,7 @@ describe('responsive typography and legacy values', () => {
 
     // An unrelated save keeps the preserved copy and does not turn 100 into 100px.
     const saved = await themeSettingsSaveEndpoint.handler!(
-      await reqAs('acme@eshobe.test', post({ runtimeSettings: { density: 'compact' }, site: siteId.acme })),
+      await reqAs('acme@bizamiz.test', post({ runtimeSettings: { density: 'compact' }, site: siteId.acme })),
     )
     expect(saved.status).toBe(200)
     const after = await view()
@@ -543,7 +543,7 @@ describe('responsive typography and legacy values', () => {
   it('adopts a new px value explicitly and leaves only the truly undeclared key preserved', async () => {
     const res = await themeSettingsSaveEndpoint.handler!(
       await reqAs(
-        'acme@eshobe.test',
+        'acme@bizamiz.test',
         post({ runtimeSettings: { titleSize: { desktop: 50, tablet: 36 } }, site: siteId.acme }),
       ),
     )
@@ -558,12 +558,12 @@ describe('responsive typography and legacy values', () => {
   it('saves one group without resetting the other group’s values', async () => {
     expect(
       (await themeSettingsSaveEndpoint.handler!(
-        await reqAs('acme@eshobe.test', post({ runtimeSettings: { footerNote: 'general' }, site: siteId.acme })),
+        await reqAs('acme@bizamiz.test', post({ runtimeSettings: { footerNote: 'general' }, site: siteId.acme })),
       )).status,
     ).toBe(200)
     expect(
       (await themeSettingsSaveEndpoint.handler!(
-        await reqAs('acme@eshobe.test', post({ runtimeSettings: { density: 'comfortable' }, site: siteId.acme })),
+        await reqAs('acme@bizamiz.test', post({ runtimeSettings: { density: 'comfortable' }, site: siteId.acme })),
       )).status,
     ).toBe(200)
 
@@ -630,7 +630,7 @@ describe('responsive typography and legacy values', () => {
       expect(downgraded.legacyRuntimeSettings.titleSize).toEqual({ desktop: 50, tablet: 36 })
 
       const saved = await themeSettingsSaveEndpoint.handler!(
-        await reqAs('acme@eshobe.test', post({ runtimeSettings: { titleSize: 90 }, site: siteId.acme })),
+        await reqAs('acme@bizamiz.test', post({ runtimeSettings: { titleSize: 90 }, site: siteId.acme })),
       )
       expect(saved.status).toBe(200)
       const adopted = await view()

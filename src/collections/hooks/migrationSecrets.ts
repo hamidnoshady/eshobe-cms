@@ -15,7 +15,7 @@ import {
  * for the duration of one connector construction. The values themselves are
  * never put in events, errors, job settings or API responses.
  */
-export const MIGRATION_SECRET_READ_CONTEXT_KEY = 'eshobeMigrationSecretRead'
+export const MIGRATION_SECRET_READ_CONTEXT_KEY = 'bizamizMigrationSecretRead'
 
 const MASK = '••••••••'
 

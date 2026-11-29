@@ -34,7 +34,7 @@ describe('GitHub theme webhook', () => {
         depth: 0,
         limit: 1,
         overrideAccess: true,
-        where: { email: { equals: 'admin@eshobe.test' } },
+        where: { email: { equals: 'admin@bizamiz.test' } },
       })
     ).docs[0]
     adminReq = await createLocalReq({ user: { ...user, collection: 'users' } }, payload)

@@ -119,7 +119,7 @@ const emailFromAddress =
 const emailConfig = process.env.SMTP_HOST
   ? {
       defaultFromAddress: emailFromAddress,
-      defaultFromName: 'Eshobe CMS',
+      defaultFromName: 'Bizamiz CMS',
       transportOptions: {
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT ?? 587),
@@ -132,7 +132,7 @@ const emailConfig = process.env.SMTP_HOST
     }
   : {
       defaultFromAddress: emailFromAddress,
-      defaultFromName: 'Eshobe CMS',
+      defaultFromName: 'Bizamiz CMS',
       // No SMTP configured — emit JSON to the logger instead of attempting network.
       // Payload's default adapter does the same, but this is explicit and
       // skipVerify avoids a startup check against a missing server.
@@ -243,9 +243,9 @@ export default buildConfig({
        * `users`) one label for a customer and another for an operator, nor model
        * product-oriented grouping (Forms = `forms` + `form-submissions`). The
        * information architecture lives in `src/admin/navigation.ts`; `admin.hidden`
-       * still decides visibility. See `src/admin/nav/EshobeNav.tsx`.
+       * still decides visibility. See `src/admin/nav/BizamizNav.tsx`.
        */
-      Nav: '@/admin/nav/EshobeNav',
+      Nav: '@/admin/nav/BizamizNav',
       /**
        * Top-level admin routes. «تنظیمات پوسته» is the customer's non-design theme
        * options (map, coordinates, deployment variables, content mapping); the design
@@ -281,6 +281,14 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     user: Users.slug,
+    /**
+     * The product name in the browser tab and in the admin's own document title
+     * (`<page> - Bizamiz CMS`). Payload's default suffix is the framework's name,
+     * which is the wrong brand on every screen of a customer's panel.
+     */
+    meta: {
+      titleSuffix: 'Bizamiz CMS',
+    },
     livePreview: {
       breakpoints: [
         {

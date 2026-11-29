@@ -60,7 +60,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   // The fixture being an accidental platform admin is the one thing that would make
   // every assertion below pass vacuously.
   expect(admin.role).toBe('platformAdmin')
@@ -71,7 +71,7 @@ const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadReque
 }
 
 const reqAsEditor = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const editor = await userByEmail('acme@eshobe.test')
+  const editor = await userByEmail('acme@bizamiz.test')
   expect(editor.role).not.toBe('platformAdmin')
   return createLocalReq(
     { ...(extra ? { req: extra } : {}), user: cmsTypedUser(editor) },
@@ -448,7 +448,7 @@ describe('quota enforcement', () => {
   })
 
   it('does not block a create while the policy is warn', async () => {
-    const editor = await userByEmail('acme@eshobe.test')
+    const editor = await userByEmail('acme@bizamiz.test')
     const created = await payload.create({
       collection: 'pages',
       data: pageData('warn') as never,
@@ -487,7 +487,7 @@ describe('quota enforcement', () => {
     expect(stored.limitOverrides?.pages ?? null).toBeNull()
 
     try {
-      const editor = await userByEmail('acme@eshobe.test')
+      const editor = await userByEmail('acme@bizamiz.test')
       await expect(
         payload.create({
           collection: 'pages',
@@ -501,7 +501,7 @@ describe('quota enforcement', () => {
         collection: 'pages',
         data: pageData('rescue') as never,
         overrideAccess: false,
-        user: await userByEmail('admin@eshobe.test'),
+        user: await userByEmail('admin@bizamiz.test'),
       })
       expect(rescue.id).toBeTruthy()
       await payload.delete({ collection: 'pages', id: String(rescue.id), overrideAccess: true })

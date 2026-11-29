@@ -24,7 +24,7 @@ let payload: Payload
 let siteId = ''
 
 const reqAs = async (): Promise<PayloadRequest> => {
-  const { docs } = await payload.find({ collection: 'users', depth: 0, limit: 1, where: { email: { equals: 'admin@eshobe.test' } } })
+  const { docs } = await payload.find({ collection: 'users', depth: 0, limit: 1, where: { email: { equals: 'admin@bizamiz.test' } } })
   const admin = docs[0]
   if (!admin) throw new Error('admin missing — run pnpm seed')
   return createLocalReq({ user: { ...admin, collection: 'users' } }, payload)

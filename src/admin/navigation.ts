@@ -17,7 +17,7 @@ import { isShopSite, SHOP_COLLECTIONS } from '@/lib/siteKind'
  *     history/event tables (`cdn-events`, `webhook-deliveries`, …) belong beside
  *     their parent, not as first-class siblings.
  *
- * So the sidebar is driven by this map instead — see `EshobeNav`. `admin.hidden`
+ * So the sidebar is driven by this map instead — see `BizamizNav`. `admin.hidden`
  * is still authoritative for *whether* an entity may appear (it is what
  * `getVisibleEntities` reads, and it is re-derived per user); this map only
  * decides *where* and *under what label* a visible entity is shown, per audience.
@@ -122,7 +122,7 @@ export const CUSTOMER_NAV: NavGroupDef[] = [
   {
     // The custom content engine (issue #166): a site's own content types and
     // taxonomies — WordPress custom post types, taxonomies and tags live here
-    // as first-class Eshobe content, never flattened into posts/categories.
+    // as first-class Bizamiz content, never flattened into posts/categories.
     // Entries first (the daily editing surface); the two relation tables last,
     // as the wiring an editor touches only when relating content.
     label: 'انواع محتوا',

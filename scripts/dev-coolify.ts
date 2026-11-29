@@ -60,8 +60,8 @@ const base = { context: { disableRevalidate: true }, depth: 0, overrideAccess: t
 const servers = await coolify<{ is_coolify_host?: boolean; uuid: string }[]>('/servers')
 const server = servers.find((s) => s.is_coolify_host) ?? servers[0]
 if (!server) throw new Error('Coolify has no server')
-const previewProject = await ensureProject('Eshobe Preview')
-const productionProject = await ensureProject('Eshobe Production')
+const previewProject = await ensureProject('Bizamiz Preview')
+const productionProject = await ensureProject('Bizamiz Production')
 
 // 2 — the deploy target
 const targetData = {

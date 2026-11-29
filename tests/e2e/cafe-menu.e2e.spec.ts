@@ -28,7 +28,7 @@ test('site-key café sync and authoritative cart checkout work through the HTTP 
     const unauthorizedProduct = await anonymous.put(`/api/site/cafe-menu/products/${sourceId}`, { data: { title: 'بدون کلید', price: 1 } })
     expect(unauthorizedProduct.status()).toBe(403)
 
-    expect((await admin.post('/api/users/login', { data: { email: 'admin@eshobe.test', password: 'test1234' } })).status()).toBe(200)
+    expect((await admin.post('/api/users/login', { data: { email: 'admin@bizamiz.test', password: 'test1234' } })).status()).toBe(200)
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
     const shop = sites.docs.find((site: { domain: string }) => site.domain === 'shop.localhost')
     const otherSite = sites.docs.find((site: { domain: string }) => site.domain === 'acme.localhost')

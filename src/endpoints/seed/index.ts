@@ -222,13 +222,17 @@ export const seed = async ({
   }
 
   // Seeded users and sites are matched by name so a hand-made platform admin
-  // account survives re-seeding.
+  // account survives re-seeding. `@eshobe.test` is the pre-rebrand fixture
+  // domain: without it, a database seeded before the rename keeps users whose
+  // tenant rows block the site deletion below.
   await payload.delete({
     collection: 'users',
     context: noRevalidate,
     depth: 0,
     req,
-    where: { email: { like: '@eshobe.test' } },
+    where: {
+      or: [{ email: { like: '@bizamiz.test' } }, { email: { like: '@eshobe.test' } }],
+    },
   })
 
   await payload.db.deleteMany({
@@ -244,7 +248,7 @@ export const seed = async ({
     collection: 'users',
     data: {
       name: 'مدیر پلتفرم',
-      email: 'admin@eshobe.test',
+      email: 'admin@bizamiz.test',
       password: 'test1234',
       role: 'platformAdmin',
     },
@@ -277,7 +281,7 @@ export const seed = async ({
         collection: 'users',
         data: {
           name: `${role === 'owner' ? 'مدیر' : 'ویرایشگر'} ${site.name}`,
-          email: `${role === 'owner' ? site.slug : `${site.slug}-editor`}@eshobe.test`,
+          email: `${role === 'owner' ? site.slug : `${site.slug}-editor`}@bizamiz.test`,
           password: 'test1234',
           role: 'user',
           tenants: [{ role, tenant: siteDoc.id }],

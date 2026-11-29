@@ -223,7 +223,7 @@ export const Comments: CollectionConfig = {
         {
           name: 'authorUser',
           type: 'relationship',
-          label: 'کاربر ای‌شوب نویسنده',
+          label: 'کاربر بیزامیز نویسنده',
           admin: { width: '50' },
           relationTo: 'users',
         },

@@ -1,4 +1,4 @@
-# Eshobe CMS — Universal Theme Settings & Typography Development Standard
+# Bizamiz CMS — Universal Theme Settings & Typography Development Standard
 
 > **Status: implemented in the CMS, pending deployment and theme adoption.** The manifest parser, save path, `GET /api/site` descriptor, admin UI and compatibility layer now support `type: "responsiveFontSize"` as an additive extension to `contractVersion: 1` (GitHub #209–#212). Do **not** emit the new type from a theme until the CMS version carrying it is deployed to the environment that serves that theme. Track deployment and per-theme adoption in the linked issues.
 >

@@ -43,7 +43,7 @@ type Source = {
 }
 
 const SYSTEM_LABELS: Record<string, { en: string; fa: string }> = {
-  eshobe: { en: 'Eshobe (native)', fa: 'ای‌شوب (بومی)' },
+  eshobe: { en: 'Bizamiz (native)', fa: 'بیزامیز (بومی)' },
   other: { en: 'Other system', fa: 'سامانه دیگر' },
   woocommerce: { en: 'WooCommerce', fa: 'ووکامرس' },
   wordpress: { en: 'WordPress', fa: 'وردپرس' },

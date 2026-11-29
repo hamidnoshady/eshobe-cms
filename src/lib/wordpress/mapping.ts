@@ -12,7 +12,7 @@ import { currencies, isCurrencyCode, rialToToman } from '@/lib/money'
  *
  * - **Money is never a float and never guessed.** WooCommerce prices are
  *   decimal strings in the *source store's* currency with a configured number
- *   of decimals; Eshobe stores integer minor units of the *site's* currency
+ *   of decimals; Bizamiz stores integer minor units of the *site's* currency
  *   (`src/lib/money.ts`). Conversion parses the string with `BigInt`, refuses
  *   precision loss, and refuses the Rial↔Toman step unless the operator has
  *   confirmed which Iranian unit the source numbers are in — a silent 10×
@@ -64,9 +64,9 @@ export const mapWordPressStatus = (
 }
 
 /**
- * WooCommerce order status → the closest Eshobe order status, for the future
+ * WooCommerce order status → the closest Bizamiz order status, for the future
  * commerce import. `lossy` marks mappings where Woo separates payment from
- * fulfilment (`processing`/`completed`) and Eshobe's current model does not:
+ * fulfilment (`processing`/`completed`) and Bizamiz's current model does not:
  * the original must ride in provenance until the commerce model grows a
  * fulfilment state. History imports stay blocked until then (coverage).
  */
@@ -140,7 +140,7 @@ export type WooMoneyConversion = {
 }
 
 /**
- * One Woo amount → Eshobe integer minor units. Same-currency only, except the
+ * One Woo amount → Bizamiz integer minor units. Same-currency only, except the
  * one Iranian step the platform understands (IRR→IRT, confirmed, exact).
  */
 export const convertWooMoney = ({

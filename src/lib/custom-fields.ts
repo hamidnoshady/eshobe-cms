@@ -14,7 +14,7 @@ import { isMachineKey } from './content-paths'
  *   them. Unknown keys *inside* a group/repeater are validation errors: that
  *   schema was declared explicitly, so a stray key there is a typo to surface.
  * - **Types are strict.** ACF loves handing numbers back as strings; the
- *   importer coerces at its mapping boundary, and what lands in Eshobe is a
+ *   importer coerces at its mapping boundary, and what lands in Bizamiz is a
  *   real JSON number or it does not land.
  * - **Nothing is ever executed.** Values are JSON data only — no PHP
  *   unserialization, no `eval`, no function values. Size/depth guards keep a

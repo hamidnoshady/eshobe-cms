@@ -43,7 +43,7 @@ import { isIranianCurrency } from './types'
  */
 
 /** Set by this module before an internal read, and cleared by nothing — see `PaymentGateways`. */
-export const SECRET_READ_CONTEXT_KEY = 'eshobePaymentGatewaySecrets'
+export const SECRET_READ_CONTEXT_KEY = 'bizamizPaymentGatewaySecrets'
 
 export type PaymentsModuleState = {
   allowed: GatewayId[]

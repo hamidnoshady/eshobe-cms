@@ -59,7 +59,7 @@ export const mcpGlobalCapabilities = MCP_GLOBAL_CAPABILITIES
  * writes the admin panel makes, and that a key belongs to exactly one site.
  */
 const INSTRUCTIONS = [
-  'This is the Eshobe CMS content API. Content belongs to one customer site, decided by the API key — no read accepts a site filter, and a site the key does not belong to is refused.',
+  'This is the Bizamiz CMS content API. Content belongs to one customer site, decided by the API key — no read accepts a site filter, and a site the key does not belong to is refused.',
   'Call cms_describe_capabilities first: it lists the collections and operations this key may use, with the exact tool names.',
   'Creating a document requires the `site` id, because a create has no existing document to read it from. Get it from cms_site_context, which returns only the sites this key may act on.',
   'A delete tool exists only when this key was explicitly granted deletion for that collection. If it is missing, deletion was withheld — do not look for another route to it.',
@@ -101,7 +101,7 @@ const payloadMcp = mcpPlugin({
     serverOptions: {
       instructions: INSTRUCTIONS,
       serverInfo: {
-        name: 'Eshobe CMS MCP',
+        name: 'Bizamiz CMS MCP',
         version: '1.1.0',
       },
     },
