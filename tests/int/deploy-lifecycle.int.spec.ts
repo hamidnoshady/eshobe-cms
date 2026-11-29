@@ -186,7 +186,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   expect(admin.role).toBe('platformAdmin')
   return createLocalReq(
     { ...(extra ? { req: extra } : {}), user: cmsTypedUser(admin) },
@@ -454,7 +454,7 @@ beforeEach(async () => {
   delete process.env.THEME_ROUTES_FILE
   await payload.update({
     collection: 'theme-packages',
-    context: { eshobeThemePackageSync: true },
+    context: { bizamizThemePackageSync: true },
     data: {
       defaultRef: 'main',
       deploymentStrategy: 'coolify_build',
@@ -853,7 +853,7 @@ describe('an edge deployment, from queued to live', () => {
       data: { activeDeployment: null, name: String(original.name), renderedBy: 'platform' },
       id: siteId,
       overrideAccess: false,
-      user: await userByEmail('admin@eshobe.test'),
+      user: await userByEmail('admin@bizamiz.test'),
     })
     const after = await site()
     expect(after.renderedBy).toBe('deployment')
@@ -966,7 +966,7 @@ describe('redeploy, upgrade and rollback', () => {
     net.refs.main = SHA_NEXT
     await payload.update({
       collection: 'theme-packages',
-      context: { eshobeThemePackageSync: true },
+      context: { bizamizThemePackageSync: true },
       data: { syncedCommitSha: SHA_NEXT },
       id: packageId,
       overrideAccess: true,
@@ -1030,7 +1030,7 @@ describe('redeploy, upgrade and rollback', () => {
     net.refs.main = SHA_NEXT
     await payload.update({
       collection: 'theme-packages',
-      context: { eshobeThemePackageSync: true },
+      context: { bizamizThemePackageSync: true },
       data: { syncedCommitSha: SHA_NEXT },
       id: packageId,
       overrideAccess: true,
@@ -1109,7 +1109,7 @@ describe('redeploy, upgrade and rollback', () => {
 
     await payload.update({
       collection: 'theme-packages',
-      context: { eshobeThemePackageSync: true },
+      context: { bizamizThemePackageSync: true },
       data: { defaultRef: 'main', syncedCommitSha: SHA_MAIN },
       id: packageId,
       overrideAccess: true,
@@ -1312,7 +1312,7 @@ describe('a running application whose platform env has moved on', () => {
 const asRegistryPackage = async () => {
   await payload.update({
     collection: 'theme-packages',
-    context: { eshobeThemePackageSync: true },
+    context: { bizamizThemePackageSync: true },
     data: {
       deploymentStrategy: 'registry_image',
       registryImageRepository: 'ghcr.io/owner/lifecycle-theme',
@@ -1508,7 +1508,7 @@ describe('a registry-image deployment', () => {
     // application and must PATCH only what Coolify's update route accepts.
     await payload.update({
       collection: 'theme-packages',
-      context: { eshobeThemePackageSync: true },
+      context: { bizamizThemePackageSync: true },
       data: { syncedCommitSha: SHA_NEXT },
       id: packageId,
       overrideAccess: true,

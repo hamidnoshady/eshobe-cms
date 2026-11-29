@@ -88,7 +88,7 @@ export const deliverOnce = async (args: {
         'x-eshobe-event': args.body.event,
         'x-eshobe-signature': signWebhookPayload(args.secret, timestamp, payload),
         'x-eshobe-timestamp': timestamp,
-        'user-agent': 'eshobe-cms-webhooks/1',
+        'user-agent': 'bizamiz-cms-webhooks/1',
       },
       method: 'POST',
       redirect: 'error',

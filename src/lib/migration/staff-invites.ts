@@ -11,12 +11,12 @@ import { buildSourceClients, findOwnMigrationJob, findOwnMigrationSource } from 
 import type { SourceClients } from './types'
 
 /**
- * Explicit WordPress staff → Eshobe site-staff invitations.
+ * Explicit WordPress staff → Bizamiz site-staff invitations.
  *
  * WordPress keeps staff and shoppers in one user table. The importer never
  * turns a source role into a CMS login by implication: this surface first
  * lists staff-role candidates from the authenticated WP users endpoint, then
- * an owner chooses individuals and the Eshobe tenant role. Only a WordPress
+ * an owner chooses individuals and the Bizamiz tenant role. Only a WordPress
  * administrator may be mapped to site owner; every other staff role maps to
  * editor. New accounts receive Payload's normal set-password email — no WP
  * password or hash is copied — and invitation rows are ledgered with

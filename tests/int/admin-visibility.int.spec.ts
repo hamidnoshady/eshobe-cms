@@ -26,7 +26,7 @@ import {
 type Entity = { admin?: { group?: unknown; hidden?: unknown }; slug: string }
 
 const editor = { email: 'editor@site.test', id: 'editor', role: 'editor' }
-const operator = { email: 'op@eshobe.test', id: 'op', role: 'platformAdmin' }
+const operator = { email: 'op@bizamiz.test', id: 'op', role: 'platformAdmin' }
 
 // Mirrors `@payloadcms/ui`'s getVisibleEntities: nav visibility is `!admin.hidden`.
 const isHidden = (hidden: unknown, user: unknown): boolean => {

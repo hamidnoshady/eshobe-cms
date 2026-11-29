@@ -63,8 +63,8 @@ beforeAll(async () => {
   payload = await getPayload({ config: await config })
   acme = await site('acme')
   studio = await site('studio-naghsh')
-  acmeOwner = await owner('acme@eshobe.test')
-  studioOwner = await owner('studio-naghsh@eshobe.test')
+  acmeOwner = await owner('acme@bizamiz.test')
+  studioOwner = await owner('studio-naghsh@bizamiz.test')
 }, 180_000)
 
 afterEach(async () => {

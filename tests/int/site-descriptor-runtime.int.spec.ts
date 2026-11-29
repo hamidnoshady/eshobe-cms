@@ -79,7 +79,7 @@ const adminReq = async () => {
     collection: 'users',
     depth: 0,
     limit: 1,
-    where: { email: { equals: 'admin@eshobe.test' } },
+    where: { email: { equals: 'admin@bizamiz.test' } },
   })
   return createLocalReq({ user: { ...admin.docs[0]!, collection: 'users' } }, payload)
 }

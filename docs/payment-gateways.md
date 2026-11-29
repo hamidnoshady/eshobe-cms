@@ -1,4 +1,4 @@
-# Eshobe CMS — Iranian Payment Gateways
+# Bizamiz CMS — Iranian Payment Gateways
 
 **For platform operators configuring a tenant, and for headless developers drawing a
 checkout.**

@@ -63,7 +63,7 @@ const validateGhcrRepository: Validate = (value) => {
 const readOnly = { create: () => false as const, update: () => false as const }
 
 /** Set by the sync endpoint on its own write, so the hook below can tell it apart from an edit. */
-export const THEME_PACKAGE_SYNC_CONTEXT_KEY = 'eshobeThemePackageSync'
+export const THEME_PACKAGE_SYNC_CONTEXT_KEY = 'bizamizThemePackageSync'
 
 /**
  * `syncedCommitSha` answers "which commit does `defaultRef` point at?" — true only for

@@ -168,7 +168,7 @@ describe('store', () => {
         collection: 'users',
         depth: 0,
         limit: 1,
-        where: { email: { equals: 'shop@eshobe.test' } },
+        where: { email: { equals: 'shop@bizamiz.test' } },
       })
     ).docs[0] as TypedUser
 

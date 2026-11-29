@@ -193,7 +193,7 @@ export const ContentEntries: CollectionConfig = {
         {
           name: 'author',
           type: 'relationship',
-          label: 'نویسنده (کاربر ای‌شوب)',
+          label: 'نویسنده (کاربر بیزامیز)',
           admin: { width: '50' },
           relationTo: 'users',
         },
@@ -202,7 +202,7 @@ export const ContentEntries: CollectionConfig = {
           type: 'text',
           label: 'نام نویسنده (نمایش)',
           admin: {
-            description: 'نام نمایشی مبدأ، وقتی نویسنده حساب ای‌شوب ندارد.',
+            description: 'نام نمایشی مبدأ، وقتی نویسنده حساب بیزامیز ندارد.',
             width: '50',
           },
         },

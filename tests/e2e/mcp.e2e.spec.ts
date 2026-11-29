@@ -56,7 +56,7 @@ const createKey = async (
 }
 
 const connect = async (apiKey: string): Promise<Client> => {
-  const client = new Client({ name: 'eshobe-e2e', version: '1.0.0' })
+  const client = new Client({ name: 'bizamiz-e2e', version: '1.0.0' })
   const transport = new StreamableHTTPClientTransport(new URL(`${base}/api/mcp`), {
     requestInit: { headers: { Authorization: `Bearer ${apiKey}` } },
   })
@@ -91,8 +91,8 @@ test.describe.serial('MCP over Streamable HTTP', () => {
   let client: Client
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
-    acme = await login('acme@eshobe.test')
+    admin = await login('admin@bizamiz.test')
+    acme = await login('acme@bizamiz.test')
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
     const byDomain = (domain: string): string => {
@@ -158,6 +158,12 @@ test.describe.serial('MCP over Streamable HTTP', () => {
     })
 
     client = await connect(apiKey)
+
+    // Discovery metadata is what a client shows in its server list and hands to the
+    // model as the system prompt — the one place the product name is unavoidable.
+    expect(client.getServerVersion()?.name).toBe('Bizamiz CMS MCP')
+    expect(client.getInstructions()).toContain('This is the Bizamiz CMS content API.')
+    expect(client.getInstructions()).not.toContain('Eshobe')
 
     const tools = await client.listTools()
     const names = tools.tools.map((tool) => tool.name)
@@ -310,7 +316,7 @@ test.describe.serial('MCP over Streamable HTTP', () => {
     expect(mutation.actorType).toBe('apiKey')
     expect(String(mutation.actorEmail)).toMatch(/^mcp:/)
     expect(mutation.targetCollection).toBe('categories')
-    expect(mutation.actorEmail).not.toContain('acme@eshobe.test')
+    expect(mutation.actorEmail).not.toContain('acme@bizamiz.test')
   })
 
   test('delete is a per-key grant, not a blanket capability', async () => {

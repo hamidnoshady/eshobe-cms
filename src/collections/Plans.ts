@@ -50,7 +50,7 @@ export const Plans: CollectionConfig<'plans'> = {
   admin: {
     defaultColumns: ['name', 'code', 'price', 'interval', 'active', 'public'],
     description:
-      'بایگانی فقط‌خواندنیِ طرح‌های قدیمی. قیمت و طرح تجاری در پلتفرم اشوب است، نه اینجا.',
+      'بایگانی فقط‌خواندنیِ طرح‌های قدیمی. قیمت و طرح تجاری در پلتفرم بیزامیز است، نه اینجا.',
     group: PLATFORM_GROUPS.billing,
     hidden: true,
     useAsTitle: 'name',

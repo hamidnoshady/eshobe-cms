@@ -425,7 +425,7 @@ export class CoolifyClient {
    */
   async createApplication(input: CreateApplicationInput): Promise<CoolifyResult<{ uuid: string }>> {
     const common: Record<string, unknown> = {
-      description: 'ساخته‌شده توسط Eshobe CMS — دستی تغییر ندهید.',
+      description: 'ساخته‌شده توسط سیستم مدیریت محتوای بیزامیز — دستی تغییر ندهید.',
       domains: input.domains.join(','),
       environment_name: this.target.environmentName,
       instant_deploy: false,

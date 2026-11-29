@@ -15,13 +15,13 @@ type Props = {
 }
 
 /**
- * The client half of the Eshobe sidebar. It reuses Payload's own nav primitives
+ * The client half of the Bizamiz sidebar. It reuses Payload's own nav primitives
  * (`NavGroup`, `Link`, `Logout`, `Hamburger`) and CSS class names (`nav*`), so it
  * inherits the panel's styling, RTL handling, collapse persistence and mobile
  * behaviour unchanged — the only thing that differs from the stock nav is which
  * groups are shown and under what labels (decided in `src/admin/navigation.ts`).
  */
-export const EshobeNavClient: React.FC<Props> = ({ beforeNav, groups }) => {
+export const BizamizNavClient: React.FC<Props> = ({ beforeNav, groups }) => {
   const pathname = usePathname()
   const { hydrated, navOpen, navRef, shouldAnimate } = useNav()
 

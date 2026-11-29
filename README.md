@@ -1,4 +1,4 @@
-# eshobe-cms
+# Bizamiz CMS
 
 Multi-tenant website platform on Payload 3 + Next.js. One deployment hosts many
 customer sites (business / portfolio / store), each with its own domain, locales,
@@ -20,6 +20,15 @@ Vazirmatn is the only typeface, and every date renders in Shamsi (Jalali).
 - Payment gateway operator & headless guide → [`docs/payment-gateways.md`](./docs/payment-gateways.md)
 - Theme guide for the POS-managed café menu (render, add-ons, cart, table QR, receipt) → [`docs/theme-cafe-menu.md`](./docs/theme-cafe-menu.md)
 - Waves are tracked as GitHub issues #1-#9 under #10
+
+## Names
+
+The product is **Bizamiz CMS** (`سیستم مدیریت محتوای بیزامیز`). `eshobe` survives only
+in compatibility identifiers, never in a label: the GHCR image and Compose project
+(`eshobe-cms`), the `ESHOBE_*` variables a deployed theme reads, `@eshobe/site-runtime`,
+the `eshobe.theme.json` manifest, the `eshobe_live_` key prefix, the `x-eshobe-*` headers
+and cookies, `source_system: 'eshobe'`, and the AES/HMAC context strings. Renaming any of
+them would break a deployed theme, a running deployment or a stored credential.
 
 ## Getting started
 

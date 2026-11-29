@@ -10,7 +10,7 @@ const noDirectWrite = () => false
 /**
  * A storefront customer — deliberately not a CMS `user`.
  *
- * WordPress stores shop customers and staff in one `wp_users` table; Eshobe
+ * WordPress stores shop customers and staff in one `wp_users` table; Bizamiz
  * does not. Importing a Woo customer as a staff account would hand a
  * storefront shopper an admin-panel identity, and copying a WordPress
  * password hash is both a credential transplant and a downgrade. So a

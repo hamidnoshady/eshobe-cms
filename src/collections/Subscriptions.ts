@@ -54,7 +54,7 @@ export const Subscriptions: CollectionConfig<'subscriptions'> = {
   admin: {
     defaultColumns: ['site', 'plan', 'status', 'currentPeriodEnd', 'autoRenew'],
     description:
-      'بایگانی فقط‌خواندنیِ اشتراک‌های قدیمی. تمدید، تعویق و صورتحساب در پلتفرم اشوب است.',
+      'بایگانی فقط‌خواندنیِ اشتراک‌های قدیمی. تمدید، تعویق و صورتحساب در پلتفرم بیزامیز است.',
     group: PLATFORM_GROUPS.billing,
     hidden: true,
     useAsTitle: 'reference',

@@ -37,7 +37,7 @@ test.describe('platform control plane over HTTP', () => {
   let acmeId: string
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
+    admin = await login('admin@bizamiz.test')
     anonymous = await request.newContext({ baseURL: base })
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
@@ -148,7 +148,7 @@ test.describe('the operator panel', () => {
    */
   test('puts the SaaS collections in the operator’s nav', async ({ page }) => {
     await page.goto(`${base}/admin/login`)
-    await page.locator('#field-email').fill('admin@eshobe.test')
+    await page.locator('#field-email').fill('admin@bizamiz.test')
     await page.locator('#field-password').fill('test1234')
     await page.locator('form button[type="submit"]').click()
     await page.waitForURL(/\/admin(\?|$)/, { timeout: 60_000 })
@@ -164,7 +164,7 @@ test.describe('the operator panel', () => {
     }
 
     // The product-oriented platform groups (src/admin/navigation.ts), rendered by
-    // the audience-aware EshobeNav. With the escape hatch on, any site-content
+    // the audience-aware BizamizNav. With the escape hatch on, any site-content
     // collection a platform admin can now see lands in the trailing «سایر» group,
     // not among these.
     await expect(page.getByText('یکپارچه‌سازی').first()).toBeVisible()
@@ -173,7 +173,7 @@ test.describe('the operator panel', () => {
 
   test('greets the operator with the platform report, not a grid of content counts', async ({ page }) => {
     await page.goto(`${base}/admin/login`)
-    await page.locator('#field-email').fill('admin@eshobe.test')
+    await page.locator('#field-email').fill('admin@bizamiz.test')
     await page.locator('#field-password').fill('test1234')
     await page.locator('form button[type="submit"]').click()
     await page.waitForURL(/\/admin(\?|$)/, { timeout: 60_000 })

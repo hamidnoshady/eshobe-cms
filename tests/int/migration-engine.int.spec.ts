@@ -305,7 +305,7 @@ const fixture = {
       slug: `wp-subscriber-${suffix}`,
     },
     {
-      email: 'shop@eshobe.test',
+      email: 'shop@bizamiz.test',
       id: 10,
       name: 'مالک کنونی فروشگاه',
       roles: ['editor'],
@@ -656,7 +656,7 @@ const userByEmail = async (email: string) => {
     where: { email: { equals: email } },
   })
   if (!docs[0]) throw new Error(`User ${email} missing — run \`pnpm seed\``)
-  if (email !== 'admin@eshobe.test') expect(docs[0].role).not.toBe('platformAdmin')
+  if (email !== 'admin@bizamiz.test') expect(docs[0].role).not.toBe('platformAdmin')
   return docs[0]
 }
 
@@ -697,7 +697,7 @@ const operation = async (nextOperation: string) => {
     depth: 0,
     overrideAccess: true,
   })
-  const req = await reqAs('shop@eshobe.test')
+  const req = await reqAs('shop@bizamiz.test')
   const result = await runMigrationJob(req, {
     jobId,
     options: {
@@ -833,7 +833,7 @@ beforeAll(async () => {
     }),
   }
 
-  const ownerReq = await reqAs('shop@eshobe.test')
+  const ownerReq = await reqAs('shop@bizamiz.test')
   const created = await createMigrationSource(
     ownerReq,
     shopId,
@@ -985,7 +985,7 @@ describe('Migration Center endpoints', () => {
   it('are owner-scoped, hide secrets, and let an editor read but not manage', async () => {
     const getHandler = endpoint('get', '/site/migration')
     const ownerRes = await getHandler(
-      await reqAs('shop@eshobe.test', {
+      await reqAs('shop@bizamiz.test', {
         url: `http://localhost/api/site/migration?site=${shopId}`,
       } as Partial<PayloadRequest>),
     )
@@ -999,41 +999,41 @@ describe('Migration Center endpoints', () => {
     expect(body.sources.some((source) => source.id === sourceId)).toBe(true)
 
     const crossSite = await getHandler(
-      await reqAs('acme@eshobe.test', {
+      await reqAs('acme@bizamiz.test', {
         url: `http://localhost/api/site/migration?site=${shopId}`,
       } as Partial<PayloadRequest>),
     )
     expect(crossSite.status).toBe(403)
 
     const editorRead = await getHandler(
-      await reqAs('shop-editor@eshobe.test', {
+      await reqAs('shop-editor@bizamiz.test', {
         url: `http://localhost/api/site/migration?site=${shopId}`,
       } as Partial<PayloadRequest>),
     )
     expect(editorRead.status).toBe(200)
     const editorWrite = await endpoint('post', '/site/migration/job/:id/settings')(
       await reqAs(
-        'shop-editor@eshobe.test',
+        'shop-editor@bizamiz.test',
         postReq({ settings: { includeMedia: false }, site: shopId }, { id: jobId }),
       ),
     )
     expect(editorWrite.status).toBe(403)
     const editorClaimInvite = await endpoint('post', '/site/migration/customer-claims/invite')(
       await reqAs(
-        'shop-editor@eshobe.test',
+        'shop-editor@bizamiz.test',
         postReq({ customerId: sourceId, site: shopId }),
       ),
     )
     expect(editorClaimInvite.status).toBe(403)
     const editorStaffCandidates = await endpoint('get', '/site/migration/staff-candidates')(
-      await reqAs('shop-editor@eshobe.test', {
+      await reqAs('shop-editor@bizamiz.test', {
         url: `http://localhost/api/site/migration/staff-candidates?site=${shopId}&sourceId=${sourceId}`,
       } as Partial<PayloadRequest>),
     )
     expect(editorStaffCandidates.status).toBe(403)
     const editorStaffInvite = await endpoint('post', '/site/migration/staff/invite')(
       await reqAs(
-        'shop-editor@eshobe.test',
+        'shop-editor@bizamiz.test',
         postReq({ invites: [], jobId, site: shopId, sourceId }),
       ),
     )
@@ -1044,7 +1044,7 @@ describe('Migration Center endpoints', () => {
   it('queues through the owner endpoint after saving settings', async () => {
     const settingsRes = await endpoint('post', '/site/migration/job/:id/settings')(
       await reqAs(
-        'shop@eshobe.test',
+        'shop@bizamiz.test',
         postReq(
           {
             settings: { sourceCurrency: 'IRT', sourceDecimals: 0, targetCurrency: 'IRT' },
@@ -1058,7 +1058,7 @@ describe('Migration Center endpoints', () => {
 
     const queueRes = await endpoint('post', '/site/migration/job/:id/queue')(
       await reqAs(
-        'shop@eshobe.test',
+        'shop@bizamiz.test',
         postReq({ operation: 'discover', site: shopId }, { id: jobId }),
       ),
     )
@@ -1110,13 +1110,13 @@ describe('migration engine', () => {
   it('imports content, media, commerce, history and redirects once', async () => {
     const paused = await endpoint('post', '/site/migration/job/:id/control')(
       await reqAs(
-        'shop@eshobe.test',
+        'shop@bizamiz.test',
         postReq({ control: 'pause', site: shopId }, { id: jobId }),
       ),
     )
     expect(paused.status).toBe(200)
     const resumed = await endpoint('post', '/site/migration/job/:id/control')(
-      await reqAs('shop@eshobe.test', postReq({ control: 'run', site: shopId }, { id: jobId })),
+      await reqAs('shop@bizamiz.test', postReq({ control: 'run', site: shopId }, { id: jobId })),
     )
     expect(resumed.status).toBe(200)
 
@@ -1390,7 +1390,7 @@ describe('migration engine', () => {
     const importedCustomer = await destination('customers', 15)
     if (!importedCustomer) throw new Error('imported customer missing before claim test')
     const customerId = String(importedCustomer.id)
-    const ownerReq = await reqAs('shop@eshobe.test')
+    const ownerReq = await reqAs('shop@bizamiz.test')
     const deliveries: { claimUrl: string; token: string }[] = []
     const directCustomer = async (): Promise<Raw> =>
       (await payload.findByID({
@@ -1450,7 +1450,7 @@ describe('migration engine', () => {
     expect(invited.claimTokenHash).not.toBe(firstToken)
 
     const centerRes = await endpoint('get', '/site/migration')(
-      await reqAs('shop@eshobe.test', {
+      await reqAs('shop@bizamiz.test', {
         url: `http://localhost/api/site/migration?site=${shopId}`,
       } as Partial<PayloadRequest>),
     )
@@ -1571,7 +1571,7 @@ describe('migration engine', () => {
   }, 180_000)
 
   it('invites WordPress staff only explicitly and never downgrades or over-promotes roles', async () => {
-    const ownerReq = await reqAs('shop@eshobe.test')
+    const ownerReq = await reqAs('shop@bizamiz.test')
     const sentInvites: string[] = []
     const sendInvite = async ({ email }: { email: string }) => {
       sentInvites.push(email)
@@ -1637,7 +1637,7 @@ describe('migration engine', () => {
     }
     expect(await tenantRole(`wp-admin-${suffix}@example.ir`)).toBe('editor')
     expect(await tenantRole(`wp-author-${suffix}@example.ir`)).toBe('editor')
-    expect(await tenantRole('shop@eshobe.test')).toBe('owner')
+    expect(await tenantRole('shop@bizamiz.test')).toBe('owner')
 
     const rows = await ledger()
     for (const sourceRecordId of ['7', '8']) {
@@ -1807,7 +1807,7 @@ describe('migration engine', () => {
 
     const fence = await endpoint('post', '/site/migration/job/:id/write-fence')(
       await reqAs(
-        'shop@eshobe.test',
+        'shop@bizamiz.test',
         postReq({ confirmed: true, site: shopId }, { id: jobId }),
       ),
     )

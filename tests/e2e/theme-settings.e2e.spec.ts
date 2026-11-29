@@ -96,7 +96,7 @@ const designManifest = {
 
 test.describe('Tenant theme settings UI', () => {
   test('renders the theme settings document view for a site owner', async ({ page }) => {
-    await login({ page, user: { email: 'acme@eshobe.test', password: 'test1234' } })
+    await login({ page, user: { email: 'acme@bizamiz.test', password: 'test1234' } })
 
     const acme = await acmeSite(page)
     await page.goto(`${ADMIN}/admin/collections/sites/${acme.id}/theme-settings`)
@@ -107,7 +107,7 @@ test.describe('Tenant theme settings UI', () => {
 
   test('groups a manifest into categories, keeps device edits, and saves px', async ({ page }) => {
     page.setDefaultTimeout(60_000)
-    await login({ page, user: { email: 'admin@eshobe.test', password: 'test1234' } })
+    await login({ page, user: { email: 'admin@bizamiz.test', password: 'test1234' } })
 
     const acme = await acmeSite(page)
     const siteRes = await page.request.get(`${ADMIN}/api/sites/${acme.id}?depth=0`)
@@ -244,7 +244,7 @@ test.describe('Theme settings verification matrix', () => {
   }) => {
     test.setTimeout(300_000)
     page.setDefaultTimeout(60_000)
-    await login({ page, user: { email: 'admin@eshobe.test', password: 'test1234' } })
+    await login({ page, user: { email: 'admin@bizamiz.test', password: 'test1234' } })
 
     const acme = await acmeSite(page)
     const siteRes = await page.request.get(`${ADMIN}/api/sites/${acme.id}?depth=0`)

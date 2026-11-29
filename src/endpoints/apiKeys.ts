@@ -64,7 +64,7 @@ export const issueApiKeyEndpoint: Endpoint = {
         req,
       })
 
-      const raw = req.context.eshobeIssuedApiKey as string | undefined
+      const raw = req.context.bizamizIssuedApiKey as string | undefined
       if (!raw) {
         // The minting hook did not run — never hand back a doc with no usable key.
         req.payload.logger.error('api-keys/issue: no raw key stashed on req.context')

@@ -7,7 +7,7 @@ import { isPlatformAdmin } from '@/access/platformAdmin'
 import { customerSiteSummary } from '@/lib/customerSiteSummary'
 
 import { resolveNavGroups, type ResolvedNavGroup } from '../navigation'
-import { EshobeNavClient } from './EshobeNav.client'
+import { BizamizNavClient } from './BizamizNav.client'
 
 type NavServerProps = ServerProps & {
   documentSubViewType?: unknown
@@ -16,7 +16,7 @@ type NavServerProps = ServerProps & {
 }
 
 /**
- * Eshobe's audience-aware sidebar, registered as `admin.components.Nav`.
+ * Bizamiz's audience-aware sidebar, registered as `admin.components.Nav`.
  *
  * Payload's default nav groups entities by their static `admin.group`, which
  * cannot give a shared collection two labels or model product-oriented grouping.
@@ -27,7 +27,7 @@ type NavServerProps = ServerProps & {
  * The `beforeNav` slot (where the multi-tenant plugin injects the site selector)
  * is re-rendered here so replacing the default nav does not drop it.
  */
-const EshobeNav = async (props: NavServerProps): Promise<React.ReactNode> => {
+const BizamizNav = async (props: NavServerProps): Promise<React.ReactNode> => {
   const { i18n, locale, params, payload, permissions, searchParams, user, visibleEntities } = props
 
   if (!payload?.config) return null
@@ -78,7 +78,7 @@ const EshobeNav = async (props: NavServerProps): Promise<React.ReactNode> => {
       })
     : null
 
-  return <EshobeNavClient beforeNav={RenderedBeforeNav} groups={resolved} />
+  return <BizamizNavClient beforeNav={RenderedBeforeNav} groups={resolved} />
 }
 
-export default EshobeNav
+export default BizamizNav

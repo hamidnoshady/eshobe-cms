@@ -68,7 +68,7 @@ export const resolveCommitSha = async (
     `https://api.github.com/repos/${repo.owner}/${repo.name}/commits/${encodeURIComponent(ref)}`,
     {
       accept: 'application/vnd.github+json',
-      'user-agent': 'eshobe-cms',
+      'user-agent': 'bizamiz-cms',
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
   )
@@ -98,7 +98,7 @@ export const fetchThemeManifest = async (
   if (!token) {
     const raw = await get(
       `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${ref}/${path}`,
-      { 'user-agent': 'eshobe-cms' },
+      { 'user-agent': 'bizamiz-cms' },
     )
     if (raw?.ok) text = await truncatedRead(raw)
   }
@@ -108,7 +108,7 @@ export const fetchThemeManifest = async (
       `https://api.github.com/repos/${repo.owner}/${repo.name}/contents/${path}?ref=${encodeURIComponent(ref)}`,
       {
         accept: 'application/vnd.github.raw+json',
-        'user-agent': 'eshobe-cms',
+        'user-agent': 'bizamiz-cms',
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
     )

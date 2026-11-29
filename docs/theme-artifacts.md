@@ -1,6 +1,6 @@
 # Immutable theme images
 
-Eshobe supports two independent deployment strategies on the existing deployment lifecycle:
+Bizamiz supports two independent deployment strategies on the existing deployment lifecycle:
 
 - `coolify_build`: Coolify clones GitHub and builds the manifest's Nixpacks, Dockerfile, static, or Compose source.
 - `registry_image`: CI builds once, pushes GHCR, registers the resulting digest, and Coolify pulls that exact image.
@@ -27,7 +27,7 @@ A caller of the API that omits `ref` for production gets HEAD, so pass the commi
 
 ## Recommended repository workflow
 
-A theme repository should run: checkout → validate `eshobe.theme.json` → install → lint → typecheck → tests → build → container smoke test → Docker Buildx → push GHCR → inspect pushed digest → register it with Eshobe. Tags such as the commit SHA, semantic version, branch, and `latest` are useful labels only. Eshobe deploys `ghcr.io/owner/image@sha256:…`; it never uses a mutable tag as production identity.
+A theme repository should run: checkout → validate `eshobe.theme.json` → install → lint → typecheck → tests → build → container smoke test → Docker Buildx → push GHCR → inspect pushed digest → register it with Bizamiz. Tags such as the commit SHA, semantic version, branch, and `latest` are useful labels only. Bizamiz deploys `ghcr.io/owner/image@sha256:…`; it never uses a mutable tag as production identity.
 
 ### What has to exist before the first CI run
 
@@ -60,7 +60,7 @@ injects into a deployed container, but CI never sees that one.
 A minimal step after `docker/build-push-action` (with `id: push`):
 
 ```yaml
-- name: Register the image with Eshobe
+- name: Register the image with Bizamiz
   env:
     ESHOBE_CMS_URL: ${{ secrets.ESHOBE_CMS_URL }}
     ESHOBE_THEME_ARTIFACT_SECRET: ${{ secrets.ESHOBE_THEME_ARTIFACT_SECRET }}
@@ -132,7 +132,7 @@ registration callback and every check above are the same either way.
 - `registryVisibility: public`: Coolify pulls anonymously. The deploy target must allow it
   (`publicRegistryPullEnabled`, on by default).
 - `registryVisibility: private`: the target needs `ghcrEnabled` and `ghcrCredentialUuid`, the
-  UUID of a registry credential created in Coolify. Eshobe stores only that UUID.
+  UUID of a registry credential created in Coolify. Bizamiz stores only that UUID.
 
 Repository visibility is a separate setting. A private source repository still needs
 `GITHUB_THEME_TOKEN` on the CMS for manifest sync, even when the image is public.
@@ -194,17 +194,17 @@ means exactly what it says — no ready artifact exists for that commit.
 Same project, different environments:
 
 ```text
-Project Eshobe Themes / preview
-Project Eshobe Themes / production
+Project Bizamiz Themes / preview
+Project Bizamiz Themes / production
 ```
 
 Different projects:
 
 ```text
-Eshobe Preview / preview
-Eshobe Production / production
+Bizamiz Preview / preview
+Bizamiz Production / production
 ```
 
 Different servers use `previewServerUuid` or `productionServerUuid`; null inherits `defaultServerUuid`.
 
-For private repositories prefer GitHub App, then deploy key. For private GHCR, configure the credential in Coolify and store only its UUID in Eshobe. No GitHub or GHCR token belongs on a theme package, artifact, or deployment row.
+For private repositories prefer GitHub App, then deploy key. For private GHCR, configure the credential in Coolify and store only its UUID in Bizamiz. No GitHub or GHCR token belongs on a theme package, artifact, or deployment row.

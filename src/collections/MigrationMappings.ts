@@ -7,7 +7,7 @@ import { validateMigrationLinks } from './hooks/validateMigrationLinks'
 const noDirectWrite = () => false
 
 /**
- * The human-reviewed mapping between a source resource/field and its Eshobe
+ * The human-reviewed mapping between a source resource/field and its Bizamiz
  * destination. The engine writes `proposed` rows from discovery + the dry
  * run; the wizard confirms or rejects them. Import treats an
  * `unsupported-blocking` row as a stop sign for that resource, and cutover
@@ -23,7 +23,7 @@ export const MigrationMappings: CollectionConfig = {
     { name: 'source', type: 'relationship', label: 'مبدأ', relationTo: 'migration-sources' },
     { name: 'resource', type: 'text', label: 'منبع مبدأ', index: true, required: true },
     { name: 'sourceField', type: 'text', label: 'فیلد مبدأ', index: true },
-    { name: 'destination', type: 'text', label: 'مقصد در ای‌شوب', required: true },
+    { name: 'destination', type: 'text', label: 'مقصد در بیزامیز', required: true },
     {
       name: 'disposition',
       type: 'select',

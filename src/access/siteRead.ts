@@ -55,7 +55,7 @@ import { requestApiKey } from './siteApiKey'
  * resolves the latter to the one site its key names before this ever runs.
  */
 
-const SITE_CONTEXT_KEY = 'eshobeRequestSiteId'
+const SITE_CONTEXT_KEY = 'bizamizRequestSiteId'
 
 /**
  * One `Host` → site lookup per request, shared by every collection's access function

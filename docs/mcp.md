@@ -307,7 +307,7 @@ hands every tool. Admin, REST, seeds and jobs are untouched.
 ```json
 {
   "mcpServers": {
-    "eshobe-cms": {
+    "bizamiz-cms": {
       "type": "http",
       "url": "https://cms.example.com/api/mcp",
       "headers": { "Authorization": "Bearer REPLACE_WITH_MCP_KEY" }
@@ -323,7 +323,7 @@ Desktop accepts only stdio servers, so bridge through `mcp-remote`:
 ```json
 {
   "mcpServers": {
-    "eshobe-cms": {
+    "bizamiz-cms": {
       "command": "npx",
       "args": [
         "-y",
@@ -341,9 +341,9 @@ Desktop accepts only stdio servers, so bridge through `mcp-remote`:
 ### Codex (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.eshobe-cms]
+[mcp_servers.bizamiz-cms]
 url = "https://cms.example.com/api/mcp"
-bearer_token_env_var = "ESHOBE_MCP_TOKEN"
+bearer_token_env_var = "BIZAMIZ_MCP_TOKEN"
 ```
 
 Never commit a real key. Keys are per user and per site: one per integration, revoked

@@ -28,8 +28,8 @@ test.describe('REST isolation', () => {
   let studioPageId: string
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
-    acmeOwner = await login('acme@eshobe.test')
+    admin = await login('admin@bizamiz.test')
+    acmeOwner = await login('acme@bizamiz.test')
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
     const byDomain = (domain: string) => {

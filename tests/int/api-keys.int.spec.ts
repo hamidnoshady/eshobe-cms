@@ -35,7 +35,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   expect(admin.role).toBe('platformAdmin')
   return createLocalReq({ user: cmsTypedUser(admin) }, payload)
 }
@@ -109,7 +109,7 @@ beforeAll(async () => {
 
 describe('issuing a key', () => {
   it('refuses anyone who is not a platform admin or a platform key', async () => {
-    const acmeOwner = await userByEmail('acme@eshobe.test')
+    const acmeOwner = await userByEmail('acme@bizamiz.test')
     const req = await createLocalReq(
       {
         req: { json: async () => ({ name: 'x', role: 'site', siteId: siteId.acme }) } as Partial<PayloadRequest>,

@@ -74,7 +74,7 @@ afterAll(async () => {
 
 describe('platform Torob enrollment', () => {
   it('defaults to fail-closed and reports the canonical endpoint/audience', async () => {
-    const { body, status } = await call(platformTorobGetEndpoint, await reqAs('admin@eshobe.test'))
+    const { body, status } = await call(platformTorobGetEndpoint, await reqAs('admin@bizamiz.test'))
     expect(status).toBe(200)
     expect(body.audience).toBe(domain)
     expect(body.endpoint).toContain(domain)
@@ -83,19 +83,19 @@ describe('platform Torob enrollment', () => {
   })
 
   it('refuses a tenant owner and an anonymous caller', async () => {
-    expect((await call(platformTorobGetEndpoint, await reqAs('shop@eshobe.test'))).status).toBe(403)
+    expect((await call(platformTorobGetEndpoint, await reqAs('shop@bizamiz.test'))).status).toBe(403)
     const anon = await createLocalReq({}, payload)
     anon.routeParams = { id: siteId }
     expect((await call(platformTorobGetEndpoint, anon)).status).toBe(403)
   })
 
   it('syncs full state, refuses a partial patch, and disconnect stops the public feed', async () => {
-    const partial = await call(platformTorobPatchEndpoint, await reqAs('admin@eshobe.test', { connected: true }))
+    const partial = await call(platformTorobPatchEndpoint, await reqAs('admin@bizamiz.test', { connected: true }))
     expect(partial.status).toBe(400)
 
     const synced = await call(
       platformTorobPatchEndpoint,
-      await reqAs('admin@eshobe.test', {
+      await reqAs('admin@bizamiz.test', {
         authorizationState: 'authorized',
         connected: true,
         enabled: true,
@@ -116,7 +116,7 @@ describe('platform Torob enrollment', () => {
     )
     expect(enrolled.status).toBe(401)
 
-    const disconnected = await call(platformTorobDisconnectEndpoint, await reqAs('admin@eshobe.test'))
+    const disconnected = await call(platformTorobDisconnectEndpoint, await reqAs('admin@bizamiz.test'))
     expect(disconnected.status).toBe(200)
     expect(disconnected.body.enrollment).toMatchObject({ connected: false, enabled: false, authorizationState: 'not_authorized' })
 
@@ -132,7 +132,7 @@ describe('platform Torob enrollment', () => {
   })
 
   it('a tenant cannot write the hidden enrollment through the collection API', async () => {
-    const owner = await userByEmail('shop@eshobe.test')
+    const owner = await userByEmail('shop@bizamiz.test')
     await expect(
       payload.update({
         collection: 'sites',

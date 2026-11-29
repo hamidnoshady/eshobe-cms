@@ -95,8 +95,8 @@ describe('block library — site-type gating is enforced on save, not just in th
     payload = await getPayload({ config: await config })
     business = await site('acme.localhost')
     store = await site('shop.localhost')
-    businessOwner = await owner('acme@eshobe.test')
-    storeOwner = await owner('shop@eshobe.test')
+    businessOwner = await owner('acme@bizamiz.test')
+    storeOwner = await owner('shop@bizamiz.test')
 
     // The fixtures have to be the types this suite reasons about, or every
     // assertion below is vacuous.

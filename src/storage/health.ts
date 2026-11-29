@@ -166,7 +166,7 @@ export const runFullStorageTest = async (
   const started = Date.now()
   const steps = [...quick.steps]
   const key = diagnosticKey()
-  const payload = Buffer.from(`eshobe-storage-health:${randomUUID()}`, 'utf8')
+  const payload = Buffer.from(`bizamiz-storage-health:${randomUUID()}`, 'utf8')
 
   let writeAccessOk = false
   let readAccessOk = false

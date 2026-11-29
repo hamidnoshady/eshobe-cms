@@ -8,7 +8,7 @@ import {
 } from '@/domain-reseller/crypto'
 
 /** A narrower capability than `overrideAccess`: only the server-side adapter uses it. */
-export const DOMAIN_RESELLER_SECRET_READ_CONTEXT_KEY = 'eshobeDomainResellerSecretRead'
+export const DOMAIN_RESELLER_SECRET_READ_CONTEXT_KEY = 'bizamizDomainResellerSecretRead'
 
 type DomainResellerData = {
   clearCredentials?: unknown

@@ -25,7 +25,7 @@ import type { PayloadRequest } from 'payload'
  *   have refused such a row long before a hook runs).
  */
 
-const MIGRATION_CONTEXT_KEY = 'eshobeMigration'
+const MIGRATION_CONTEXT_KEY = 'bizamizMigration'
 
 export type MigrationContext = {
   /** The migration job/run performing the write, for audit correlation. */

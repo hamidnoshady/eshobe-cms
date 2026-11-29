@@ -1,10 +1,27 @@
-# eshobe-cms
+# Bizamiz CMS (bizamiz-cms)
 
 Multi-tenant website platform on Payload 3 + Next.js. One deployment hosts many
 customer sites (business / portfolio / store), each with its own domain, locales,
 content and theme. Architecture and phasing: [`PLAN.md`](./PLAN.md).
 
 Stack: Next 16, React 19, Payload 3, Postgres, Tailwind v4, pnpm.
+
+---
+
+## Branding
+
+The product is **Bizamiz CMS** — short name in a sentence **بیزامیز** / **Bizamiz**, full
+CMS name **سیستم مدیریت محتوای بیزامیز**. The wider platform (plans, billing, the POS and
+the site builder) is «پلتفرم بیزامیز». Use the full CMS name wherever a reader has to tell
+this product apart from that platform; the short name everywhere else.
+
+`eshobe` survives **only** as a compatibility identifier, never as a label: the
+`ESHOBE_*` env vars a deployed theme reads, `@eshobe/site-runtime`, the
+`eshobe.theme.json` manifest, the `eshobe_live_` key prefix, `x-eshobe-*` headers and
+cookies, `source_system: 'eshobe'`, the `eshobe-cms` billing source and CDN marker, the
+AES/HMAC context strings (changing one makes stored secrets undecryptable), and the
+Compose project/image/DB/role names. New user-facing copy says Bizamiz; a new identifier
+that only this CMS reads says `bizamiz`.
 
 ---
 

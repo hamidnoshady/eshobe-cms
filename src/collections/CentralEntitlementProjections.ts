@@ -21,7 +21,7 @@ export const CentralEntitlementProjections: CollectionConfig = {
   admin: {
     defaultColumns: ['site', 'version', 'serving', 'planCode', 'receivedAt'],
     description:
-      'تصویر فقط‌خواندنیِ تصمیم پلتفرم اشوب برای این سایت. طرح و قیمت اینجا ویرایش نمی‌شوند.',
+      'تصویر فقط‌خواندنیِ تصمیم پلتفرم بیزامیز برای این سایت. طرح و قیمت اینجا ویرایش نمی‌شوند.',
     group: PLATFORM_GROUPS.operations,
     hidden: hiddenFromCustomers,
     useAsTitle: 'planCode',

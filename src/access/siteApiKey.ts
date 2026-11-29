@@ -29,7 +29,7 @@ export interface ResolvedApiKey {
   siteId: null | string
 }
 
-const API_KEY_CONTEXT_KEY = 'eshobeRequestApiKey'
+const API_KEY_CONTEXT_KEY = 'bizamizRequestApiKey'
 
 /**
  * How often one key's `lastUsedAt` is written, per process. The column answers "is this

@@ -83,7 +83,7 @@ html[lang='fa'] {
  * box rather than pushing the page wider than the viewport.
  */
 code,
-.eshobe-ltr {
+.bizamiz-ltr {
   direction: ltr;
   unicode-bidi: isolate;
   overflow-wrap: anywhere;
@@ -98,7 +98,7 @@ code,
  * room, then a grid. Classes rather than inline styles so the breakpoints can be
  * media queries.
  */
-.eshobe-stack {
+.bizamiz-stack {
   display: flex;
   flex-direction: column;
   gap: calc(var(--base) * 1.25);
@@ -106,26 +106,26 @@ code,
   min-width: 0;
 }
 
-.eshobe-hero {
+.bizamiz-hero {
   display: flex;
   flex-direction: column;
   gap: calc(var(--base) * 0.5);
   min-width: 0;
 }
 
-.eshobe-hero__title {
+.bizamiz-hero__title {
   font-size: clamp(1.35rem, 4.5vw, 1.9rem);
   line-height: 1.5;
   margin: 0;
 }
 
-.eshobe-hero__meta {
+.bizamiz-hero__meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.eshobe-chip {
+.bizamiz-chip {
   align-items: center;
   background: var(--theme-elevation-100);
   border-radius: 999px;
@@ -148,27 +148,27 @@ code,
   }
 }
 
-.eshobe-section {
+.bizamiz-section {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
   min-width: 0;
 }
 
-.eshobe-section__title {
+.bizamiz-section__title {
   font-size: 1rem;
   line-height: 1.6;
   margin: 0;
 }
 
-.eshobe-grid {
+.bizamiz-grid {
   display: grid;
   gap: 0.75rem;
   // min(100%, …) keeps a card from overflowing a container narrower than 11rem.
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
 }
 
-.eshobe-card {
+.bizamiz-card {
   background: var(--theme-elevation-50);
   border: 1px solid var(--theme-elevation-100);
   border-radius: var(--style-radius-m, 6px);
@@ -185,24 +185,24 @@ code,
     border-color 0.15s ease;
 }
 
-a.eshobe-card:hover {
+a.bizamiz-card:hover {
   background: var(--theme-elevation-100);
   border-color: var(--theme-elevation-200);
 }
 
-.eshobe-card__value {
+.bizamiz-card__value {
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.4;
 }
 
-.eshobe-card__label {
+.bizamiz-card__label {
   color: var(--theme-elevation-600);
   font-size: 0.8rem;
   line-height: 1.6;
 }
 
-.eshobe-card__note {
+.bizamiz-card__note {
   color: var(--theme-elevation-500);
   font-size: 0.75rem;
   line-height: 1.6;
@@ -210,13 +210,13 @@ a.eshobe-card:hover {
 
 /* Quick actions: a grid of equal, full-width targets instead of wrapping pills, so a
    phone gets two tidy columns rather than a ragged staircase. */
-.eshobe-actions {
+.bizamiz-actions {
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
 }
 
-.eshobe-action {
+.bizamiz-action {
   align-items: center;
   background: var(--theme-elevation-50);
   border: 1px solid var(--theme-elevation-150, var(--theme-elevation-100));
@@ -256,7 +256,7 @@ a.eshobe-card:hover {
 }
 
 /* Theme content slots: one row per choice the theme asked for. Stacks on a phone. */
-.eshobe-list {
+.bizamiz-list {
   background: var(--theme-elevation-50);
   border: 1px solid var(--theme-elevation-100);
   border-radius: var(--style-radius-m, 6px);
@@ -265,7 +265,7 @@ a.eshobe-card:hover {
   padding: 0;
 }
 
-.eshobe-list__row {
+.bizamiz-list__row {
   align-items: center;
   display: grid;
   gap: 0.35rem 0.75rem;
@@ -277,25 +277,25 @@ a.eshobe-card:hover {
   }
 }
 
-.eshobe-list__main {
+.bizamiz-list__main {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.eshobe-list__label {
+.bizamiz-list__label {
   font-size: 0.9rem;
   line-height: 1.6;
 }
 
-.eshobe-list__hint {
+.bizamiz-list__hint {
   color: var(--theme-elevation-500);
   font-size: 0.78rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.eshobe-list__links {
+.bizamiz-list__links {
   display: flex;
   gap: 0.75rem;
   grid-column: 1 / -1;
@@ -309,13 +309,13 @@ a.eshobe-card:hover {
 }
 
 /* Panel sections: plain link rows, replacing the stock grid of collapsible cards. */
-.eshobe-links {
+.bizamiz-links {
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
 }
 
-.eshobe-link {
+.bizamiz-link {
   align-items: center;
   border: 1px solid var(--theme-elevation-100);
   border-radius: var(--style-radius-m, 6px);
@@ -332,7 +332,7 @@ a.eshobe-card:hover {
   }
 }
 
-.eshobe-page {
+.bizamiz-page {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -341,48 +341,48 @@ a.eshobe-card:hover {
 }
 
 @media (min-width: 640px) {
-  .eshobe-list__row {
+  .bizamiz-list__row {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
-  .eshobe-list__links {
+  .bizamiz-list__links {
     grid-column: auto;
   }
 }
 
 @media (max-width: 480px) {
   // Two short cards per row read better than one wide, mostly-empty one.
-  .eshobe-grid {
+  .bizamiz-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   // An odd last tile spans the row instead of leaving a hole beside it.
-  .eshobe-grid > :last-child:nth-child(odd) {
+  .bizamiz-grid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 
-  .eshobe-card {
+  .bizamiz-card {
     padding: 0.7rem 0.75rem;
   }
 
-  .eshobe-card__value {
+  .bizamiz-card__value {
     font-size: 1.3rem;
   }
 
-  .eshobe-actions {
+  .bizamiz-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .eshobe-actions > :last-child:nth-child(odd) {
+  .bizamiz-actions > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eshobe-card,
-  .eshobe-action,
-  .eshobe-link {
+  .bizamiz-card,
+  .bizamiz-action,
+  .bizamiz-link {
     transition: none;
   }
 }

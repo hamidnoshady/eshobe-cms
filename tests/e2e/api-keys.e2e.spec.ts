@@ -36,7 +36,7 @@ test.describe('api-keys lifecycle over HTTP', () => {
   let studioId: string
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
+    admin = await login('admin@bizamiz.test')
 
     const sites = await (await admin.get('/api/sites?limit=100&depth=0')).json()
     const byDomain = (domain: string) => {
@@ -150,7 +150,7 @@ test.describe('api-keys lifecycle over HTTP', () => {
 
 test.describe('the same routing rule on storage-connections', () => {
   test('self-test reaches its handler, not the 404 fallback', async () => {
-    const admin = await login('admin@eshobe.test')
+    const admin = await login('admin@bizamiz.test')
 
     // `storage-connections` is a collection slug too — this endpoint was equally
     // unreachable from the top level. An invalid id answers 400 from the handler;

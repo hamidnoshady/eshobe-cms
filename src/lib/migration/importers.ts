@@ -628,7 +628,7 @@ export const importMedia = async (ctx: Ctx): Promise<void> => {
       if (!SUPPORTED_MEDIA.has(mime)) {
         throw new MigrationImportError(
           'UNSUPPORTED_MEDIA',
-          `گونه پرونده «${mime || 'نامشخص'}» در کتابخانه رسانه ای‌شوب جا نمی‌شود و برای بازبینی دستی مسدود ماند.`,
+          `گونه پرونده «${mime || 'نامشخص'}» در کتابخانه رسانه بیزامیز جا نمی‌شود و برای بازبینی دستی مسدود ماند.`,
           'blocked',
         )
       }

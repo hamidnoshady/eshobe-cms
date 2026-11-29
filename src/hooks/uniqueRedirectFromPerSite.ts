@@ -6,7 +6,7 @@ import { ValidationError } from 'payload'
  * A redirect source path is unique per site, not across the platform.
  *
  * The redirects plugin models a single-tenant site and marks `from` globally
- * unique. On Eshobe two customers can both retire `/old-page`; only two rules
+ * unique. On Bizamiz two customers can both retire `/old-page`; only two rules
  * for the same path on the *same* site are ambiguous. The plugin override
  * drops the global DB unique, the migration SQL replaces it with the
  * `(site, from)` unique, and this hook gives editors the scoped validation

@@ -231,7 +231,7 @@ test.describe('live preview', () => {
 
   test('lets an authenticated site owner preview an unpublished draft', async ({ page }) => {
     const login = await page.request.post('http://localhost:3000/api/users/login', {
-      data: { email: 'acme@eshobe.test', password: 'test1234' },
+      data: { email: 'acme@bizamiz.test', password: 'test1234' },
     })
     expect(login.status()).toBe(200)
     const { token } = (await login.json()) as { token?: string }

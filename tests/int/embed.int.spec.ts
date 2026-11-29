@@ -112,7 +112,7 @@ beforeAll(async () => {
     collection: 'users',
     depth: 0,
     limit: 1,
-    where: { email: { equals: 'admin@eshobe.test' } },
+    where: { email: { equals: 'admin@bizamiz.test' } },
   })
   const admin = admins[0]!
   // A fixture that is accidentally not an admin would make every mint below 403 for the wrong reason.

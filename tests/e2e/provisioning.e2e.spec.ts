@@ -43,7 +43,7 @@ test.describe('provisioning a new site', () => {
   let admin: APIRequestContext
 
   test.beforeAll(async () => {
-    admin = await login('admin@eshobe.test')
+    admin = await login('admin@bizamiz.test')
   })
 
   /** A previous run's sites, so re-runs do not trip the unique domain. */
@@ -76,7 +76,7 @@ test.describe('provisioning a new site', () => {
   })
 
   test('refuses a non-admin caller', async () => {
-    const acmeOwner = await login('acme@eshobe.test')
+    const acmeOwner = await login('acme@bizamiz.test')
     const { ok } = await provision(acmeOwner, {
       defaultLocale: 'fa',
       domain: 'not-allowed.localhost',
@@ -112,7 +112,7 @@ test.describe('provisioning a new site', () => {
       locales: ['fa', 'en'],
       name: 'فروشگاه آزمایشی',
       type: 'store',
-      users: [{ email: 'e2e-owner@eshobe.test', role: 'owner' }],
+      users: [{ email: 'e2e-owner@bizamiz.test', role: 'owner' }],
     })
 
     expect(ok).toBe(true)

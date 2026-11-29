@@ -29,9 +29,9 @@ import { findForSite, findGlobalForSite, getSiteByHost } from '@/lib/site-query'
  * production. Run `pnpm seed` first.
  */
 const DOMAIN = 'provisioned.localhost'
-const OWNER_EMAIL = 'client-owner@eshobe.test'
-const EDITOR_EMAIL = 'client-editor@eshobe.test'
-const EXISTING_EMAIL = 'client-existing@eshobe.test'
+const OWNER_EMAIL = 'client-owner@bizamiz.test'
+const EDITOR_EMAIL = 'client-editor@bizamiz.test'
+const EXISTING_EMAIL = 'client-existing@bizamiz.test'
 
 let payload: Payload
 
@@ -61,7 +61,7 @@ const reqAs = async (user: User): Promise<PayloadRequest> =>
 /** Deletes whatever the specs created: the site, its content, and its users. */
 const teardown = async () => {
   const noRevalidate = { disableRevalidate: true }
-  const req = await reqAs(await userByEmail('admin@eshobe.test'))
+  const req = await reqAs(await userByEmail('admin@bizamiz.test'))
 
   // The users go first: their `tenants` rows reference the site, and the
   // multi-tenant plugin's own cleanup hook is deliberately off (CLAUDE.md), so a
@@ -121,7 +121,7 @@ describe('site provisioning', () => {
   let adminReq: PayloadRequest
 
   beforeAll(async () => {
-    const admin = await userByEmail('admin@eshobe.test')
+    const admin = await userByEmail('admin@bizamiz.test')
 
     // The whole suite depends on the caller being a platform admin; if the seed
     // ever stops creating one, every "refuses" spec below passes vacuously.
@@ -134,7 +134,7 @@ describe('site provisioning', () => {
 
   describe('access', () => {
     it('refuses a caller who is not a platform admin', async () => {
-      const acmeOwner = await userByEmail('acme@eshobe.test')
+      const acmeOwner = await userByEmail('acme@bizamiz.test')
 
       expect(acmeOwner.role).toBe('user')
 
@@ -530,7 +530,7 @@ describe('site lifecycle (the holding page’s data)', () => {
   let adminReq: PayloadRequest
 
   beforeAll(async () => {
-    adminReq = await reqAs(await userByEmail('admin@eshobe.test'))
+    adminReq = await reqAs(await userByEmail('admin@bizamiz.test'))
 
     const { site } = await provisionSite({ input: baseInput(), payload, req: adminReq })
 

@@ -37,8 +37,8 @@ describe('customerSiteSummary (tenant-scoped)', () => {
 
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
-    acmeOwner = await owner('acme@eshobe.test')
-    shopOwner = await owner('shop@eshobe.test')
+    acmeOwner = await owner('acme@bizamiz.test')
+    shopOwner = await owner('shop@bizamiz.test')
   })
 
   it('returns the caller’s own site, not an arbitrary tenant’s', async () => {

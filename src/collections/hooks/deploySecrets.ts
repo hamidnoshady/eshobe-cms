@@ -20,7 +20,7 @@ import {
  * `clearApiToken`.
  */
 
-export const DEPLOY_SECRET_READ_CONTEXT_KEY = 'eshobeDeploySecretRead'
+export const DEPLOY_SECRET_READ_CONTEXT_KEY = 'bizamizDeploySecretRead'
 
 export const DEPLOY_SECRET_MASK = '••••••••'
 const MASK = DEPLOY_SECRET_MASK

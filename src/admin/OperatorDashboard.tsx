@@ -41,19 +41,19 @@ const Stat: React.FC<{
   value: number | string
 }> = ({ accent = 'var(--theme-elevation-200)', label, note, value }) => (
   <div
-    className="eshobe-card"
+    className="bizamiz-card"
     style={{ borderInlineStartColor: accent, borderInlineStartWidth: '3px' }}
   >
-    <span className="eshobe-card__value">{typeof value === 'number' ? fa(value) : value}</span>
-    <span className="eshobe-card__label">{label}</span>
-    {note ? <span className="eshobe-card__note">{note}</span> : null}
+    <span className="bizamiz-card__value">{typeof value === 'number' ? fa(value) : value}</span>
+    <span className="bizamiz-card__label">{label}</span>
+    {note ? <span className="bizamiz-card__note">{note}</span> : null}
   </div>
 )
 
 const Section: React.FC<{ children: React.ReactNode; title: string }> = ({ children, title }) => (
   <section style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
     <h3 style={{ fontSize: '.95rem', margin: 0 }}>{title}</h3>
-    <div className="eshobe-grid">{children}</div>
+    <div className="bizamiz-grid">{children}</div>
   </section>
 )
 
@@ -88,7 +88,7 @@ const OperatorDashboard: React.FC<Props> = async ({ payload, user }) => {
   const storageUsable = fleet.infrastructure.storage.usable
 
   return (
-    <div className="eshobe-stack">
+    <div className="bizamiz-stack">
       <header style={{ display: 'flex', flexDirection: 'column', gap: '.3rem' }}>
         <h2 style={{ margin: 0 }}>کنسول مدیریت سکو</h2>
         <p style={{ color: 'var(--theme-elevation-600)', margin: 0 }}>
@@ -117,7 +117,7 @@ const OperatorDashboard: React.FC<Props> = async ({ payload, user }) => {
       </Section>
 
       <Section title="صورت‌حساب مرکزی">
-        <Stat label="مرجع تجاری" value="پلتفرم اشوب" note="قیمت و صورتحساب اینجا محاسبه نمی‌شود." />
+        <Stat label="مرجع تجاری" value="پلتفرم بیزامیز" note="قیمت و صورتحساب اینجا محاسبه نمی‌شود." />
         <Stat
           accent={outboxBacklog ? 'var(--theme-warning-500)' : 'var(--theme-success-500)'}
           label="صف ارسال مصرف"

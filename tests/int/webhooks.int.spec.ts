@@ -69,7 +69,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   expect(admin.role).toBe('platformAdmin')
   return createLocalReq(
     { ...(extra ? { req: extra } : {}), user: cmsTypedUser(admin) },

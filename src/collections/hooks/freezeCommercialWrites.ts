@@ -13,7 +13,7 @@ export const LEGACY_COMMERCIAL_WRITE = 'allowLegacyCommercialWrite'
 export const freezeCommercialWrites: CollectionBeforeValidateHook = ({ req }) => {
   if (req?.context?.[LEGACY_COMMERCIAL_WRITE] === true) return
   throw new APIError(
-    'طرح، اشتراک و صورتحساب در اشوب‌سی‌ام‌اس فقط بایگانی است. تصمیم تجاری در پلتفرم اشوب گرفته می‌شود.',
+    'طرح، اشتراک و صورتحساب در سیستم مدیریت محتوای بیزامیز فقط بایگانی است. تصمیم تجاری در پلتفرم بیزامیز گرفته می‌شود.',
     403,
   )
 }

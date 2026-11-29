@@ -361,7 +361,7 @@ export const setMigrationControl = async (
 }
 
 /**
- * The human half of the write fence. Eshobe cannot reach into a customer's
+ * The human half of the write fence. Bizamiz cannot reach into a customer's
  * WordPress and freeze it — the owner puts WooCommerce in maintenance /
  * stops taking orders, then confirms here. Cutover refuses to queue
  * without this timestamp, and the audit row is who said it and when.

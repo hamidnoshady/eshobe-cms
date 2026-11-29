@@ -2,7 +2,7 @@
  * Redirect path arithmetic for the migration URL inventory (issue #166 §6).
  *
  * WordPress hands the importer absolute permalinks (`https://old.example/blog/…`
- * — note the subdirectory install); Eshobe's `redirects` store site-root
+ * — note the subdirectory install); Bizamiz's `redirects` store site-root
  * relative paths. This module is the one place that turns one into the
  * other, so the generated rule and the reconciliation check can never
  * disagree about whether two URLs are "the same".

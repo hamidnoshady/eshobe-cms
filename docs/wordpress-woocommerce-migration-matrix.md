@@ -1,4 +1,4 @@
-# WordPress + WooCommerce → Eshobe CMS — Migration Matrix
+# WordPress + WooCommerce → Bizamiz CMS — Migration Matrix
 
 The capability map behind issue #166 and the Import Manager at
 **Tools → Imports / ابزارها → درون‌ریزی** (`/admin/migration-center`). This matrix is
@@ -59,17 +59,17 @@ not a substitute for a dry-run against the customer's real source.
    the CMS reports a clean cutover.
 7. **Rollback** (automatic, pre-cutover only) deletes redirect rows and
    destination documents that the ledger proves this migration created and
-   that have not changed since import. A document edited in Eshobe becomes a
+   that have not changed since import. A document edited in Bizamiz becomes a
    visible rollback conflict and is never deleted. Content-type definitions
    are the deliberate mapping exception: every import snapshots the field
    schema it used into the definition's ledger metadata, so if rollback
    deletes that migration-created definition after an operator declared ACF
    relationships and re-imported, the next import restores those explicit
    field decisions instead of re-inferring them away. After cutover, rollback
-   is an operational DNS/data decision, because Eshobe may already have new
+   is an operational DNS/data decision, because Bizamiz may already have new
    orders and edits.
 8. **People & accounts** stay explicit. The owner can load WordPress
-   staff-role users, choose an Eshobe tenant role per person and send the
+   staff-role users, choose a Bizamiz tenant role per person and send the
    normal set-password invitation; only a WP administrator may become site
    owner. Imported Woo customers remain `customers`, can receive one-time
    expiring claim emails from the center, and a storefront theme exchanges
@@ -117,7 +117,7 @@ errors and audit rows.
 
 ## Content
 
-| WordPress | Eshobe destination | Status | Notes |
+| WordPress | Bizamiz destination | Status | Notes |
 |---|---|---|---|
 | `post` | `posts` | **Implemented; mapping review** | WordPress statuses map through `src/lib/entry-status.ts`; categories land in `categories`, other attached vocabularies in `posts.taxonomyTerms`. Body goes through the Gutenberg/HTML converter. Featured/OG media, published date and known Yoast/RankMath fields are mapped. |
 | `page` | `pages` | **Implemented; mapping review** | Real `parent` relationships are imported and validated as same-site/acyclic with `validatePageParent`. The converted body becomes a full-width content block. Because native public lookup uses the stored leaf slug, a moved nested permalink is placed in the redirect inventory rather than silently changing meaning. |
@@ -127,16 +127,16 @@ errors and audit rows.
 | ACF/public post meta | definition `fieldSchema` → entry `fieldValues` / `unmappedMeta` | **Implemented; mapping review** | The engine infers primitive field types from sampled `acf` and public `meta`, writes proposed `migration-mappings`, resolves media/gallery values when the destination schema names those types, and keeps unmapped/ambiguous values visible. It does not fetch a separate ACF field-group definition endpoint. |
 | ACF relationship/post-object values | entry `fieldValues` + `content-relations` when the schema declares the target; otherwise `unmappedMeta` | **Implemented; explicit mapping required** | A bare source ID still does not name its destination collection, so the importer never guesses. When an operator changes the field schema to `relationship` with an explicit `relationTo`, the post-commerce pass resolves every source ID, writes destination IDs to `fieldValues`, creates/retires deterministic `acf:<field>` edges and removes the key from `unmappedMeta`. Missing targets leave the whole value unmapped with an open migration error. |
 | Gutenberg/HTML | Lexical body/content | **Implemented** | Supported core vocabulary includes paragraph, heading (clamped to h1–h4), list, quote/code, separator, table text, group/columns, image/gallery captions, links and inline formatting. Unknown blocks contribute readable text and named conversion warnings. Scripts, iframes, forms and unsafe link protocols are never executed or embedded. |
-| Elementor/other page builders and shortcodes | readable Lexical text + provenance; CPTs may also store `preservedHtml` | **Archive/manual** | WordPress plugins do not run in Eshobe. A 1:1 builder rebuild remains a theme/manual task. Coverage marks recognized builders archive-only. |
+| Elementor/other page builders and shortcodes | readable Lexical text + provenance; CPTs may also store `preservedHtml` | **Archive/manual** | WordPress plugins do not run in Bizamiz. A 1:1 builder rebuild remains a theme/manual task. Coverage marks recognized builders archive-only. |
 | Attachments | `media` | **Implemented for platform-supported images** | AVIF, GIF, JPEG, PNG, SVG and WebP are downloaded over the guarded HTTPS path and imported before content/products. Unsupported media types are visibly blocked rather than replaced with a broken remote URL. |
 | Menus (`nav_menu`, menu items and locations) | `menus` | **Implemented; theme location mapping review** | The importer reads `/wp-json/wp/v2/menus` and `/menu-items`, preserving menu slug/name/description, all locations, item order, parent keys/depth, status, CSS classes, new-tab flag and source object metadata. Page/post/product/CPT/category/taxonomy/media targets become same-site references; custom and archive items become rewritten internal paths or safe external URLs. Header/Footer are not overwritten: the destination theme chooses which menu location to render. An old source without the menus REST routes is visibly blocked. |
 | Comments and WooCommerce product reviews | `comments` | **Implemented; moderation/PII review** | The importer reads WP comment types `comment` and `review` in edit context with `status=any` (WP's `all` would omit spam/trash), preserving body, submitted time, threaded parent, moderation status (`approved`/`pending`/`spam`/`trash`) and exactly one post/page/product/CPT target. Core does not expose WooCommerce's unregistered `rating` comment meta, so product-review ratings (0–5) are stamped from `/wp-json/wc/v3/products/reviews` across every moderation status; if that endpoint is unavailable the rating gap is an open migration error, not a silent zero. Registered customer authors link to imported `customers` when resolvable. Author email is staff-only at field level; anonymous reads expose only approved comments on published targets. Reconciliation independently rescans Woo's review ratings and blocks cutover on any missing/extra/changed rating (`fieldMismatches`). Importing history does not open a public submission endpoint. |
-| WordPress staff users/authors | CMS `users` + site tenant role | **Implemented; explicit owner mapping** | Accounts and roles are never created by the importer. On demand, the center reads authenticated WP users with administrator/editor/author/contributor/shop-manager roles; the owner selects people and roles, with WP administrator as the only owner-eligible source role. Existing Eshobe users are assigned without role downgrade, new users get a random unseen password plus Payload's set-password email, and each decision is ledgered/audited with `createdByMigration: false` so rollback cannot delete a person's account. Source author IDs/names also survive in content provenance. |
+| WordPress staff users/authors | CMS `users` + site tenant role | **Implemented; explicit owner mapping** | Accounts and roles are never created by the importer. On demand, the center reads authenticated WP users with administrator/editor/author/contributor/shop-manager roles; the owner selects people and roles, with WP administrator as the only owner-eligible source role. Existing Bizamiz users are assigned without role downgrade, new users get a random unseen password plus Payload's set-password email, and each decision is ledgered/audited with `createdByMigration: false` so rollback cannot delete a person's account. Source author IDs/names also survive in content provenance. |
 | Revisions and autosaves | — | **Intentionally excluded** | Editorial history is not published content. Internal WordPress types are labelled in discovery; they are not represented as destination content. |
 
 ## Commerce (WooCommerce)
 
-| WooCommerce | Eshobe destination | Status | Notes |
+| WooCommerce | Bizamiz destination | Status | Notes |
 |---|---|---|---|
 | Simple product | `products` | **Implemented; money review** | SKU, regular/sale price, status, summary/body, featured image/gallery, dimensions, virtual/downloadable flags, product categories/tags and known SEO fields map natively. Prices use the job's reviewed source currency/decimals and target currency. |
 | Variable product, attributes and variations | `products.attributes` + `products.variations` | **Implemented; money review** | Each variation keeps its source ID/key, attribute values, label, SKU, price/compare-at price, image, status and weight. A variable product with no returned variations is blocked instead of imported as a pseudo-simple product. |
@@ -161,12 +161,12 @@ import requires the converted identity
 
 `subtotal − discount + shipping + tax + fees = total`
 
-in integer minor units. Existing Eshobe checkout behavior stays in the
+in integer minor units. Existing Bizamiz checkout behavior stays in the
 site's store currency; see `docs/THEME_API.md` §7 for the public contract.
 
 ## SEO, redirects and routing
 
-| Source | Eshobe destination | Status | Notes |
+| Source | Bizamiz destination | Status | Notes |
 |---|---|---|---|
 | CPT/taxonomy permalinks | `archiveSlug` + `permalinkTemplate` | **Implemented** | Archive slugs are site-safe and unique per site/locale across definition kinds. The imported CPT template is `/{archive}/{slug}`; unsupported source permalink shapes surface through redirects/review. |
 | Yoast/RankMath title, description, canonical, noindex and OG image | destination SEO fields | **Implemented for known keys** | The importer reads the mapped Yoast/RankMath keys listed in `seoOf` (`src/lib/migration/importers.ts`). Other SEO-plugin data remains provenance/manual mapping. |
@@ -232,14 +232,14 @@ the migration execution context.
   invitation and customer claim issuance are explicit owner actions; after
   the one-time claim exchange, the storefront theme owns its shopper
   account/session. Imports never turn a WordPress role or password into an
-  Eshobe login by implication.
+  Bizamiz login by implication.
 - Functional adapters for page builders, forms, subscriptions and other
   operational plugins listed as archive-only or blocking in coverage.
 - Inference of an ACF relationship's destination collection from field names
   or bare numeric IDs. Declaring `relationTo` is supported; guessing is not.
 - DNS automation and a post-cutover merge/rollback for writes that occurred
-  independently on both WordPress and Eshobe. The supported model is one
-  writer at a time: WordPress before the fence, Eshobe after cutover.
+  independently on both WordPress and Bizamiz. The supported model is one
+  writer at a time: WordPress before the fence, Bizamiz after cutover.
 - Live-site rehearsal in this repository's automated environment. The
   supported production procedure remains discover → dry-run → import on a
   staging/test tenant or staging window → reconcile → write fence → cutover.

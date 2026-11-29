@@ -1,7 +1,7 @@
 # Billing integration
 
-cafe-restaurant-pos is the commercial authority. eshobe-cms is the website
-execution plane.
+cafe-restaurant-pos is the commercial authority. Bizamiz CMS (`eshobe-cms` in the
+contract) is the website execution plane.
 
 CMS does not decide what a customer owes and does not price a resource. It
 reports that a site consumed a quantity of a known meter, and it enforces the

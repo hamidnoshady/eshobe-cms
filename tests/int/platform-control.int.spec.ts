@@ -64,7 +64,7 @@ const userByEmail = async (email: string): Promise<User> => {
 }
 
 const reqAsAdmin = async (extra?: Partial<PayloadRequest>): Promise<PayloadRequest> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   // The fixture being an accidental platform admin is the one thing that would make
   // every assertion below pass vacuously.
   expect(admin.role).toBe('platformAdmin')
@@ -88,7 +88,7 @@ const bodyOf = async (res: Response): Promise<Record<string, unknown>> =>
   (await res.json()) as Record<string, unknown>
 
 const issueKey = async (body: Record<string, unknown>): Promise<string> => {
-  const admin = await userByEmail('admin@eshobe.test')
+  const admin = await userByEmail('admin@bizamiz.test')
   const req = await createLocalReq(
     { req: { json: async () => body } as Partial<PayloadRequest>, user: cmsTypedUser(admin) },
     payload,

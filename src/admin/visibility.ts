@@ -62,7 +62,7 @@ export const hiddenFromCustomers = ({ user }: HiddenArgs): boolean => !isPlatfor
  * Group labels shown on the operator console's collection breadcrumbs.
  *
  * The sidebar itself is now driven by `src/admin/navigation.ts` (via the custom
- * `EshobeNav`), which models finer, product-oriented groups per audience. These
+ * `BizamizNav`), which models finer, product-oriented groups per audience. These
  * constants remain the value each control-plane collection carries in
  * `admin.group`, so the label pill on a list/edit view stays coherent; they are
  * kept deliberately in step with the platform sidebar's top-level sections.

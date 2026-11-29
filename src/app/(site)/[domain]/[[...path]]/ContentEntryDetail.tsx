@@ -24,7 +24,7 @@ import { queryContentDefinitions, queryContentEntry } from './contentQueries'
  * This is deliberately the *floor*, not the ceiling: a deployed theme renders
  * the same entry from the same API with its own design. What the floor must
  * never do is 404 a migrated portfolio because no theme exists yet — or print
- * `preservedHtml` (page-builder output Eshobe could not translate) as markup.
+ * `preservedHtml` (page-builder output Bizamiz could not translate) as markup.
  * It renders as inert text, which React escaping does for free.
  */
 export const ContentEntryDetail: React.FC<{ match: ContentRouteMatch }> = async ({ match }) => {

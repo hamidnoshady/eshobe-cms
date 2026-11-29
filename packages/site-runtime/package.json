@@ -1,7 +1,7 @@
 {
   "name": "@eshobe/site-runtime",
   "version": "0.1.0",
-  "description": "Shared headless runtime for Eshobe CMS — Persian-first format/money/theme/blocks",
+  "description": "Shared headless runtime for Bizamiz CMS — Persian-first format/money/theme/blocks",
   "type": "module",
   "license": "MIT",
   "exports": {
