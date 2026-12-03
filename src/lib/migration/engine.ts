@@ -1292,7 +1292,9 @@ export const runDryRun = async (ctx: Ctx): Promise<DryRunReport> => {
                 'blocked',
               )
             }
-            preserveWordPressSlug(raw.slug)
+            // Draft Woo products have no slug yet; the importer derives one
+            // from the name (see importProducts), so only review a real one.
+            if (str(raw.slug)) preserveWordPressSlug(raw.slug)
             money(ctx, raw.price || raw.regular_price)
             const variations = await variationRows(ctx, raw)
             if (type === 'variable' && variations.length === 0) {

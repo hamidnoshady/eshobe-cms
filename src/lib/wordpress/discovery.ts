@@ -91,6 +91,9 @@ const capabilityOf = (slug: string): DiscoveredPostType['capability'] => {
     case 'revision':
     case 'nav_menu_item':
     case 'wp_block':
+    case 'wp_font_face':
+    case 'wp_font_family':
+    case 'wp_global_styles':
     case 'wp_navigation':
     case 'wp_template':
     case 'wp_template_part':

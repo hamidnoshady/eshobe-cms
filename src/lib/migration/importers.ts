@@ -1451,7 +1451,13 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
       }
 
       const seo = seoOf(raw)
-      const slug = preserveWordPressSlug(raw.slug)
+      // Woo returns an empty slug for a product that was never published (its
+      // permalink is `?post_type=product&p=<id>`). Blocking those rows would
+      // drop every draft from a catalogue, so derive the URL segment from the
+      // name; `uniqueSlugPerSite` settles same-name products.
+      const slug = str(raw.slug)
+        ? preserveWordPressSlug(raw.slug)
+        : slugify(plainText(raw.name)) || `product-${sourceRecordId}`
       // Woo's product payload never carries plugin taxonomies (brand, frame,
       // material, …); the WP REST pass above does. Their terms were imported
       // by `importTerms`, so resolving the source ids is all that remains.
