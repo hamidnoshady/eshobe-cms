@@ -1329,6 +1329,64 @@ export const variationRows = async (ctx: Ctx, product: RawRecord): Promise<RawRe
     : []
 }
 
+/**
+ * Product slugs as the destination normalises them, with their current owner.
+ *
+ * Payload's `slugField` runs the slug through `slugify` on write, and
+ * `uniqueSlugPerSite` compares the value it was handed — so two WordPress
+ * slugs that differ only in punctuation (a comma, a ZWNJ) pass the hook and
+ * then collapse to one stored slug. Normalising here, before the hook, keeps
+ * the check honest; the owner map is what makes a collision visible without
+ * one query per product.
+ */
+const productSlugOwners = async (ctx: Ctx): Promise<Map<string, string>> => {
+  const { docs } = await ctx.req.payload.find({
+    collection: 'products',
+    depth: 0,
+    limit: 0,
+    locale: ctx.settings.locale as never,
+    overrideAccess: true,
+    pagination: false,
+    req: ctx.req,
+    where: { site: { equals: ctx.siteId } },
+  })
+  const owners = new Map<string, string>()
+
+  for (const doc of docs as Loose[]) {
+    const slug = str(doc.slug)
+    if (slug) owners.set(slug, String(doc.id))
+  }
+
+  return owners
+}
+
+export const uniqueProductSlug = async (
+  ctx: Ctx,
+  owners: Map<string, string>,
+  rawSlug: string,
+  sourceRecordId: string,
+): Promise<string> => {
+  const base =
+    slugify(rawSlug) ||
+    `product-${sourceRecordId.replace(/[^A-Za-z0-9-]/g, '') || 'item'}`
+  const existingId = await destinationIdFor(ctx, {
+    collection: 'products',
+    resource: 'product',
+    sourceRecordId,
+  })
+  let candidate = base
+
+  for (let attempt = 1; attempt <= 50; attempt += 1) {
+    const owner = owners.get(candidate)
+    if (!owner || owner === existingId) break
+    candidate = `${base}-${sourceRecordId}${attempt > 1 ? `-${attempt}` : ''}`
+  }
+
+  owners.set(candidate, existingId ?? `pending:${sourceRecordId}`)
+
+  return candidate
+}
+
 export const importProducts = async (ctx: Ctx): Promise<void> => {
   if (!ctx.inventory?.hasWooCommerce || !ctx.settings.includeProducts) return
   if (!commerceAllowed(ctx)) {
@@ -1345,6 +1403,7 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
   }
 
   const woo = wooClientOrBlock(ctx)
+  const slugOwners = await productSlugOwners(ctx)
   const customTaxonomies = productCustomTaxonomies(ctx)
   const taxonomyAssignments = await collectProductTaxonomyTerms(ctx).catch(async (error) => {
     await recordMigrationEvent(ctx.req, {
@@ -1454,10 +1513,13 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
       // Woo returns an empty slug for a product that was never published (its
       // permalink is `?post_type=product&p=<id>`). Blocking those rows would
       // drop every draft from a catalogue, so derive the URL segment from the
-      // name; `uniqueSlugPerSite` settles same-name products.
-      const slug = str(raw.slug)
-        ? preserveWordPressSlug(raw.slug)
-        : slugify(plainText(raw.name)) || `product-${sourceRecordId}`
+      // name; `uniqueProductSlug` settles same-name products.
+      const slug = await uniqueProductSlug(
+        ctx,
+        slugOwners,
+        str(raw.slug) ? preserveWordPressSlug(raw.slug) : plainText(raw.name),
+        sourceRecordId,
+      )
       // Woo's product payload never carries plugin taxonomies (brand, frame,
       // material, …); the WP REST pass above does. Their terms were imported
       // by `importTerms`, so resolving the source ids is all that remains.
@@ -1556,6 +1618,8 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
         resource: 'product',
         sourceRecordId,
       })
+
+      slugOwners.set(slug, String(result.id))
 
       return actionDisposition(result.action)
     },
