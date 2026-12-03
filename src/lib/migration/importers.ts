@@ -2054,11 +2054,20 @@ export const importOrders = async (ctx: Ctx): Promise<void> => {
           sourceRecordId: customerSourceId,
         })
         if (!customerId) {
-          throw new MigrationImportError(
-            'ORDER_CUSTOMER_MISSING',
-            `مشتری مبدأ ${customerSourceId} در مقصد نیست؛ رابطه سفارش-مشتری حذف نمی‌شود.`,
-            'blocked',
-          )
+          // A Woo order can name a user that Woo's customers endpoint no longer
+          // returns (deleted account, shop-side record). The order still has the
+          // billing identity, so import it as a guest and leave the missing link
+          // visible instead of dropping a paid order.
+          await recordMigrationEvent(ctx.req, {
+            eventType: 'orders.customer-unresolved',
+            jobId: ctx.jobId,
+            level: 'warning',
+            message: `مشتری مبدأ ${customerSourceId} در مقصد نیست؛ سفارش بدون پیوند مشتری و با هویت صورت‌حساب وارد شد.`,
+            resource: 'orders',
+            siteId: ctx.siteId,
+            sourceId: ctx.sourceId,
+            sourceRecordId,
+          })
         }
       }
 
