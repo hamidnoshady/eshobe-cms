@@ -94,9 +94,10 @@ export const classifyRdap = (status: number, body: unknown): PublicDomainAvailab
 }
 
 const rdapUrl = (domain: string): string => {
-  if (domain.endsWith('.com')) return `https://rdap.verisign.com/com/v1/domain/${domain}`
-  if (domain.endsWith('.net')) return `https://rdap.verisign.com/net/v1/domain/${domain}`
-  return `https://rdap.org/domain/${domain}`
+  const encoded = encodeURIComponent(domain)
+  if (domain.endsWith('.com')) return `https://rdap.verisign.com/com/v1/domain/${encoded}`
+  if (domain.endsWith('.net')) return `https://rdap.verisign.com/net/v1/domain/${encoded}`
+  return `https://rdap.org/domain/${encoded}`
 }
 
 const rdap = async (domain: string): Promise<AvailabilityProbe> => {
@@ -136,6 +137,10 @@ const isIr = (domain: string): boolean => domain === 'ir' || domain.endsWith('.i
 
 export const probeDomainAvailability = async (domain: string): Promise<AvailabilityProbe> => {
   const normalized = domain.trim().toLowerCase().replace(/\.$/, '')
-  if (!normalized) return { availability: 'unknown', source: 'none' }
+  // The caller validates with `isValidDomain`; keep this module safe on its own
+  // because the name is also written to a TCP WHOIS query.
+  if (!normalized || !/^[a-z0-9.-]+$/.test(normalized)) {
+    return { availability: 'unknown', source: 'none' }
+  }
   return isIr(normalized) ? irWhois(normalized) : rdap(normalized)
 }
