@@ -83,7 +83,13 @@ export const ensureDefaultCdnZone = async ({
     pagination: false,
     req,
     select: { originTarget: true, provider: true },
-    where: { and: [{ enabled: { equals: true } }, { provider: { equals: 'arvancloud' } }] },
+    where: {
+      and: [
+        { enabled: { equals: true } },
+        { provider: { equals: 'arvancloud' } },
+        { tenantSelfService: { equals: true } },
+      ],
+    },
   })
   const account = accounts.docs[0]
   if (!account) {
