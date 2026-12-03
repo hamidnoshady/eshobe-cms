@@ -2588,6 +2588,10 @@ const sameMenuHost = (hostname: string, other: string): boolean =>
 const rewrittenMenuUrl = (ctx: Ctx, value: unknown): string => {
   const raw = str(value).trim()
 
+  // A WordPress mega-menu uses `#` for a group heading that is not a link.
+  // It is a legitimate placeholder, not a broken URL.
+  if (!raw || raw === '#' || /^#[A-Za-z][\w-]*$/.test(raw)) return raw || '#'
+
   if (/^\/[^/\\]/.test(raw) || raw === '/') return raw
 
   let parsed: URL
