@@ -425,7 +425,14 @@ export class CoolifyClient {
    */
   async createApplication(input: CreateApplicationInput): Promise<CoolifyResult<{ uuid: string }>> {
     const common: Record<string, unknown> = {
-      description: 'ساخته‌شده توسط سیستم مدیریت محتوای بیزامیز — دستی تغییر ندهید.',
+      /**
+       * Coolify validates this against its own `ValidationPatterns::DESCRIPTION_PATTERN`
+       * (`[\p{L}\p{M}\p{N}\s\-_.,!?()'"+=*@/&]+`). A zero-width non-joiner (U+200C) or an
+       * em dash (U+2014) is outside that class and Coolify answers a bare
+       * `Validation failed.` — how every preview create failed on 2026-12-03. Keep the
+       * text inside the pattern: plain letters, spaces, hyphens and `. ,`.
+       */
+      description: 'ساخته شده توسط سیستم مدیریت محتوای بیزامیز - دستی تغییر ندهید.',
       domains: input.domains.join(','),
       environment_name: this.target.environmentName,
       instant_deploy: false,
