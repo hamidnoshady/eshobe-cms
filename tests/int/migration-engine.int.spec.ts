@@ -550,6 +550,9 @@ const listFor = (path: string, searchParams?: URLSearchParams): Raw[] | null => 
   if (path === '/wp-json/wp/v2/genre') return fixture.genre
   if (path === '/wp-json/wp/v2/product_cat') return fixture.productCat
   if (path === '/wp-json/wp/v2/product_tag') return []
+  // WP's own product route carries plugin taxonomies Woo's schema omits; this
+  // fixture store declares none, so the second pass is a no-op here.
+  if (path === '/wp-json/wp/v2/product') return []
   if (path === '/wp-json/wp/v2/media') return fixture.media
   if (path === '/wp-json/wp/v2/posts') return fixture.posts
   if (path === '/wp-json/wp/v2/pages') return fixture.pages
