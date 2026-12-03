@@ -46,7 +46,7 @@ describe('POST /api/cdn/zones/connect', () => {
     expect(createArgs.collection).toBe('cdn-zones')
     expect(createArgs.data).toMatchObject({
       account: 'acct-1',
-      managedBy: 'operator',
+      managedBy: 'platform',
       providerZoneId: 'zone-1',
       provisionIfMissing: false,
       site: 'site-1',
