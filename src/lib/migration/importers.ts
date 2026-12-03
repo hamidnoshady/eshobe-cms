@@ -1352,7 +1352,7 @@ const productSlugOwners = async (ctx: Ctx): Promise<Map<string, string>> => {
   })
   const owners = new Map<string, string>()
 
-  for (const doc of docs as Loose[]) {
+  for (const doc of docs as unknown as Loose[]) {
     const slug = str(doc.slug)
     if (slug) owners.set(slug, String(doc.id))
   }
