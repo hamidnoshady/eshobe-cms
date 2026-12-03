@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { requestApiKey } = vi.hoisted(() => ({ requestApiKey: vi.fn() }))
+const { requestApiKey, probeDomainAvailability } = vi.hoisted(() => ({
+  requestApiKey: vi.fn(),
+  probeDomainAvailability: vi.fn(),
+}))
 vi.mock('@/access/siteApiKey', () => ({ requestApiKey }))
+vi.mock('@/domain-reseller/availability', () => ({ probeDomainAvailability }))
 
 import { domainResellerEndpoints } from '@/endpoints/domainReseller'
 import { resetRateLimits } from '@/lib/rate-limit'
@@ -49,6 +53,8 @@ const request = ({
 beforeEach(() => {
   requestApiKey.mockReset()
   requestApiKey.mockResolvedValue({ id: 'key-acme', role: 'site', siteId: site.id })
+  probeDomainAvailability.mockReset()
+  probeDomainAvailability.mockResolvedValue({ availability: 'unknown', source: 'none' })
   resetRateLimits()
   vi.unstubAllGlobals()
 })
@@ -229,22 +235,20 @@ const searchRequest = ({
   }
 }
 
-const providerReplies = (body: unknown, status = 200) =>
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify(body), { status })),
-  )
+const probeReplies = (availability: 'available' | 'registered' | 'unknown', source: 'rdap' | 'whois' | 'none' = 'rdap') =>
+  probeDomainAvailability.mockResolvedValue({ availability, source })
 
 describe('domain search before buying', () => {
-  it('reports a WHOIS-registered name as taken and offers transfer, not register', async () => {
-    providerReplies({ result: { registrant: { first_name: 'Someone' } }, success: true })
+  it('reports a WHOIS/RDAP-registered name as taken and offers transfer, not register', async () => {
+    probeReplies('registered', 'rdap')
     const { req } = searchRequest()
 
     const response = await endpoint('get', '/site/registrar/search')(req as never)
     expect(response.status).toBe(200)
     await expect(response.json()).resolves.toMatchObject({
       availability: 'registered',
-      checkedWithRegistrar: true,
+      checkedWith: 'rdap',
+      checkedWithRegistrar: false,
       operations: ['transfer'],
       // Priced in the same round trip, so the UI never has to ask again per button.
       quotes: { transfer: { price: 92_000 } },
@@ -252,23 +256,24 @@ describe('domain search before buying', () => {
   })
 
   it('reports a name the registry has no record of as available, and prices registration', async () => {
-    providerReplies({ errors: [{ code: 404, message: 'Domain not found.' }], success: false })
+    probeReplies('available', 'whois')
     const { req } = searchRequest()
 
     const response = await endpoint('get', '/site/registrar/search')(req as never)
     await expect(response.json()).resolves.toMatchObject({
       availability: 'available',
-      checkedWithRegistrar: true,
+      checkedWith: 'whois',
+      checkedWithRegistrar: false,
       operations: ['register'],
       quotes: { register: { price: 110_000 } },
     })
   })
 
-  it('never sells a provider outage as an available domain', async () => {
-    // A key/quota/network failure is not evidence about the name. The honest answer keeps
-    // both actions open and lets the registrar decide, instead of taking money for a
-    // RegisterDomain that will be rejected.
-    providerReplies({ errors: [{ code: 401, message: 'Invalid API key' }], success: false })
+  it('never sells a failed public probe as an available domain', async () => {
+    // A timeout, rate limit or unrecognised registry answer is not evidence about the
+    // name. The honest answer keeps both actions open and lets the registrar decide,
+    // instead of taking money for a RegisterDomain that will be rejected.
+    probeReplies('unknown', 'rdap')
     const { req } = searchRequest()
 
     const body = await (await endpoint('get', '/site/registrar/search')(req as never)).json()
@@ -295,6 +300,7 @@ describe('domain search before buying', () => {
     // Not merely absent from the response: never asked, so the probe cannot be used to
     // time or confirm another tenant's domain either.
     expect(fetchSpy).not.toHaveBeenCalled()
+    expect(probeDomainAvailability).not.toHaveBeenCalled()
   })
 
   it('offers renew only for this site’s own accepted domain', async () => {
@@ -313,10 +319,11 @@ describe('domain search before buying', () => {
       quotes: { renew: { price: 108_000 } },
     })
     expect(fetchSpy).not.toHaveBeenCalled()
+    expect(probeDomainAvailability).not.toHaveBeenCalled()
   })
 
-  it('throttles searches per credential so one tenant cannot burn the platform’s registrar quota', async () => {
-    providerReplies({ errors: [{ message: 'Domain not found.' }], success: false })
+  it('throttles searches per credential so one tenant cannot burn the public WHOIS/RDAP quota', async () => {
+    probeReplies('available', 'whois')
     process.env.DOMAIN_SEARCH_RATE_LIMIT = '2'
     try {
       const run = async () => {
@@ -335,7 +342,7 @@ describe('domain search before buying', () => {
 
   it('searches on a platform key, but cannot say managedHere without a site', async () => {
     requestApiKey.mockResolvedValue({ id: 'key-platform', role: 'platform', siteId: null })
-    providerReplies({ errors: [{ message: 'Domain not found.' }], success: false })
+    probeReplies('available', 'whois')
     const { req } = searchRequest()
 
     const response = await endpoint('get', '/site/registrar/search')(req as never)
@@ -343,6 +350,18 @@ describe('domain search before buying', () => {
     await expect(response.json()).resolves.toMatchObject({ availability: 'available' })
   })
 })
+
+const contact = {
+  address: 'Test Street',
+  city: 'Tehran',
+  country: 'IR',
+  email: 'qa@example.com',
+  first_name: 'QA',
+  last_name: 'Test',
+  phone: '09170000000',
+  postcode: '1234567890',
+  state: 'Tehran',
+}
 
 describe('ordering refuses the request the search step exists to prevent', () => {
   const orderRequest = (body: Record<string, unknown>) => {
@@ -370,17 +389,12 @@ describe('ordering refuses the request the search step exists to prevent', () =>
     }
   }
 
-  it('refuses to register a domain WHOIS proves is already registered, before any billable call', async () => {
-    const commands: string[] = []
-    const fetchSpy = vi.fn(async (_url: string, init?: RequestInit) => {
-      commands.push(JSON.parse(String(init?.body)).command)
-      return new Response(
-        JSON.stringify({ result: { registrant: { email: 'a@b.c' } }, success: true }),
-        { status: 200 },
-      )
-    })
+  it('refuses to register a domain the public WHOIS/RDAP probe proves is registered, before any billable call', async () => {
+    probeReplies('registered', 'rdap')
+    const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     const req = orderRequest({
+      contact,
       domain: 'example.ir',
       nameservers: ['ns1.example.net', 'ns2.example.net'],
       operation: 'register',
@@ -390,28 +404,78 @@ describe('ordering refuses the request the search step exists to prevent', () =>
     const response = await endpoint('post', '/site/registrar/domains')(req as never)
     expect(response.status).toBe(409)
     await expect(response.json()).resolves.toMatchObject({ ok: false, operations: ['transfer'] })
-    // Exactly one provider call: the WHOIS probe. RegisterDomain — the command that
-    // spends the platform's reseller balance — was never sent.
-    expect(commands).toEqual(['GetDomainWhoisInfo'])
+    // No provider call at all: RegisterDomain — the command that spends the platform's
+    // reseller balance — was never sent.
+    expect(fetchSpy).not.toHaveBeenCalled()
     expect(req.payload.create).not.toHaveBeenCalledWith(
       expect.objectContaining({ collection: 'reseller-domain-operations' }),
     )
   })
 
-  it('refuses to transfer a domain that is not registered at all', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({ errors: [{ message: 'No match for domain' }], success: false }),
-            {
-              status: 200,
-            },
-          ),
-      ),
-    )
+
+  it('uses the ArvanCloud default nameservers and the submitted contact when the caller omits nameservers', async () => {
+    probeReplies('available', 'whois')
     const req = orderRequest({
+      contact,
+      domain: 'qa-example.ir',
+      operation: 'register',
+      period: 1,
+    })
+    req.payload.create = vi
+      .fn()
+      .mockResolvedValueOnce({
+        domain: 'qa-example.ir',
+        id: 'domain-1',
+        nameservers: [],
+        site: site.id,
+        state: 'requested',
+        tld: 'ir',
+      })
+      .mockResolvedValueOnce({ id: 'operation-1' })
+      .mockResolvedValue({ id: 'event-1' })
+    req.payload.update = vi.fn(async ({ data, id }: { data: Record<string, unknown>; id: string }) => ({
+      domain: 'qa-example.ir',
+      id,
+      nameservers: [],
+      site: site.id,
+      ...data,
+    }))
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) =>
+      new Response(JSON.stringify({ success: true }), { status: 200 }),
+    )
+    vi.stubGlobal('fetch', fetchSpy)
+
+    const response = await endpoint('post', '/site/registrar/domains')(req as never)
+    expect(response.status).toBe(201)
+
+    const init = fetchSpy.mock.calls[0]?.[1] as RequestInit
+    const registered = JSON.parse(String(init.body))
+    expect(registered.command).toBe('RegisterDomain')
+    expect(registered.nameservers).toEqual({
+      ns1: 'l.ns.arvancdn.ir',
+      ns2: 'w.ns.arvancdn.ir',
+    })
+    expect(registered.contact).toMatchObject({ email: 'qa@example.com', country: 'IR' })
+  })
+
+  it('refuses a registration without a complete registrant contact before probing or charging', async () => {
+    const req = orderRequest({
+      domain: 'qa-example.ir',
+      operation: 'register',
+      period: 1,
+    })
+
+    const response = await endpoint('post', '/site/registrar/domains')(req as never)
+    expect(response.status).toBe(400)
+    await expect(response.json()).resolves.toMatchObject({ ok: false })
+    expect(probeDomainAvailability).not.toHaveBeenCalled()
+    expect(req.payload.create).not.toHaveBeenCalled()
+  })
+
+  it('refuses to transfer a domain that is not registered at all', async () => {
+    probeReplies('available', 'whois')
+    const req = orderRequest({
+      contact,
       domain: 'example.ir',
       nameservers: ['ns1.example.net'],
       operation: 'transfer',

@@ -21,6 +21,7 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "typecheck": "tsc --noEmit",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "seed:domain-tlds": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-domain-tlds.ts",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-demo/index.ts",
     "dev:coolify": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/dev-coolify.ts"
   },

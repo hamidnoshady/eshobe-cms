@@ -3,6 +3,7 @@ import { APIError, ValidationError } from 'payload'
 
 import { isPlatformAdmin } from '@/access/platformAdmin'
 import { isPlatformAdminOrPlatformKey } from '@/access/siteApiKey'
+import { ensureDefaultCdnZone } from '@/cdn/defaultZone'
 import { provisionSite, type ProvisionSiteInput } from '@/provisioning/provisionSite'
 import { siteOrigin } from '@/lib/site-url'
 
@@ -47,9 +48,11 @@ export const provisionSiteEndpoint: Endpoint = {
 
     try {
       const result = await provisionSite({ input, payload: req.payload, req })
+      const cdn = await ensureDefaultCdnZone({ payload: req.payload, req, site: result.site })
 
       return Response.json(
         {
+          cdn,
           site: {
             adminUrl: `/admin/collections/sites/${result.site.id}`,
             availableLocales: result.site.availableLocales,

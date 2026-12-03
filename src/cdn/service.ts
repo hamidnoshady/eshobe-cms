@@ -70,6 +70,15 @@ const assertProxyable = (record: CdnDnsRecord): void => {
   }
 }
 
+/** ArvanCloud API keys are issued as `Apikey <key>` and sent verbatim. Accept a bare
+ * key or a legacy `API KEY <key>` paste too, but never double-prefix it. */
+const arvanAuthorization = (token: string): string => {
+  const trimmed = token.trim()
+  if (/^apikey\s+/i.test(trimmed)) return trimmed
+  if (/^api\s+key\s+/i.test(trimmed)) return `Apikey ${trimmed.replace(/^api\s+key\s+/i, '')}`
+  return `Apikey ${trimmed}`
+}
+
 const apiErrorText = (body: unknown, fallback: string): string => {
   const payload = object(body)
   const errors = array(payload.errors)
@@ -94,7 +103,7 @@ class ProviderHttp {
         headers: {
           accept: 'application/json',
           authorization:
-            this.provider === 'cloudflare' ? `Bearer ${this.token}` : `API KEY ${this.token}`,
+            this.provider === 'cloudflare' ? `Bearer ${this.token}` : arvanAuthorization(this.token),
           ...(init.body ? { 'content-type': 'application/json' } : {}),
           ...init.headers,
         },
@@ -115,7 +124,9 @@ class ProviderHttp {
         throw new CdnProviderError(apiErrorText(envelope, 'Cloudflare rejected the request'))
       return object(envelope.result)
     }
-    return object(body)
+    // ArvanCloud wraps every successful body in `{ data, message }`.
+    const envelope = object(body)
+    return 'data' in envelope ? object(envelope.data) : envelope
   }
 
   async list(path: string): Promise<ObjectValue[]> {
@@ -125,7 +136,7 @@ class ProviderHttp {
         headers: {
           accept: 'application/json',
           authorization:
-            this.provider === 'cloudflare' ? `Bearer ${this.token}` : `API KEY ${this.token}`,
+            this.provider === 'cloudflare' ? `Bearer ${this.token}` : arvanAuthorization(this.token),
         },
         cache: 'no-store',
         signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -137,8 +148,9 @@ class ProviderHttp {
         apiErrorText(body, `provider responded ${response.status}`),
         response.status,
       )
-    const result = this.provider === 'cloudflare' ? object(body).result : body
-    return array(result)
+    if (this.provider === 'cloudflare') return array(object(body).result)
+    const envelope = object(body)
+    return array('data' in envelope ? envelope.data : body)
   }
 }
 
@@ -240,7 +252,7 @@ const arvanRecord = (zone: CdnZoneInput, record: CdnDnsRecord): ObjectValue => {
 }
 
 const nameservers = (value: ObjectValue): string[] => {
-  const raw = value.name_servers ?? value.nameservers ?? value.ns
+  const raw = value.name_servers ?? value.nameservers ?? value.ns ?? value.ns_keys
   return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : []
 }
 
@@ -388,8 +400,8 @@ const syncArvanRecords = async (
     if (!existingId) {
       const exact = current.find(
         (candidate) =>
-          asString(candidate.type) === record.type &&
-          asString(candidate.name) === record.name &&
+          asString(candidate.type)?.toLowerCase() === record.type.toLowerCase() &&
+          asString(candidate.name)?.toLowerCase() === record.name.toLowerCase() &&
           JSON.stringify(candidate.value).includes(record.content),
       )
       existingId = asString(exact?.id)
@@ -478,6 +490,26 @@ const syncCloudflareSettings = async (
 const arvanTlsVersion = (minimumTls?: string | null): string | undefined =>
   minimumTls ? (minimumTls.startsWith('TLSv') ? minimumTls : `TLSv${minimumTls}`) : undefined
 
+/** ArvanCloud's TTL fields are labels ("default", "2h", "1d"). The CMS stores
+ * seconds, so translate rather than sending a number the API ignores. */
+const arvanTtl = (seconds: number | null | undefined): string => {
+  const value = Number(seconds)
+  if (!Number.isFinite(value) || value <= 0) return 'default'
+  if (value % 86400 === 0) return `${value / 86400}d`
+  if (value % 3600 === 0) return `${value / 3600}h`
+  return `${Math.round(value)}s`
+}
+
+const arvanHstsAge = (seconds: number | null | undefined): string => {
+  const value = Number(seconds ?? 15552000)
+  if (!Number.isFinite(value) || value <= 0) return '0'
+  if (value >= 31536000) return '1y'
+  if (value >= 15552000) return '6mo'
+  if (value >= 2592000) return '1mo'
+  if (value >= 604800) return '1w'
+  return '1d'
+}
+
 const syncArvanSettings = async (
   http: ProviderHttp,
   zone: CdnZoneInput,
@@ -491,8 +523,8 @@ const syncArvanSettings = async (
       ...(arvanTlsVersion(ssl.minimumTls) ? { tls_version: arvanTlsVersion(ssl.minimumTls) } : {}),
       ...(zone.hsts?.enabled !== undefined
         ? {
-            hsts_include_subdomains: Boolean(zone.hsts.includeSubdomains),
-            hsts_max_age: zone.hsts.maxAge ?? 15552000,
+            hsts_subdomain: Boolean(zone.hsts.includeSubdomains),
+            hsts_max_age: arvanHstsAge(zone.hsts.maxAge),
             hsts_preload: Boolean(zone.hsts.preload),
             hsts_status: zone.hsts.enabled,
           }
@@ -516,14 +548,17 @@ const syncArvanSettings = async (
   await http.request(`/domains/${domain}/caching`, {
     body: JSON.stringify({
       ...(cache.browserTtl !== undefined && cache.browserTtl !== null
-        ? { browser_cache_ttl: cache.browserTtl }
+        ? { cache_browser: arvanTtl(cache.browserTtl) }
         : {}),
-      ...(cache.developmentMode !== undefined ? { development_mode: cache.developmentMode } : {}),
-      ...(cache.alwaysOnline !== undefined ? { always_online: cache.alwaysOnline } : {}),
+      ...(cache.developmentMode !== undefined
+        ? { cache_developer_mode: cache.developmentMode }
+        : {}),
+      ...(cache.alwaysOnline !== undefined
+        ? { cache_consistent_uptime: cache.alwaysOnline }
+        : {}),
       ...(cache.edgeTtl !== undefined && cache.edgeTtl !== null
-        ? { cache_ttl: cache.edgeTtl }
+        ? { cache_page_200: arvanTtl(cache.edgeTtl) }
         : {}),
-      ...(cache.mode === 'static-assets' ? { cache_level: 'standard' } : {}),
       ...(cache.ignoreSetCookie !== undefined && zone.capabilities?.advancedCache
         ? { cache_ignore_sc: Boolean(cache.ignoreSetCookie) }
         : {}),
@@ -532,19 +567,26 @@ const syncArvanSettings = async (
   })
   action(actions, 'cache-settings', 'applied')
 
-  if (zone.security?.wafMode) {
-    await http.request(`/domains/${domain}/waf`, {
-      body: JSON.stringify({ mode: zone.security.wafMode }),
-      method: 'PATCH',
-    })
-    action(actions, 'waf-mode', 'applied')
-  }
-  if (zone.security?.ddosMode) {
-    await http.request(`/domains/${domain}/ddos`, {
-      body: JSON.stringify({ mode: zone.security.ddosMode }),
-      method: 'PATCH',
-    })
-    action(actions, 'ddos-mode', 'applied')
+  // These two endpoints are plan-dependent; a 404 means the feature is not
+  // enabled on this account/zone, not that the whole sync failed.
+  for (const [path, payload, name] of [
+    ['waf', { mode: zone.security?.wafMode }, 'waf-mode'],
+    ['ddos', { mode: zone.security?.ddosMode }, 'ddos-mode'],
+  ] as const) {
+    if (!payload.mode) continue
+    try {
+      await http.request(`/domains/${domain}/${path}`, {
+        body: JSON.stringify(payload),
+        method: 'PATCH',
+      })
+      action(actions, name, 'applied')
+    } catch (error) {
+      if (error instanceof CdnProviderError && error.status === 404) {
+        action(actions, name, 'blocked', 'provider does not expose this endpoint')
+        continue
+      }
+      throw error
+    }
   }
 }
 

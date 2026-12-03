@@ -220,10 +220,10 @@ export const resellerConfiguration = async (
 }
 
 const timeoutMs = (): number => {
-  const configured = Number(process.env.DOMAIN_RESELLER_TIMEOUT_MS ?? 10_000)
+  const configured = Number(process.env.DOMAIN_RESELLER_TIMEOUT_MS ?? 30_000)
   return Number.isFinite(configured) && configured >= 1000 && configured <= 60_000
     ? configured
-    : 10_000
+    : 30_000
 }
 
 const providerMessage = (

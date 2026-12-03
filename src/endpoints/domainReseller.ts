@@ -5,7 +5,6 @@ import type { ResellerDomainEvent, Site } from '@/payload-types'
 import { isValidDomain, normalizeDomain } from '@/lib/domains'
 import { idOf, isUuid } from '@/lib/ids'
 import {
-  availabilityFromProviderError,
   callResellerArea,
   currencyFrom,
   type DomainAvailability,
@@ -20,9 +19,10 @@ import {
   resellerSettings,
   type RegistrarOperation,
   type ResellerProduct,
-  whoisIndicatesRegistered,
 } from '@/domain-reseller/service'
+import { probeDomainAvailability } from '@/domain-reseller/availability'
 
+import { withDerivedSiteWrite } from '@/lib/derived-site-write'
 import { clientKey, consume } from '@/lib/rate-limit'
 import { requestApiKey } from '@/access/siteApiKey'
 
@@ -105,6 +105,35 @@ const nameserversStored = (domain: ManagedDomain): string[] =>
 
 const nameserverObject = (nameservers: string[]): Record<string, string> =>
   Object.fromEntries(nameservers.map((hostname, index) => [`ns${index + 1}`, hostname]))
+
+/** ArvanCloud's public nameservers; a registration starts on these and is then served
+ * by the zone the platform creates, so the tenant never has to choose a nameserver. */
+const defaultNameservers = (): string[] =>
+  (process.env.DOMAIN_DEFAULT_NAMESERVERS ?? 'l.ns.arvancdn.ir,w.ns.arvancdn.ir')
+    .split(',')
+    .map((hostname) => normalizeDomain(hostname.trim()))
+    .filter(Boolean)
+
+const REQUIRED_CONTACT_FIELDS = [
+  'first_name',
+  'last_name',
+  'email',
+  'phone',
+  'address',
+  'city',
+  'state',
+  'postcode',
+  'country',
+] as const
+
+const contactFrom = (value: unknown): Record<string, unknown> | null => {
+  if (!plainObject(value)) return null
+  return REQUIRED_CONTACT_FIELDS.every(
+    (field) => typeof value[field] === 'string' && String(value[field]).trim(),
+  )
+    ? value
+    : null
+}
 
 const productFor = async (req: PayloadRequest, domain: string): Promise<ProductDocument | null> => {
   const { docs } = await req.payload.find({
@@ -189,13 +218,15 @@ const audit = async (
   summary: string,
 ): Promise<void> => {
   try {
-    await req.payload.create({
-      collection: 'reseller-domain-events',
-      data: { domain: domainId, ok, operation, site: siteId, summary: summary.slice(0, 1000) },
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
+    await withDerivedSiteWrite(req, () =>
+      req.payload.create({
+        collection: 'reseller-domain-events',
+        data: { domain: domainId, ok, operation, site: siteId, summary: summary.slice(0, 1000) },
+        depth: 0,
+        overrideAccess: true,
+        req,
+      }),
+    )
   } catch (error) {
     req.payload.logger.error({
       err: error as Error,
@@ -223,12 +254,13 @@ const availabilityMessages: Record<DomainAvailability, string> = {
   registered: 'این دامنه قبلاً ثبت شده است؛ در صورت مالکیت می‌توانید آن را منتقل کنید.',
   reservedInPlatform: 'این دامنه در یک workflow دیگر پلتفرم رزرو یا مدیریت شده است.',
   unknown:
-    'وضعیت آزادبودن دامنه قطعی نشد؛ می‌توانید درخواست ثبت یا انتقال بدهید و registrar وضعیت واقعی را می‌سنجد.',
+    'وضعیت آزادبودن دامنه قطعی نشد؛ می‌توانید درخواست ثبت یا انتقال بدهید و وضعیت واقعی هنگام ثبت بررسی می‌شود.',
 }
 
 type AvailabilityAnswer = {
   availability: DomainAvailability
   availabilityMessage: string
+  checkedWith: 'none' | 'platform' | 'rdap' | 'whois'
   checkedWithRegistrar: boolean
   managedState: null | string
 }
@@ -237,17 +269,17 @@ type AvailabilityAnswer = {
  * The one place that answers "is this name free?".
  *
  * Local knowledge wins because it is certain and free: a row in `reseller-domains`
- * means this platform is already mid-workflow on the name, and no WHOIS answer can
- * override that without leaking which tenant holds it. Only an unknown name reaches
- * the registrar, and only through `GetDomainWhoisInfo` — the sole documented command
- * that observes a third-party domain. A provider failure is never sold as "available":
- * see `availabilityFromProviderError`.
+ * means this platform is already mid-workflow on the name, and no external answer can
+ * override that without leaking which tenant holds it. An unknown name is checked
+ * against the registry's public source (IRNIC WHOIS for `.ir`, RDAP otherwise), not
+ * against the reseller account: `GetDomainWhoisInfo` only knows names the account
+ * already holds and would call a live external domain "does not exist".
  */
 const availabilityFor = async (
   req: PayloadRequest,
   domain: string,
   siteId: null | string,
-  { probeRegistrar }: { probeRegistrar: boolean },
+  { probePublic }: { probePublic: boolean },
 ): Promise<AvailabilityAnswer> => {
   const existing = await existingDomain(req, domain)
   if (existing) {
@@ -256,52 +288,30 @@ const availabilityFor = async (
     return {
       availability,
       availabilityMessage: availabilityMessages[availability],
+      checkedWith: 'platform',
       checkedWithRegistrar: false,
       // A foreign row's state is not this caller's business; only its own is returned.
       managedState: managedHere ? ((existing.state as null | string) ?? null) : null,
     }
   }
 
-  if (!probeRegistrar) {
+  if (!probePublic) {
     return {
       availability: 'unknown',
       availabilityMessage: availabilityMessages.unknown,
+      checkedWith: 'none',
       checkedWithRegistrar: false,
       managedState: null,
     }
   }
 
-  let configuration
-  try {
-    configuration = await resellerConfiguration(req.payload, req)
-  } catch {
-    return {
-      availability: 'unknown',
-      availabilityMessage: availabilityMessages.unknown,
-      checkedWithRegistrar: false,
-      managedState: null,
-    }
-  }
-
-  try {
-    const result = await callResellerArea(configuration, 'GetDomainWhoisInfo', { domain })
-    const availability: DomainAvailability = whoisIndicatesRegistered(result)
-      ? 'registered'
-      : 'unknown'
-    return {
-      availability,
-      availabilityMessage: availabilityMessages[availability],
-      checkedWithRegistrar: true,
-      managedState: null,
-    }
-  } catch (error) {
-    const availability = availabilityFromProviderError(error)
-    return {
-      availability,
-      availabilityMessage: availabilityMessages[availability],
-      checkedWithRegistrar: true,
-      managedState: null,
-    }
+  const probe = await probeDomainAvailability(domain)
+  return {
+    availability: probe.availability,
+    availabilityMessage: availabilityMessages[probe.availability],
+    checkedWith: probe.source,
+    checkedWithRegistrar: false,
+    managedState: null,
   }
 }
 
@@ -413,10 +423,10 @@ export const domainResellerQuote: Endpoint['handler'] = async (req) => {
   }
 
   const settings = await resellerSettings(req.payload, req)
-  // A quote is a price question, so it stays free of provider traffic: availability here
-  // is the local answer only. `GET …/search` is the route that spends a registrar call.
+  // A quote is a price question, so it stays free of network traffic: availability here
+  // is the local answer only. `GET …/search` is the route that performs the public probe.
   const answer = await availabilityFor(req, domain, site ? String(site.id) : null, {
-    probeRegistrar: false,
+    probePublic: false,
   })
 
   const quote = quoteFor({
@@ -498,17 +508,20 @@ export const domainResellerSearch: Endpoint['handler'] = async (req) => {
     )
   }
 
-  // No registrar credential to spend while selling is off; the local answer still stands.
+  // The probe is public (IRNIC WHOIS / RDAP), so it does not spend the reseller account
+  // and stays useful even while selling is switched off.
   const answer = await availabilityFor(req, domain, site ? String(site.id) : null, {
-    probeRegistrar: settings.enabled === true,
+    probePublic: true,
   })
   const operations = operationsForAvailability(answer.availability, answer.managedState)
 
   return json({
     availability: answer.availability,
     availabilityMessage: answer.availabilityMessage,
-    // True only when a registrar WHOIS call actually happened, so a UI can distinguish
-    // "checked, and it is taken" from "nobody asked" instead of inferring it from wording.
+    // Which source answered: the platform's own rows, IRNIC WHOIS or RDAP. `none` means
+    // nobody checked. Kept `checkedWithRegistrar` for older clients; it is now false
+    // because availability no longer depends on the reseller account.
+    checkedWith: answer.checkedWith,
     checkedWithRegistrar: answer.checkedWithRegistrar,
     domain,
     ok: true,
@@ -558,12 +571,26 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
     product,
   })
 
-  const nameservers = operation === 'renew' ? null : nameserversFrom(input.nameservers)
+  const nameservers =
+    operation === 'renew'
+      ? null
+      : (nameserversFrom(input.nameservers) ?? nameserversFrom(defaultNameservers()))
   if (operation !== 'renew' && !nameservers) {
-    return json({ message: 'برای ثبت یا انتقال، ۱ تا ۵ نام‌سرور معتبر وارد کنید.', ok: false }, 400)
+    return json(
+      { message: 'نام‌سرور پیش‌فرض پلتفرم تنظیم نشده است؛ با پشتیبانی تماس بگیرید.', ok: false },
+      400,
+    )
   }
-  if (input.contact !== undefined && !plainObject(input.contact)) {
-    return json({ message: 'contact باید یک شیء JSON باشد.', ok: false }, 400)
+  const contact = operation === 'renew' ? null : contactFrom(input.contact)
+  if (operation !== 'renew' && !contact) {
+    return json(
+      {
+        message:
+          'اطلاعات ثبت‌کننده کامل نیست: نام، نام خانوادگی، ایمیل، تلفن، نشانی، شهر، استان، کد پستی و کشور لازم است.',
+        ok: false,
+      },
+      400,
+    )
   }
   if (input.fields !== undefined && !plainObject(input.fields)) {
     return json({ message: 'fields باید یک شیء JSON باشد.', ok: false }, 400)
@@ -604,7 +631,7 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
    * become an outage of the order path.
    */
   if (operation !== 'renew') {
-    const preflight = await availabilityFor(req, domain, siteId, { probeRegistrar: true })
+    const preflight = await availabilityFor(req, domain, siteId, { probePublic: true })
     if (operation === 'register' && preflight.availability === 'registered') {
       return json(
         {
@@ -649,9 +676,9 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
       collection: 'reseller-domains',
       data: {
         customFields: registrarFields,
-        irnicHandles: input.irnicHandles,
+        irnicHandles: input.irnicHandles as never,
         nameservers: nameservers!.map((hostname) => ({ hostname })),
-        registrationContact: input.contact,
+        registrationContact: contact as never,
         state: 'requested',
         tld: product.tld,
       },
@@ -660,43 +687,47 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
       req,
     })) as ManagedDomain
   } else {
-    managed = (await req.payload.create({
-      collection: 'reseller-domains',
+    managed = (await withDerivedSiteWrite(req, () =>
+      req.payload.create({
+        collection: 'reseller-domains',
+        data: {
+          customFields: registrarFields,
+          domain,
+          irnicHandles: input.irnicHandles as never,
+          nameservers: nameservers!.map((hostname) => ({ hostname })),
+          registrationContact: contact as never,
+          site: siteId,
+          state: 'requested',
+          tld: product.tld,
+        },
+        depth: 0,
+        overrideAccess: true,
+        req,
+      }),
+    )) as ManagedDomain
+  }
+
+  const order = await withDerivedSiteWrite(req, () =>
+    req.payload.create({
+      collection: 'reseller-domain-operations',
       data: {
-        customFields: registrarFields,
-        domain,
-        irnicHandles: input.irnicHandles,
-        nameservers: nameservers!.map((hostname) => ({ hostname })),
-        registrationContact: input.contact,
+        catalogueCost: quote.catalogueCost,
+        currency: quote.currency,
+        domain: managed.id,
+        marginPercentage: quote.marginPercentage,
+        operation,
+        paymentState: 'pendingIntegration',
+        period,
+        providerSubmittedAt: new Date().toISOString(),
+        quoteAmount: quote.price,
         site: siteId,
-        state: 'requested',
-        tld: product.tld,
+        status: 'submitting',
       },
       depth: 0,
       overrideAccess: true,
       req,
-    })) as ManagedDomain
-  }
-
-  const order = await req.payload.create({
-    collection: 'reseller-domain-operations',
-    data: {
-      catalogueCost: quote.catalogueCost,
-      currency: quote.currency,
-      domain: managed.id,
-      marginPercentage: quote.marginPercentage,
-      operation,
-      paymentState: 'pendingIntegration',
-      period,
-      providerSubmittedAt: new Date().toISOString(),
-      quoteAmount: quote.price,
-      site: siteId,
-      status: 'submitting',
-    },
-    depth: 0,
-    overrideAccess: true,
-    req,
-  })
+    }),
+  )
 
   let configuration
   try {
@@ -741,7 +772,7 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
       ? {
           command: 'RegisterDomain',
           parameters: {
-            ...(plainObject(input.contact) ? { contact: input.contact } : {}),
+            contact,
             domain,
             ...(Object.keys(registrarFields).length ? { fields: registrarFields } : {}),
             nameservers: nameserverObject(nameservers!),
@@ -752,7 +783,7 @@ export const domainResellerOrder: Endpoint['handler'] = async (req) => {
         ? {
             command: 'TransferDomain',
             parameters: {
-              ...(plainObject(input.contact) ? { contact: input.contact } : {}),
+              contact,
               domain,
               ...(typeof input.eppCode === 'string' && input.eppCode
                 ? { epp_code: input.eppCode }
@@ -939,7 +970,7 @@ export const domainResellerManage: Endpoint['handler'] = async (req) => {
       parameters = { ...parameters, lock_status: input.lockStatus }
       break
     case 'transfer-code.get':
-      command = 'GetDomainTransferCode'
+      command = 'RequestDomainEPP'
       eventOperation = 'transferCodeGet'
       break
     case 'child-nameserver.add':

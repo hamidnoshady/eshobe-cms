@@ -182,6 +182,24 @@ All are platform-staff only; no API key qualifies. Test/discover results are wri
 
 `src/cdn/capabilities.ts` is the single source of truth for what each provider actually supports. ArvanCloud and Cloudflare are deliberately **not** treated as interchangeable: a control the provider's API does not expose is reported `unsupported` with an explanation rather than silently sent and claimed as applied. The diff endpoint returns the matrix for the zone's provider so the UI can disable unsupported controls with that explanation.
 
+### Shared account and tenant self-service
+
+The platform can hold one shared ArvanCloud account (`cdn-accounts`, `tenantSelfService`)
+and create a zone for a customer's own apex domain. `POST /api/site/cdn/zone` checks the
+zone name belongs to the calling site and that no other site holds a hostname inside it,
+then writes the platform's proxied records (the site's hostnames → `originTarget`) and
+queues one sync. A platform subdomain shared with sibling sites (`*.eshobe.com`,
+`*.bizamiz.ir`) is deliberately **not** delegated as its own zone.
+
+ArvanCloud API keys are sent verbatim in `Authorization` — the panel issues them as
+`Apikey <key>`; the adapter accepts a bare key or that full value and never double-prefixes
+it. ArvanCloud wraps every response in `{ data, message }`; `src/cdn/service.ts` unwraps it,
+reads nameservers from `ns_keys`, and compares DNS record type/name case-insensitively
+(Arvan stores `a`/`cname` lower-case while the CMS presents `A`/`CNAME`).
+
+The tenant card and purge resolve the site's **primary** zone (`zoneName === site.domain`),
+not whichever of a site's legacy zones the database returned first.
+
 ### Plans, premium capabilities and origin protection
 
 Provider plans and token permissions vary. The **قابلیت‌ها و entitlement پلن** checkboxes are deliberately opt-in evidence that the platform has purchased/confirmed a capability. Without the relevant entitlement, advanced cache behavior that ignores cookies and custom WAF/firewall rules are reported as **blocked**, not silently attempted or claimed successful. This lets future platform premium plans use the same capability model without granting a paid provider feature by mistake.
