@@ -69,7 +69,9 @@ describe('CDN secret and reconciliation boundary', () => {
     expect(result.actions).toContainEqual(
       expect.objectContaining({ name: 'desired-state', state: 'skipped' }),
     )
-    expect(new Headers(seen?.headers).get('authorization')).toBe('API KEY test-token')
+    // ArvanCloud issues the key as `Apikey <key>` and expects it verbatim; the
+    // old adapter prefixed `API KEY`, which the provider rejects.
+    expect(new Headers(seen?.headers).get('authorization')).toBe('Apikey test-token')
   })
 
   it('rejects a non-HTTP DNS record marked proxied before writing a record', async () => {

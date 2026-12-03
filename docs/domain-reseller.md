@@ -14,7 +14,7 @@ The supplied ResellerArea document describes the following registrar commands:
 
 It does **not** describe a dedicated availability/`CheckDomain` command, nor TLD/wholesale price lookup, domain expiry, or order/provisioning status. The CMS consequently does not claim to know those facts:
 
-- **Availability is inferred from `GetDomainWhoisInfo`**, the only documented command that observes a third-party domain: WHOIS contacts prove the name is registered, and an explicit “not found / no match” rejection proves it is free. Any other outcome — an empty result, a bad key, a timeout, an unrecognised error — is reported as `unknown` and never as available. See `GET /api/site/registrar/search` below.
+- **Availability is checked against the registry's public source**, not the reseller account: IRNIC WHOIS on `whois.nic.ir:43` for `.ir` and its sub-zones, RDAP (`rdap.verisign.com` for com/net, `rdap.org` otherwise) for everything else. `GetDomainWhoisInfo` only knows names the reseller account already holds — it answered “does not exist” for live external domains — so it is not used to declare a name available. A timeout, rate limit or unrecognised answer is `unknown`, never `available`. See `GET /api/site/registrar/search` below.
 - `GET /api/site/registrar/quote` is a **price-only** route and does not call the provider; its `availability` reflects this platform's own workflow rows only. Use `…/search` to actually check a name.
 - A superadmin maintains the wholesale annual price in the global **کاتالوگ TLDهای نمایندگی** collection. The CMS applies the global registration/transfer/renewal margin configured in **نمایندگی دامنه** and snapshots both cost and selling price when a request is made.
 - A `success: true` from `RegisterDomain`, `TransferDomain`, or `RenewDomain` becomes `providerAccepted`, not `active` and not `paid`. The provider contract does not give a status/expiry confirmation command. A platform operator may set a domain to `active` after independently verifying it.
@@ -26,10 +26,14 @@ When IRPower supplies availability, price, expiry, or status commands, add them 
 1. Sign in as a platform admin and open **زیرساخت → نمایندگی دامنه**.
 2. Enter the IRPower/ResellerArea HTTPS endpoint (the documented default is `https://resellerarea.net/api`) and the platform `X-Api-Key`. For credential-exfiltration protection, the CMS accepts only `resellerarea.net`/its subdomains or `irpower.com`/its subdomains.
 3. Enter three global profit percentages: registration, transfer, and renewal. They apply to all sites.
-4. Add each sellable suffix to **زیرساخت → کاتالوگ TLDهای نمایندگی**, with its annual wholesale registration, transfer, renewal costs and currency.
+4. Add each sellable suffix to **زیرساخت → کاتالوگ TLDهای نمایندگی**, with its annual wholesale registration, transfer, renewal costs and currency. `pnpm seed:domain-tlds` seeds the initial IRPOWER Slab E list; existing rows are left untouched unless `--update-existing` is passed.
 5. Only then turn on **فروش دامنه فعال است**.
 
 The API key is AES-256-GCM encrypted at rest. Its form field is write-only after saving, it is omitted from normal Local/REST/GraphQL reads, and only `resellerConfiguration()` temporarily obtains the plaintext immediately before a server-to-server call. Set `DOMAIN_RESELLER_KEY` to use a dedicated sealing key; otherwise the deployment's `PAYLOAD_SECRET` is used.
+
+The endpoint for the IRPower panel is `https://reseller.irpower.com/api` (the same contract as `https://resellerarea.net/api`). `https://reseller.irpower.com/` is the HTML login portal and returns HTML for every command.
+
+`DOMAIN_DEFAULT_NAMESERVERS` (default `l.ns.arvancdn.ir,w.ns.arvancdn.ir`) is used when a register/transfer request omits nameservers, so a caller only has to send the registrant contact. The platform's CDN zone serves those nameservers. `DOMAIN_RESELLER_TIMEOUT_MS` defaults to **30 s** because WHOIS/registration calls can take 10–15 s.
 
 ## Tenant API
 
@@ -150,7 +154,7 @@ Only domains for the key's own site in `providerAccepted` or manually confirmed 
 | `nameservers.update` | `UpdateDomainNameServers` | `nameservers: string[]` |
 | `lock.get` | `GetDomainLockStatus` | — |
 | `lock.update` | `UpdateDomainLockStatus` | `lockStatus: boolean` |
-| `transfer-code.get` | `GetDomainTransferCode` | — |
+| `transfer-code.get` | `RequestDomainEPP` | — |
 | `child-nameserver.add` | `AddDomainChildNameServer` | `nameserver`, `ip` |
 | `child-nameserver.update` | `UpdateDomainChildNameServer` | `nameserver`, `currentIp`, `newIp` |
 | `child-nameserver.remove` | `RemoveDomainChildNameServer` | `nameserver` |
@@ -181,6 +185,8 @@ ArvanCloud and needs facts it cannot invent:
 ```http
 GET  /api/site/cdn          # this site's zone: provider, status, nameservers, records
 POST /api/site/cdn/purge    # empty this site's own edge cache ({ "urls": [...] } optional)
+POST /api/site/cdn/zone     # create/adopt the site's own zone on the shared account
+POST /api/site/cdn/sync     # ask for a re-check of a tenant-managed zone
 ```
 
 Both require this site's own key (a platform key is refused: a zone belongs to one

@@ -26,7 +26,7 @@ import {
 import { providerCapabilities } from '@/cdn/capabilities'
 import { planZoneProbes, runZoneProbes, summarizeProbeResults } from '@/cdn/probe'
 import { CDN_SECRET_READ_CONTEXT_KEY } from '@/collections/hooks/cdnZoneSecrets'
-import { findCdnAccountWithSecret, findCdnZoneWithSecret, withCdnCredentials } from '@/cdn/resolve'
+import { findCdnAccountWithSecret, withCdnCredentials } from '@/cdn/resolve'
 import {
   assertZoneBelongsToSite,
   mergeTenantRecords,
@@ -36,6 +36,7 @@ import {
   TenantCdnRefusal,
   type ZoneRecord,
 } from '@/cdn/tenant'
+import { withDerivedSiteWrite } from '@/lib/derived-site-write'
 import { normalizeDomain } from '@/lib/domains'
 import { siteForDomainKey } from './updateSiteDomain'
 
@@ -651,24 +652,26 @@ export const cdnZoneConnect: Endpoint['handler'] = async (req) => {
   }
 
   try {
-    await req.payload.create({
-      collection: 'cdn-zones',
-      data: {
-        account: accountId,
-        active: true,
-        dnsRecords: [],
-        managedBy: 'operator',
-        provider: account.provider,
-        provisionIfMissing: false,
-        providerZoneId: remoteZoneId,
-        site: siteId,
-        syncRequestedAt: new Date().toISOString(),
-        zoneName,
-      } as never,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
+    await withDerivedSiteWrite(req, () =>
+      req.payload.create({
+        collection: 'cdn-zones',
+        data: {
+          account: accountId,
+          active: true,
+          dnsRecords: [],
+          managedBy: 'platform',
+          provider: account.provider,
+          provisionIfMissing: false,
+          providerZoneId: remoteZoneId,
+          site: siteId,
+          syncRequestedAt: new Date().toISOString(),
+          zoneName,
+        } as never,
+        depth: 0,
+        overrideAccess: true,
+        req,
+      }),
+    )
   } catch (error) {
     req.payload.logger.warn({
       err: error as Error,
@@ -793,7 +796,7 @@ export const siteCdnStatus: Endpoint['handler'] = async (req) => {
   const found = await req.payload.find({
     collection: 'cdn-zones',
     depth: 0,
-    limit: 1,
+    limit: 10,
     overrideAccess: true,
     pagination: false,
     req,
@@ -815,7 +818,7 @@ export const siteCdnStatus: Endpoint['handler'] = async (req) => {
     where: { site: { equals: site.id } },
   })
 
-  const zone = found.docs[0]
+  const zone = primaryZone(found.docs, String(site.domain))
   if (!zone) {
     return response({
       active: false,
@@ -901,7 +904,22 @@ export const siteCdnPurge: Endpoint['handler'] = async (req) => {
     return response({ message: 'urls must be an array of strings', ok: false }, 400)
   }
 
-  const raw = await findCdnZoneWithSecret(req, { site: { equals: site.id } })
+  req.context[CDN_SECRET_READ_CONTEXT_KEY] = true
+  let raw
+  try {
+    const found = await req.payload.find({
+      collection: 'cdn-zones',
+      depth: 0,
+      limit: 10,
+      overrideAccess: true,
+      pagination: false,
+      req,
+      where: { site: { equals: site.id } },
+    })
+    raw = primaryZone(found.docs, String(site.domain))
+  } finally {
+    delete req.context[CDN_SECRET_READ_CONTEXT_KEY]
+  }
 
   if (!raw) return response({ message: 'برای این سایت CDN تنظیم نشده است.', ok: false }, 404)
   // A zone the platform has not switched on manages nothing at the provider
@@ -969,13 +987,19 @@ const selfServiceProviders = async (req: PayloadRequest): Promise<string[]> => {
   return [...new Set(found.docs.map((doc) => String(doc.provider)))].sort()
 }
 
+/** A site may have more than one DNS zone (a primary and a legacy alias). The
+ * tenant card and purge must mean the primary one, not whichever row the database
+ * returned first. */
+const primaryZone = <T extends { zoneName?: unknown }>(docs: T[], domain: string): T | undefined =>
+  docs.find((doc) => String(doc.zoneName ?? '').toLowerCase() === domain.toLowerCase()) ?? docs[0]
+
 /** The caller's own zone, located by the key's site and nothing else — no request
  * ever names a zone id, so there is no id to swap for another tenant's. */
-const ownZone = async (req: PayloadRequest, siteId: string) => {
+const ownZone = async (req: PayloadRequest, siteId: string, siteDomain: string) => {
   const found = await req.payload.find({
     collection: 'cdn-zones',
     depth: 0,
-    limit: 1,
+    limit: 10,
     overrideAccess: true,
     pagination: false,
     req,
@@ -989,7 +1013,7 @@ const ownZone = async (req: PayloadRequest, siteId: string) => {
     },
     where: { site: { equals: siteId } },
   })
-  return found.docs[0] ?? null
+  return primaryZone(found.docs, siteDomain) ?? null
 }
 
 const notSelfServed = () =>
@@ -1068,7 +1092,7 @@ export const siteCdnCreateZone: Endpoint['handler'] = async (req) => {
     return response({ message: 'ارائه‌دهنده (provider) را مشخص کنید.', ok: false }, 400)
   const account = candidates[0]!
 
-  if (await ownZone(req, String(site.id)))
+  if (await ownZone(req, String(site.id), String(site.domain)))
     return response({ message: 'این سایت از قبل یک zone CDN دارد.', ok: false }, 409)
 
   let zoneName: string
@@ -1091,23 +1115,25 @@ export const siteCdnCreateZone: Endpoint['handler'] = async (req) => {
   }
 
   try {
-    await req.payload.create({
-      collection: 'cdn-zones',
-      data: {
-        account: account.id,
-        active: true,
-        dnsRecords,
-        managedBy: 'tenant',
-        provider: account.provider,
-        provisionIfMissing: true,
-        site: site.id,
-        syncRequestedAt: new Date().toISOString(),
-        zoneName,
-      } as never,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
+    await withDerivedSiteWrite(req, () =>
+      req.payload.create({
+        collection: 'cdn-zones',
+        data: {
+          account: account.id,
+          active: true,
+          dnsRecords,
+          managedBy: 'tenant',
+          provider: account.provider,
+          provisionIfMissing: true,
+          site: site.id,
+          syncRequestedAt: new Date().toISOString(),
+          zoneName,
+        } as never,
+        depth: 0,
+        overrideAccess: true,
+        req,
+      }),
+    )
   } catch (error) {
     // Unique zone name / provider-zone key: the domain is already some site's zone.
     // Which site is not the caller's business.
@@ -1130,7 +1156,7 @@ export const siteCdnCreateZone: Endpoint['handler'] = async (req) => {
 export const siteCdnPutRecords: Endpoint['handler'] = async (req) => {
   const site = await siteForDomainKey(req)
   if (!site) return forbiddenForSite()
-  const zone = await ownZone(req, String(site.id))
+  const zone = await ownZone(req, String(site.id), String(site.domain))
   if (!zone) return response({ message: 'برای این سایت CDN تنظیم نشده است.', ok: false }, 404)
   if (zone.managedBy !== 'tenant') return notSelfServed()
 
@@ -1179,7 +1205,7 @@ const RESYNC_INTERVAL_MS = 60_000
 export const siteCdnRequestSync: Endpoint['handler'] = async (req) => {
   const site = await siteForDomainKey(req)
   if (!site) return forbiddenForSite()
-  const zone = await ownZone(req, String(site.id))
+  const zone = await ownZone(req, String(site.id), String(site.domain))
   if (!zone) return response({ message: 'برای این سایت CDN تنظیم نشده است.', ok: false }, 404)
   if (zone.managedBy !== 'tenant') return notSelfServed()
   if (zone.syncRequestedAt) return response({ ok: true, state: 'queued' }, 202)
@@ -1207,7 +1233,7 @@ export const siteCdnRequestSync: Endpoint['handler'] = async (req) => {
 export const siteCdnDeleteZone: Endpoint['handler'] = async (req) => {
   const site = await siteForDomainKey(req)
   if (!site) return forbiddenForSite()
-  const zone = await ownZone(req, String(site.id))
+  const zone = await ownZone(req, String(site.id), String(site.domain))
   if (!zone) return response({ message: 'برای این سایت CDN تنظیم نشده است.', ok: false }, 404)
   if (zone.managedBy !== 'tenant') return notSelfServed()
 
