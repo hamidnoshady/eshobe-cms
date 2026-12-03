@@ -24,6 +24,10 @@ const safeMenuUrl = (value: unknown): boolean => {
   if (typeof value !== 'string' || !value.trim()) return false
   const url = value.trim()
 
+  // A fragment-only href is an in-page anchor or a WordPress mega-menu
+  // placeholder (`#`); neither leaves the site.
+  if (url === '#' || /^#[A-Za-z][\w-]*$/.test(url)) return true
+
   if (url.startsWith('/')) return !url.startsWith('//')
 
   try {
