@@ -1254,6 +1254,71 @@ const addressOf = (value: unknown): Loose => {
 
 // --- Products ------------------------------------------------------------------
 
+/**
+ * Product taxonomies WooCommerce's own product schema does not carry.
+ *
+ * Woo's `wc/v3` payload exposes only `categories` and `tags`; every plugin
+ * taxonomy attached to `product` (brands, frame, material, feature, …) lives
+ * in WP's term relationships and is returned only by WP's product endpoint.
+ * Terms themselves are imported by `importTerms`; this is the assignment half.
+ */
+export const productCustomTaxonomies = (ctx: Ctx): DiscoveredTaxonomy[] =>
+  (ctx.inventory?.taxonomies ?? []).filter(
+    (taxonomy) =>
+      taxonomy.types.includes('product') &&
+      !INTERNAL_TAXONOMIES.has(taxonomy.slug) &&
+      taxonomy.slug !== 'product_cat' &&
+      taxonomy.slug !== 'product_tag',
+  )
+
+/**
+ * One pass over WP's product endpoint for taxonomy assignments, keyed by
+ * source product id and then taxonomy slug. `_fields` keeps the payload to the
+ * ids that are actually needed — the full product body is already in the
+ * WooCommerce pass.
+ *
+ * WP may hide the product route (`show_in_rest=false`) while Woo still serves
+ * it; that is a warning, not a blocker: the catalogue imports without the
+ * extra taxonomy edges instead of failing the whole store.
+ */
+export const collectProductTaxonomyTerms = async (
+  ctx: Ctx,
+): Promise<Map<string, Map<string, string[]>>> => {
+  const assignments = new Map<string, Map<string, string[]>>()
+  const taxonomies = productCustomTaxonomies(ctx)
+  if (!taxonomies.length) return assignments
+
+  const fields = [
+    'id',
+    ...taxonomies.map((taxonomy) => taxonomy.restBase || taxonomy.slug),
+  ].join(',')
+
+  for await (const { items } of ctx.clients.wp.pages<RawRecord>('/wp-json/wp/v2/product', {
+    _fields: fields,
+    context: 'edit',
+    status: 'any',
+  })) {
+    for (const raw of items) {
+      const id = str(raw.id)
+      if (!id) continue
+
+      const byTaxonomy = new Map<string, string[]>()
+      for (const taxonomy of taxonomies) {
+        const values = asArray(
+          raw[taxonomy.slug] ?? (taxonomy.restBase ? raw[taxonomy.restBase] : undefined),
+        )
+          .map((value) => str(value))
+          .filter(Boolean)
+        if (values.length) byTaxonomy.set(taxonomy.slug, values)
+      }
+
+      if (byTaxonomy.size) assignments.set(id, byTaxonomy)
+    }
+  }
+
+  return assignments
+}
+
 export const variationRows = async (ctx: Ctx, product: RawRecord): Promise<RawRecord[]> => {
   if (str(product.type) !== 'variable') return []
 
@@ -1280,6 +1345,20 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
   }
 
   const woo = wooClientOrBlock(ctx)
+  const customTaxonomies = productCustomTaxonomies(ctx)
+  const taxonomyAssignments = await collectProductTaxonomyTerms(ctx).catch(async (error) => {
+    await recordMigrationEvent(ctx.req, {
+      eventType: 'products.taxonomies-unavailable',
+      jobId: ctx.jobId,
+      level: 'warning',
+      message: `طبقه‌بندی‌های سفارشی محصولات از REST وردپرس خوانده نشد: ${error instanceof Error ? error.message : String(error)}`,
+      resource: 'product',
+      siteId: ctx.siteId,
+      sourceId: ctx.sourceId,
+    })
+
+    return new Map<string, Map<string, string[]>>()
+  })
 
   await processPages(ctx, {
     client: woo,
@@ -1373,7 +1452,37 @@ export const importProducts = async (ctx: Ctx): Promise<void> => {
 
       const seo = seoOf(raw)
       const slug = preserveWordPressSlug(raw.slug)
-      const hashRaw = { ...raw, __eshobe_variations: variationsRaw }
+      // Woo's product payload never carries plugin taxonomies (brand, frame,
+      // material, …); the WP REST pass above does. Their terms were imported
+      // by `importTerms`, so resolving the source ids is all that remains.
+      const assignedTaxonomies: Record<string, string[]> = {}
+
+      for (const taxonomy of customTaxonomies) {
+        const ids: string[] = []
+
+        for (const termSourceId of
+          taxonomyAssignments.get(sourceRecordId)?.get(taxonomy.slug) ?? []) {
+          const id = await destinationIdFor(ctx, {
+            collection: 'taxonomy-terms',
+            resource: `taxonomy:${taxonomy.slug}`,
+            sourceRecordId: termSourceId,
+          })
+          if (id) ids.push(id)
+        }
+
+        if (ids.length) {
+          assignedTaxonomies[taxonomy.slug] = ids
+          terms.push(...ids)
+        }
+      }
+
+      const hashRaw = {
+        ...raw,
+        __eshobe_variations: variationsRaw,
+        ...(Object.keys(assignedTaxonomies).length
+          ? { __eshobe_taxonomies: assignedTaxonomies }
+          : {}),
+      }
       const result = await upsertDestination(ctx, {
         collection: 'products',
         contentHash: undefined,
