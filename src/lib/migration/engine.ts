@@ -1745,7 +1745,13 @@ export const runImportLike = async (
 
   const deletedAtSource = await markMissingAtSource(ctx)
   await updateJob(ctx, { phase: 'redirects' })
-  const redirects = await applyMigrationRedirects(ctx, { force: forceRedirects })
+  // `applyRedirects: false` means the operator does not want this run to touch
+  // the redirect table — not that it should still spend an hour assessing
+  // thousands of rules it will not apply. Cutover always forces the final pass.
+  const redirects =
+    ctx.settings.applyRedirects || forceRedirects
+      ? await applyMigrationRedirects(ctx, { force: forceRedirects })
+      : { applied: 0, conflicts: 0, proposed: 0, unchanged: 0 }
   if (redirects.conflicts > 0) ctx.counts.blocked += redirects.conflicts
 
   await recordMigrationAudit(ctx.req, {
