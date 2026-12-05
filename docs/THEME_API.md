@@ -2141,6 +2141,23 @@ Example (Graphite home intro — animation logic lives in the theme repository):
 }
 ```
 
+#### `showcase` — automatic public demo
+
+```json
+"showcase": { "dataset": "cafe-menu" }
+```
+
+Optional for themes registered before this contract; required for every new theme.
+`dataset` is one key from the platform-owned `showcase-datasets` catalogue. The CMS
+validates at sync that the dataset is active, its `siteType` is in `siteTypes`, it
+covers every declared locale, and every required `contentSlots` entry has a binding of
+the same type. A theme without a valid declaration gets no automatic demo.
+
+The deployed demo receives a signed `eshobe_showcase_…` token instead of a site key;
+the CMS rewrites its `/api/*` reads to a read-only runtime and rejects every write.
+Themes must show «نسخه نمایشی» and `noindex` when `ESHOBE_SHOWCASE=true`. Full
+contract: [`docs/theme-showcases.md`](./theme-showcases.md).
+
 #### `contentSlots`
 
 `contentSlots` is an array of content binding declarations. Supported types are exactly:

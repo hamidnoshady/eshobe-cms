@@ -23,6 +23,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
     "seed:domain-tlds": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-domain-tlds.ts",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-demo/index.ts",
+    "seed:showcase": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-showcase.ts",
     "dev:coolify": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/dev-coolify.ts"
   },
   "dependencies": {

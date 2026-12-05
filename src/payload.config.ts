@@ -67,6 +67,8 @@ import { Subscriptions } from './collections/Subscriptions'
 import { Theme } from './collections/Theme'
 import { ThemePackages } from './collections/ThemePackages'
 import { ThemeArtifacts } from './collections/ThemeArtifacts'
+import { ShowcaseDatasets } from './collections/ShowcaseDatasets'
+import { ThemeShowcases } from './collections/ThemeShowcases'
 import { UsageRecords } from './collections/UsageRecords'
 import { Users } from './collections/Users'
 import { WebhookDeliveries } from './collections/WebhookDeliveries'
@@ -82,6 +84,8 @@ import { mayRunPayloadJobs } from './lib/jobs-access'
 import { defaultLocale, locales } from './lib/locales'
 import { billingIntegrationTask } from './billing/task'
 import { advanceDeploymentsTask } from './deploy/task'
+import { advanceShowcasesTask } from './showcase/task'
+import { seedShowcaseDatasets } from './showcase/datasets'
 import { storageHealthCheckTask } from './storage/task'
 import { cdnZoneSyncTask } from './cdn/task'
 import { migrationJobsTask } from './lib/migration/task'
@@ -100,7 +104,6 @@ import { handoffEndpoint, handoffPostEndpoint } from './endpoints/handoff'
 import { provisionSiteEndpoint } from './endpoints/provisionSite'
 import { paymentGatewayEndpoints } from './endpoints/paymentGateways'
 import { platformControlEndpoints } from './endpoints/platformControl'
-import { platformDemoPackEndpoints } from './endpoints/platformDemoPacks'
 import { platformEmbedEndpoints } from './endpoints/platformEmbed'
 import { platformOwnerBridgeEndpoints } from './endpoints/platformOwnerBridge'
 import { platformDeploymentEndpoints } from './endpoints/platformDeployments'
@@ -200,7 +203,6 @@ export default buildConfig({
     // `/embed/enter` is a top-level path whose first segment is not a collection slug.
     ...platformEmbedEndpoints,
     ...platformDeploymentEndpoints,
-    ...platformDemoPackEndpoints,
     ...platformControlEndpoints,
   ],
   globals: [
@@ -430,6 +432,8 @@ export default buildConfig({
      */
     ThemePackages,
     ThemeArtifacts,
+    ShowcaseDatasets,
+    ThemeShowcases,
     DeployTargets,
     SiteDeployments,
     ThemeBindings,
@@ -616,6 +620,7 @@ export default buildConfig({
      */
     tasks: [
       advanceDeploymentsTask,
+      advanceShowcasesTask,
       storageHealthCheckTask,
       billingIntegrationTask,
       // Tenant CDN self-service: provider calls run here, never in the request.
@@ -630,7 +635,20 @@ export default buildConfig({
    * in `onInit`: it runs on a real app boot, never during `next build` (which
    * uses placeholder secrets) or the one-shot migrator (disableOnInit: true).
    */
-  onInit: () => {
+  onInit: async (payload) => {
     assertProductionEnv()
+    /**
+     * Versioned demo datasets are part of the deployed product, not an operator
+     * chore: seed them on boot so a package sync can validate its `showcase.dataset`
+     * immediately. Idempotent by (key, version) + checksum; a failed boot-level seed
+     * is logged and the explicit `pnpm seed:showcase` command remains available.
+     */
+    if (process.env.NEXT_PHASE === 'phase-production-build') return
+    if (process.env.SHOWCASE_SEED_ON_BOOT === 'false') return
+    try {
+      await seedShowcaseDatasets(payload)
+    } catch (error) {
+      payload.logger.error({ err: error as Error, msg: 'showcase datasets: boot seed failed' })
+    }
   },
 })

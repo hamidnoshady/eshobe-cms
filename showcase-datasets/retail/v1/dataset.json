@@ -1,0 +1,3576 @@
+{
+  "key": "retail",
+  "version": 1,
+  "siteType": "store",
+  "locales": [
+    "fa",
+    "en"
+  ],
+  "defaultLocale": "fa",
+  "currency": "IRT",
+  "name": {
+    "fa": "فروشگاه نمونهٔ خانه",
+    "en": "Sample Home Store"
+  },
+  "slug": "retail",
+  "branding": {
+    "displayName": {
+      "fa": "خانهٔ نمونه",
+      "en": "Sample Home"
+    },
+    "shortName": {
+      "fa": "خانهٔ نمونه",
+      "en": "Sample Home"
+    },
+    "tagline": {
+      "fa": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+      "en": "Ceramic vessels, textiles and small objects for the home."
+    },
+    "logo": "logo.svg"
+  },
+  "design": {
+    "accent": "#8a6a4f",
+    "background": "#faf6ef",
+    "foreground": "#2f2a25",
+    "primary": "#4b3a2f",
+    "radius": "md"
+  },
+  "bindings": {
+    "home": {
+      "type": "page",
+      "id": "page-home"
+    },
+    "homePage": {
+      "type": "page",
+      "id": "page-home"
+    },
+    "about": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "aboutPage": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "contact": {
+      "type": "page",
+      "id": "page-contact"
+    },
+    "contactPage": {
+      "type": "page",
+      "id": "page-contact"
+    },
+    "contactForm": {
+      "type": "form",
+      "id": "form-contact"
+    }
+  },
+  "verifyPaths": [
+    "/",
+    "/about",
+    "/en"
+  ],
+  "collections": {
+    "pages": {
+      "fa": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "فروشگاه نمونهٔ خانه",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "خانهٔ نمونه",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "productGrid",
+              "heading": "منتخب‌ها",
+              "limit": 8,
+              "mode": "catalog",
+              "populateBy": "collection",
+              "showBuyButton": false
+            }
+          ],
+          "meta": {
+            "description": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+            "title": "فروشگاه نمونهٔ خانه"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "فروشگاه نمونهٔ خانه",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "درباره ما",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "rtl",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "داستان خانهٔ نمونه",
+            "title": "درباره ما"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "درباره ما",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "تماس",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "برای همکاری پیام بدهید.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "تهران، خیابان نمونه، پلاک ۱",
+              "email": "hello@example.com",
+              "heading": "دفتر",
+              "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "راه‌های ارتباطی",
+            "title": "تماس"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "تماس",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Home Store",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Ceramic vessels, textiles and small objects for the home.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "Sample Home",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "productGrid",
+              "heading": "Featured",
+              "limit": 8,
+              "mode": "catalog",
+              "populateBy": "collection",
+              "showBuyButton": false
+            }
+          ],
+          "meta": {
+            "description": "Ceramic vessels, textiles and small objects for the home.",
+            "title": "Sample Home Store"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "Sample Home Store",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "About",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Home is a sample business created for a theme demo.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "Sample Home is a sample business created for a theme demo.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "All names, images and prices are fictional and editable.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "ltr",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "The Sample Home story",
+            "title": "About"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "About",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Contact",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Send us a message to work together.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "1 Sample Street, Tehran",
+              "email": "hello@example.com",
+              "heading": "Office",
+              "hours": "Sat–Wed, 9:00–17:00",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "How to reach us",
+            "title": "Contact"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "Contact",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "products": {
+      "fa": [
+        {
+          "id": "product-clay-vase",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "هر گلدان روی چرخ شکل گرفته و با لعاب مات پخته شده است.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-clay-vase.jpg",
+              "alt": "گلدان سفالی",
+              "filename": "clay-vase.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/clay-vase.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-clay-vase.jpg",
+            "alt": "گلدان سفالی",
+            "filename": "clay-vase.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/clay-vase.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 480000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "clay-vase",
+          "summary": "دست‌ساز، لعاب مات",
+          "terms": [
+            {
+              "id": "term-ceramics",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "سرامیک",
+              "slug": "ceramics",
+              "taxonomyKey": "category",
+              "title": "سرامیک",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "گلدان سفالی",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-linen-throw",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "پتوی سبک برای شب‌های تابستان.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-linen-throw.jpg",
+              "alt": "پتوی کتانی",
+              "filename": "linen-throw.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/linen-throw.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-linen-throw.jpg",
+            "alt": "پتوی کتانی",
+            "filename": "linen-throw.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/linen-throw.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 1250000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "linen-throw",
+          "summary": "کتان بافته‌شده، ۱۳۰×۱۸۰",
+          "terms": [
+            {
+              "id": "term-textiles",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "پارچه",
+              "slug": "textiles",
+              "taxonomyKey": "category",
+              "title": "پارچه",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "پتوی کتانی",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-brass-candle",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "با گذشت زمان رنگ برنج گرم‌تر می‌شود.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-brass-candle.jpg",
+              "alt": "شمعدان برنجی",
+              "filename": "brass-candle.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/brass-candle.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-brass-candle.jpg",
+            "alt": "شمعدان برنجی",
+            "filename": "brass-candle.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/brass-candle.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 690000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "brass-candle",
+          "summary": "برنج ریخته‌گری‌شده",
+          "terms": [
+            {
+              "id": "term-objects",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 3,
+              "name": "اشیای کوچک",
+              "slug": "objects",
+              "taxonomyKey": "category",
+              "title": "اشیای کوچک",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "شمعدان برنجی",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-stone-bowl",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "هر کاسه از یک قطعهٔ سنگ تراشیده شده.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-stone-bowl.jpg",
+              "alt": "کاسهٔ سنگی",
+              "filename": "stone-bowl.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/stone-bowl.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-stone-bowl.jpg",
+            "alt": "کاسهٔ سنگی",
+            "filename": "stone-bowl.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/stone-bowl.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 540000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "stone-bowl",
+          "summary": "سنگ تراشیده‌شده",
+          "terms": [
+            {
+              "id": "term-ceramics",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "سرامیک",
+              "slug": "ceramics",
+              "taxonomyKey": "category",
+              "title": "سرامیک",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "کاسهٔ سنگی",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "product-clay-vase",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "Each vase is thrown on the wheel and fired with a matte glaze.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-clay-vase.jpg",
+              "alt": "Clay Vase",
+              "filename": "clay-vase.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/clay-vase.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-clay-vase.jpg",
+            "alt": "Clay Vase",
+            "filename": "clay-vase.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/clay-vase.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 480000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "clay-vase",
+          "summary": "Hand-thrown, matte glaze",
+          "terms": [
+            {
+              "id": "term-ceramics",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "Ceramics",
+              "slug": "ceramics",
+              "taxonomyKey": "category",
+              "title": "Ceramics",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Clay Vase",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-linen-throw",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "A light throw for summer evenings.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-linen-throw.jpg",
+              "alt": "Linen Throw",
+              "filename": "linen-throw.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/linen-throw.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-linen-throw.jpg",
+            "alt": "Linen Throw",
+            "filename": "linen-throw.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/linen-throw.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 1250000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "linen-throw",
+          "summary": "Woven linen, 130×180",
+          "terms": [
+            {
+              "id": "term-textiles",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "Textiles",
+              "slug": "textiles",
+              "taxonomyKey": "category",
+              "title": "Textiles",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Linen Throw",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-brass-candle",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "The brass warms in colour over time.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-brass-candle.jpg",
+              "alt": "Brass Candle Holder",
+              "filename": "brass-candle.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/brass-candle.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-brass-candle.jpg",
+            "alt": "Brass Candle Holder",
+            "filename": "brass-candle.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/brass-candle.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 690000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "brass-candle",
+          "summary": "Cast brass",
+          "terms": [
+            {
+              "id": "term-objects",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 3,
+              "name": "Objects",
+              "slug": "objects",
+              "taxonomyKey": "category",
+              "title": "Objects",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Brass Candle Holder",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-stone-bowl",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "Each bowl is carved from a single piece of stone.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-stone-bowl.jpg",
+              "alt": "Stone Bowl",
+              "filename": "stone-bowl.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/stone-bowl.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-stone-bowl.jpg",
+            "alt": "Stone Bowl",
+            "filename": "stone-bowl.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/stone-bowl.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 540000,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "stone-bowl",
+          "summary": "Carved stone",
+          "terms": [
+            {
+              "id": "term-ceramics",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "Ceramics",
+              "slug": "ceramics",
+              "taxonomyKey": "category",
+              "title": "Ceramics",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Stone Bowl",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "categories": {
+      "fa": [
+        {
+          "id": "term-ceramics",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "سرامیک",
+          "slug": "ceramics",
+          "taxonomyKey": "category",
+          "title": "سرامیک",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-textiles",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "پارچه",
+          "slug": "textiles",
+          "taxonomyKey": "category",
+          "title": "پارچه",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-objects",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 3,
+          "name": "اشیای کوچک",
+          "slug": "objects",
+          "taxonomyKey": "category",
+          "title": "اشیای کوچک",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "term-ceramics",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "Ceramics",
+          "slug": "ceramics",
+          "taxonomyKey": "category",
+          "title": "Ceramics",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-textiles",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "Textiles",
+          "slug": "textiles",
+          "taxonomyKey": "category",
+          "title": "Textiles",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-objects",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 3,
+          "name": "Objects",
+          "slug": "objects",
+          "taxonomyKey": "category",
+          "title": "Objects",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "forms": {
+      "fa": [
+        {
+          "id": "form-contact",
+          "title": "فرم تماس",
+          "fields": [
+            {
+              "name": "name",
+              "label": "نام",
+              "blockType": "text",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "email",
+              "label": "ایمیل",
+              "blockType": "email",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "message",
+              "label": "پیام",
+              "blockType": "textarea",
+              "required": true,
+              "width": 100
+            }
+          ],
+          "submitButtonLabel": "ارسال",
+          "confirmationMessage": "پیام شما ثبت شد.",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "form-contact",
+          "title": "فرم تماس",
+          "fields": [
+            {
+              "name": "name",
+              "label": "نام",
+              "blockType": "text",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "email",
+              "label": "ایمیل",
+              "blockType": "email",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "message",
+              "label": "پیام",
+              "blockType": "textarea",
+              "required": true,
+              "width": 100
+            }
+          ],
+          "submitButtonLabel": "ارسال",
+          "confirmationMessage": "پیام شما ثبت شد.",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "menus": {
+      "fa": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "خانه",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "فروشگاه نمونهٔ خانه",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "خانهٔ نمونه",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "productGrid",
+                      "heading": "منتخب‌ها",
+                      "limit": 8,
+                      "mode": "catalog",
+                      "populateBy": "collection",
+                      "showBuyButton": false
+                    }
+                  ],
+                  "meta": {
+                    "description": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                    "title": "فروشگاه نمونهٔ خانه"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "فروشگاه نمونهٔ خانه",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "درباره ما",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "درباره ما",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "داستان خانهٔ نمونه",
+                    "title": "درباره ما"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "درباره ما",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "تماس",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "تماس",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "برای همکاری پیام بدهید.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "تهران، خیابان نمونه، پلاک ۱",
+                      "email": "hello@example.com",
+                      "heading": "دفتر",
+                      "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "راه‌های ارتباطی",
+                    "title": "تماس"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "تماس",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "Home",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Home Store",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Ceramic vessels, textiles and small objects for the home.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "Sample Home",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "productGrid",
+                      "heading": "Featured",
+                      "limit": 8,
+                      "mode": "catalog",
+                      "populateBy": "collection",
+                      "showBuyButton": false
+                    }
+                  ],
+                  "meta": {
+                    "description": "Ceramic vessels, textiles and small objects for the home.",
+                    "title": "Sample Home Store"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "Sample Home Store",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "About",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "About",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Home is a sample business created for a theme demo.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "Sample Home is a sample business created for a theme demo.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "All names, images and prices are fictional and editable.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "The Sample Home story",
+                    "title": "About"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "About",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "Contact",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Contact",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Send us a message to work together.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "1 Sample Street, Tehran",
+                      "email": "hello@example.com",
+                      "heading": "Office",
+                      "hours": "Sat–Wed, 9:00–17:00",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "How to reach us",
+                    "title": "Contact"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "Contact",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "header": {
+      "fa": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "فروشگاه نمونهٔ خانه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "خانهٔ نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "productGrid",
+                        "heading": "منتخب‌ها",
+                        "limit": 8,
+                        "mode": "catalog",
+                        "populateBy": "collection",
+                        "showBuyButton": false
+                      }
+                    ],
+                    "meta": {
+                      "description": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                      "title": "فروشگاه نمونهٔ خانه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "فروشگاه نمونهٔ خانه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان خانهٔ نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Home Store",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Ceramic vessels, textiles and small objects for the home.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Home",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "productGrid",
+                        "heading": "Featured",
+                        "limit": 8,
+                        "mode": "catalog",
+                        "populateBy": "collection",
+                        "showBuyButton": false
+                      }
+                    ],
+                    "meta": {
+                      "description": "Ceramic vessels, textiles and small objects for the home.",
+                      "title": "Sample Home Store"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Home Store",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Home is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Home is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Home story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "footer": {
+      "fa": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "فروشگاه نمونهٔ خانه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "خانهٔ نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "productGrid",
+                        "heading": "منتخب‌ها",
+                        "limit": 8,
+                        "mode": "catalog",
+                        "populateBy": "collection",
+                        "showBuyButton": false
+                      }
+                    ],
+                    "meta": {
+                      "description": "ظرف‌های سرامیکی، پارچه و اشیای کوچک برای خانه.",
+                      "title": "فروشگاه نمونهٔ خانه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "فروشگاه نمونهٔ خانه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "خانهٔ نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان خانهٔ نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Home Store",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Ceramic vessels, textiles and small objects for the home.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Home",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "productGrid",
+                        "heading": "Featured",
+                        "limit": 8,
+                        "mode": "catalog",
+                        "populateBy": "collection",
+                        "showBuyButton": false
+                      }
+                    ],
+                    "meta": {
+                      "description": "Ceramic vessels, textiles and small objects for the home.",
+                      "title": "Sample Home Store"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Home Store",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Home is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Home is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Home story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "store": {
+      "fa": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "theme": {
+      "fa": [
+        {
+          "id": "theme",
+          "accent": "#8a6a4f",
+          "background": "#faf6ef",
+          "foreground": "#2f2a25",
+          "primary": "#4b3a2f",
+          "radius": "md",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "theme",
+          "accent": "#8a6a4f",
+          "background": "#faf6ef",
+          "foreground": "#2f2a25",
+          "primary": "#4b3a2f",
+          "radius": "md",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "media": {
+    "logo.svg": {
+      "alt": {
+        "fa": "نشان خانهٔ نمونه",
+        "en": "Sample Home mark"
+      },
+      "height": 256,
+      "mimeType": "image/svg+xml",
+      "width": 256
+    },
+    "hero.jpg": {
+      "alt": {
+        "fa": "تصویر خانهٔ نمونه",
+        "en": "Sample Home image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "clay-vase.jpg": {
+      "alt": {
+        "fa": "تصویر خانهٔ نمونه",
+        "en": "Sample Home image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "linen-throw.jpg": {
+      "alt": {
+        "fa": "تصویر خانهٔ نمونه",
+        "en": "Sample Home image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "brass-candle.jpg": {
+      "alt": {
+        "fa": "تصویر خانهٔ نمونه",
+        "en": "Sample Home image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "stone-bowl.jpg": {
+      "alt": {
+        "fa": "تصویر خانهٔ نمونه",
+        "en": "Sample Home image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    }
+  },
+  "notes": "Catalogue backfill dataset. Fictional content and Toman prices."
+}

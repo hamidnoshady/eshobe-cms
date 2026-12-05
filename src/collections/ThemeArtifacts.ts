@@ -92,6 +92,16 @@ export const ThemeArtifacts: CollectionConfig<'theme-artifacts'> = {
     { name: 'lastError', type: 'textarea', admin: { readOnly: true } },
   ],
   hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        const { onThemeArtifactChanged } = await import('@/showcase/triggers')
+        await onThemeArtifactChanged({
+          doc: doc as unknown as Record<string, unknown>,
+          previousDoc: previousDoc as unknown as Record<string, unknown> | undefined,
+          req,
+        })
+      },
+    ],
     beforeValidate: [
       ({ data, operation, originalDoc }) => {
         if (!data) return data

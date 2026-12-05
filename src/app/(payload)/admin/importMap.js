@@ -47,6 +47,8 @@ import { default as default_33892ec733a29445f543d750cd1e6be4 } from '@/deploy/ad
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
 import { default as default_dbf97d303b2c66d609d855eec19054fd } from '@/deploy/admin/ThemePackageActions'
+import { default as default_637d2603c1d28de1be00e61c4e67a277 } from '@/deploy/admin/ThemeShowcasePanel'
+import { default as default_64cc0d6b40826e358e8e5bf06c4c28ca } from '@/deploy/admin/ThemeShowcaseActions'
 import { default as default_e4dd64920787ed5884454b51d017cf10 } from '@/deploy/admin/DeployTargetActions'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -114,6 +116,8 @@ export const importMap = {
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
   "@/deploy/admin/ThemePackageActions#default": default_dbf97d303b2c66d609d855eec19054fd,
+  "@/deploy/admin/ThemeShowcasePanel#default": default_637d2603c1d28de1be00e61c4e67a277,
+  "@/deploy/admin/ThemeShowcaseActions#default": default_64cc0d6b40826e358e8e5bf06c4c28ca,
   "@/deploy/admin/DeployTargetActions#default": default_e4dd64920787ed5884454b51d017cf10,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,

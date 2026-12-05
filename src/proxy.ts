@@ -9,6 +9,7 @@ import {
 import { EMBED_MARKER_COOKIE } from '@/lib/embed'
 import { defaultLocale, isLocale } from '@/lib/locales'
 import { TOROB_PRODUCTS_PATH } from '@/lib/slug'
+import { bearerToken, parseShowcaseToken } from '@/showcase/token'
 
 /**
  * Turns a request on a customer domain into a route under `[domain]`:
@@ -42,7 +43,7 @@ export const config = {
    *
    * `/admin` is matched but never rewritten — see `adminLanguage`.
    */
-  matcher: ['/((?!api|next|_next|media|favicon).*)'],
+  matcher: ['/((?!next|_next|media|favicon).*)'],
 }
 
 /** Payload's admin-language cookie. `cookiePrefix` is left at its default. */
@@ -105,6 +106,20 @@ const admin = (req: NextRequest): NextResponse => {
 
 export function proxy(req: NextRequest): NextResponse {
   if (req.nextUrl.pathname.startsWith('/admin')) return admin(req)
+
+  /**
+   * A showcase theme talks to the CMS with a signed `eshobe_showcase_…` bearer
+   * token. Rewrite its `/api/*` reads into the read-only runtime. Everything else
+   * on `/api` is Payload and is left exactly as it was. The token is verified here
+   * without a database read, so this adds no query to ordinary API traffic.
+   */
+  if (req.nextUrl.pathname.startsWith('/api')) {
+    const showcase = parseShowcaseToken(bearerToken(req.headers as unknown as Headers))
+    if (!showcase) return NextResponse.next()
+    const url = req.nextUrl.clone()
+    url.pathname = `/showcase-api/${showcase.showcaseId}/${showcase.datasetKey}${req.nextUrl.pathname}`
+    return NextResponse.rewrite(url)
+  }
 
   // Torob Product API v3 is a machine endpoint on the customer's own origin, not a
   // localized site page. Leave the exact path alone so the App Router route handler

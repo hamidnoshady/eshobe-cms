@@ -429,6 +429,8 @@ describe('store', () => {
          */
         'theme-packages',
         'theme-artifacts',
+        'showcase-datasets',
+        'theme-showcases',
         'deploy-targets',
         'webhooks',
         // A delivery attempt belongs to the webhook it was sent to, and that webhook

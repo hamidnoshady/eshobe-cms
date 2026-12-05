@@ -3,6 +3,7 @@ import type { PayloadRequest } from 'payload'
 import { THEME_PACKAGE_SYNC_CONTEXT_KEY } from '@/collections/ThemePackages'
 import { fetchThemeManifest } from '@/deploy/github'
 import { isSafeGitRef } from '@/lib/deploy/manifest'
+import { activeDatasetFor, datasetMatchesManifest } from '@/showcase/datasets'
 import { emitPlatformEvent } from '@/platform/webhooks'
 
 export type ThemePackageSyncResult =
@@ -72,6 +73,42 @@ export const syncThemePackage = async (
   }
 
   const { manifest } = result
+
+  /**
+   * A declared dataset is validated *here*, not at deploy time: a package whose
+   * category does not match its dataset, whose locales are missing from it, or whose
+   * required content slot has no binding would produce a broken public demo. The
+   * refusal is cheap at sync and impossible to undo automatically later.
+   */
+  if (manifest.showcase) {
+    const active = await activeDatasetFor(req.payload, manifest.showcase.dataset)
+    if (!active) {
+      const message = `دادهٔ نمایشی «${manifest.showcase.dataset}» فعال نیست. ابتدا seed داده‌های نمایشی را اجرا یا نسخهٔ آن را فعال کنید.`
+      await req.payload.update({
+        collection: 'theme-packages',
+        data: { syncError: message },
+        depth: 0,
+        id,
+        overrideAccess: true,
+        req,
+      })
+      return { errors: [message], message, ok: false }
+    }
+    const compatible = datasetMatchesManifest(active.data, manifest)
+    if (!compatible.ok) {
+      const message = compatible.errors.join('\n')
+      await req.payload.update({
+        collection: 'theme-packages',
+        data: { syncError: message },
+        depth: 0,
+        id,
+        overrideAccess: true,
+        req,
+      })
+      return { errors: compatible.errors, message: compatible.errors[0] ?? message, ok: false }
+    }
+  }
+
   const deploymentPatch = manifest.deployment
     ? {
         allowedDeploymentStrategies: ['coolify_build', 'registry_image'],
@@ -99,6 +136,7 @@ export const syncThemePackage = async (
       manifestSyncedAt: new Date().toISOString(),
       port: manifest.build.port,
       proxiesApi: manifest.proxiesApi,
+      showcaseDataset: manifest.showcase?.dataset ?? null,
       siteTypes: manifest.siteTypes,
       syncedCommitSha: result.sha,
       syncError: null,
