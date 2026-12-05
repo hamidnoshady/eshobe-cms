@@ -46,6 +46,7 @@ import * as migration_20261123_090000_cafe_fulfillment_reason from './20261123_0
 import * as migration_20261123_180000_mcp_custom_tool_permissions from './20261123_180000_mcp_custom_tool_permissions';
 import * as migration_20261129_120000_bizamiz_rebrand from './20261129_120000_bizamiz_rebrand';
 import * as migration_20261205_120000_theme_showcases from './20261205_120000_theme_showcases';
+import * as migration_20261205_210000_showcase_job_slug from './20261205_210000_showcase_job_slug';
 export const migrations = [
   {
     up: migration_20260826_215740_initial_schema.up,
@@ -286,5 +287,10 @@ export const migrations = [
     up: migration_20261205_120000_theme_showcases.up,
     down: migration_20261205_120000_theme_showcases.down,
     name: '20261205_120000_theme_showcases',
+  },
+  {
+    up: migration_20261205_210000_showcase_job_slug.up,
+    down: migration_20261205_210000_showcase_job_slug.down,
+    name: '20261205_210000_showcase_job_slug',
   },
 ];
