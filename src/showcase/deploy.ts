@@ -137,7 +137,8 @@ export const ensureShowcaseForPackage = async (
     where: { themePackage: { equals: packageId } },
   })
   const row = existing.docs[0] as unknown as Doc | undefined
-  const hostname = text(row?.hostname) || showcaseHostForKey(String(pkg.key ?? 'theme'))
+  const themeKey = manifest.key || String(pkg.key ?? 'theme')
+  const hostname = text(row?.hostname) || showcaseHostForKey(themeKey)
   if (!row) {
     const created = await req.payload.create({
       collection: 'theme-showcases',
@@ -146,7 +147,7 @@ export const ensureShowcaseForPackage = async (
         datasetKey: manifest.showcase.dataset,
         hostname,
         status: 'draft',
-        themeKey: String(pkg.key ?? 'theme'),
+        themeKey,
         themePackage: packageId,
       } as never,
       depth: 0,
@@ -391,7 +392,7 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
   const client = new CoolifyClient(loadedTarget)
   const hostname = text(row.hostname)
   const candidateHostname = text(row.candidateHostname) || showcaseCandidateHost(hostname)
-  const slot = pickCandidateSlot(row, String(pkg.key ?? 'theme'))
+  const slot = pickCandidateSlot(row, String(manifest.key || pkg.key || 'theme'))
   let appUuid = text(row.candidateAppUuid)
   if (!appUuid) {
     const found = await client.findApplicationScoped({
