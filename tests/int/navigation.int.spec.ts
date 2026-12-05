@@ -86,7 +86,7 @@ const CUSTOMER_TARGET = [
  */
 const PLATFORM_TARGET = [
   { entities: ['sites', 'users'], label: 'مشتریان' },
-  { entities: ['feature-flags', 'theme-packages', 'plugins'], label: 'محصول' },
+  { entities: ['feature-flags', 'theme-packages', 'showcase-datasets', 'plugins'], label: 'محصول' },
   {
     entities: [
       'reseller-domains',
@@ -107,6 +107,7 @@ const PLATFORM_TARGET = [
   {
     entities: [
       'site-deployments',
+      'theme-showcases',
       'central-entitlement-projections',
       'billing-usage-outbox',
       'audit-log',
