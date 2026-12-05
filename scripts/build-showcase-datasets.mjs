@@ -1347,13 +1347,16 @@ const convert = async (dir) => {
     await sharp(svg).jpeg({ quality: 86, mozjpeg: true }).toFile(target)
   }
 }
-for (const key of ['cafe-menu', 'retail', 'portfolio', 'business']) {
-  await convert(join(outRoot, key, 'v1', 'media'))
-}
-for (const key of ['cafe-menu', 'retail', 'portfolio', 'business']) {
-  const dir = join(outRoot, key, 'v1', 'media')
-  const { readdirSync, unlinkSync } = await import('node:fs')
-  for (const name of readdirSync(dir)) if (name.endsWith('.svg') && name !== 'logo.svg') unlinkSync(join(dir, name))
+const { readdirSync, unlinkSync } = await import('node:fs')
+for (const key of readdirSync(outRoot)) {
+  for (const versionDir of readdirSync(join(outRoot, key))) {
+    if (!/^v\d+$/.test(versionDir)) continue
+    const dir = join(outRoot, key, versionDir, 'media')
+    await convert(dir)
+    for (const name of readdirSync(dir)) {
+      if (name.endsWith('.svg') && name !== 'logo.svg') unlinkSync(join(dir, name))
+    }
+  }
 }
 
 console.log('showcase datasets built under showcase-datasets/')
