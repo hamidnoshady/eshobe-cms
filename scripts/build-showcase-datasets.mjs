@@ -363,7 +363,7 @@ const cafeImageStyle = (seed, index) => {
 }
 
 const buildCafe = () => {
-  const version = 1
+  const version = 2
   const files = [
     'logo.svg', 'hero.jpg', 'espresso.jpg', 'americano.jpg', 'cappuccino.jpg', 'latte.jpg',
     'cold-brew.jpg', 'pour-over.jpg', 'mocha.jpg', 'croissant.jpg', 'cheesecake.jpg',
@@ -635,7 +635,7 @@ const buildCafe = () => {
       about: { type: 'page', id: 'page-about' },
       heroImage: { type: 'media', id: 'hero.jpg' },
     },
-    verifyPaths: ['/', '/products/espresso', '/products/cappuccino', '/en/products/espresso'],
+    verifyPaths: ['/', '/menu', '/en'],
     collections: docs,
     media: mediaManifest,
     notes: 'Shared café menu for Coffee Poster and Daneh Coffee. Fictional brand, Toman prices.',

@@ -506,21 +506,40 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
 }
 
 const fetchCheck = async (url: string): Promise<{ bodySize: number; contentType: string; status: number }> => {
-  try {
-    const response = await fetch(url, {
-      headers: { accept: 'text/html,application/xhtml+xml,application/json;q=0.8' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(20_000),
-    })
-    const body = await response.arrayBuffer()
-    return {
-      bodySize: body.byteLength,
-      contentType: response.headers.get('content-type') ?? '',
-      status: response.status,
+  let last = { bodySize: 0, contentType: '', status: 0 }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: { accept: 'text/html,application/xhtml+xml,application/json;q=0.8' },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(20_000),
+      })
+      const body = await response.arrayBuffer()
+      last = {
+        bodySize: body.byteLength,
+        contentType: response.headers.get('content-type') ?? '',
+        status: response.status,
+      }
+      if (response.status < 500 && response.status !== 0) return last
+    } catch {
+      last = { bodySize: 0, contentType: '', status: 0 }
     }
-  } catch {
-    return { bodySize: 0, contentType: '', status: 0 }
+    await sleep(2000)
   }
+  return last
+}
+
+const waitForHost = async (
+  hostname: string,
+  dataset: ShowcaseDatasetData,
+  attempts = 12,
+): Promise<{ failures: string[]; ok: boolean }> => {
+  let result = await verifyHost(hostname, dataset)
+  for (let attempt = 1; attempt < attempts && !result.ok; attempt += 1) {
+    await sleep(5000)
+    result = await verifyHost(hostname, dataset)
+  }
+  return result
 }
 
 const verifyHost = async (
@@ -574,7 +593,7 @@ const cutover = async (req: PayloadRequest, id: string): Promise<void> => {
   const publicUuid = text(row.publicAppUuid)
   if (!candidateUuid) return fail(req, id, 'اسلات کاندید دمو مشخص نیست.')
 
-  const candidate = await verifyHost(candidateHostname, active.data)
+  const candidate = await waitForHost(candidateHostname, active.data)
   if (!candidate.ok) {
     return fail(req, id, `دموی جدید سلامت نداد: ${candidate.failures.join('، ')}`, {
       logTail: 'candidate verification failed; public demo was not changed.',
@@ -606,7 +625,7 @@ const cutover = async (req: PayloadRequest, id: string): Promise<void> => {
     }
   }
 
-  const live = await verifyHost(hostname, active.data)
+  const live = await waitForHost(hostname, active.data)
   if (!live.ok) {
     // Rollback: take the public hostname off the candidate and put it back on the
     // last healthy application, then re-verify. The row records the failure.
@@ -693,7 +712,13 @@ export const advanceShowcase = async (req: PayloadRequest, id: string): Promise<
     if (!deploymentUuid) return fail(req, id, 'شناسهٔ استقرار Coolify ثبت نشده است.')
     for (let attempt = 0; attempt < 18; attempt += 1) {
       const result = await client.deploymentStatus(deploymentUuid)
-      if (!result.ok) return fail(req, id, `خواندن وضعیت ساخت ناموفق بود: ${result.message}`)
+      if (!result.ok) {
+        // A proxy hiccup is not a build failure. Leave the row building; the next
+        // queue tick polls again instead of turning a transient outage into a red
+        // demo that needs a manual retry.
+        if (result.status === 0 || result.status >= 500) return
+        return fail(req, id, `خواندن وضعیت ساخت ناموفق بود: ${result.message}`)
+      }
       if (result.data.status === 'succeeded') {
         await req.payload.update({
           collection: 'theme-showcases',
