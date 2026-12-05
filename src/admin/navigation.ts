@@ -212,6 +212,7 @@ export const PLATFORM_NAV: NavGroupDef[] = [
     entities: [
       collection('feature-flags', 'قابلیت‌ها'),
       collection('theme-packages', 'پوسته‌ها'),
+      collection('showcase-datasets', 'داده‌های نمایشی'),
       collection('plugins', 'افزونه‌ها'),
     ],
   },
@@ -258,6 +259,7 @@ export const PLATFORM_NAV: NavGroupDef[] = [
     label: 'عملیات',
     entities: [
       collection('site-deployments', 'انتشارها'),
+      collection('theme-showcases', 'دموهای پوسته'),
       collection('central-entitlement-projections', 'وضعیت تجاری'),
       collection('billing-usage-outbox', 'خروجی مصرف'),
       collection('audit-log', 'Audit'),
