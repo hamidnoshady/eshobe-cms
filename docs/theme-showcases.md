@@ -118,13 +118,26 @@ exact synced commit. A package archive stops both slots and releases the hostnam
 Operators see preparation status, the copyable URL and «مشاهده دمو» on the package
 screen and on the showcase row.
 
-## 5. DNS and TLS
+## 5. Media and routing notes
+
+- Dataset media is **product content**: `showcase-datasets/**/media/` is force-included
+  in git and Docker (the repository ignores `media/` for customer uploads). If an
+  image is missing, the runtime answers 404 and the candidate gate refuses cutover.
+- The hand-managed `cms-site-api` router in `routes.yml` excludes
+  `*.theme.*` **and `*.demo.*`** hosts. Without the demo exclusion, `/api/site` on a
+  demo host is routed to the CMS with the demo `Host` and answers `unknown-host`; the
+  theme then silently falls back to its bundled demo data.
+- `verifyPaths` must be theme-neutral. The shared `cafe-menu` dataset uses `/`,
+  `/menu` and `/en`; both café themes support those. A path one theme does not have
+  fails the shared candidate even when the other theme is fine.
+
+## 6. DNS and TLS
 
 `*.demo.bizamiz.ir` points at the Coolify proxy (45.94.213.43). Each application gets
 its own certificate through Coolify's `letsencrypt` DNS-01 resolver; no wildcard
 certificate is required. The public hostname is never changed when a theme updates.
 
-## 6. CI
+## 7. CI
 
 Theme CI must reject a manifest without `showcase.dataset`, an unknown key, or a
 dataset site type the theme does not support. The CMS validates content, locale and
