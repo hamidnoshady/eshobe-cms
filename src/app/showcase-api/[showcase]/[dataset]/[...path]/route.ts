@@ -59,7 +59,7 @@ export async function GET(
   const { dataset, showcase } = loaded
   const path = segments.join('/')
   const url = new URL(request.url)
-  const origin = (process.env.NEXT_PUBLIC_SERVER_URL || url.origin).replace(/\/+$/, '')
+  const origin = (process.env.DEPLOY_CMS_URL || process.env.NEXT_PUBLIC_SERVER_URL || url.origin).replace(/\/+$/, '')
   const etag = showcaseEtag(dataset, path, url.searchParams)
 
   if (request.headers.get('if-none-match') === etag) {
