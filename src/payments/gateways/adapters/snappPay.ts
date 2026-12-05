@@ -8,10 +8,10 @@ import {
   onlineMessage,
   onlineOrderId,
   onlinePayload,
+  onlinePaid,
   onlinePaymentToken,
   onlinePaymentUrl,
   onlineRefused,
-  onlineSuccess,
   onlineVerifiedAmount,
 } from './online'
 
@@ -82,7 +82,7 @@ const PATHS = {
 
 /** The provider's shared envelope, kept behind the names this adapter already used. */
 const isError = onlineRefused
-const isSuccess = onlineSuccess
+const isSuccess = onlinePaid
 const messageOf = onlineMessage
 
 const baseUrlOf = (context: GatewayProbeContext): string =>

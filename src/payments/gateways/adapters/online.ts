@@ -88,21 +88,30 @@ export const onlineMessage = (json: null | Record<string, unknown>): null | stri
   return typeof message === 'string' && message ? message : null
 }
 
-/** Did the provider explicitly say yes? `successful: true` is the common answer. */
-export const onlineSuccess = (json: null | Record<string, unknown>): boolean => {
+/**
+ * Did the provider confirm the *payment*?
+ *
+ * `successful: true` is not enough: both APIs use it to mean "this request was
+ * processed", and a verify can be processed successfully while reporting a failed or
+ * still-pending payment. Only an explicit payment marker (`paid`/`verified`, or a
+ * known status) counts. This is the same rule the old Torob adapter's `paid()` had, and
+ * it is the difference between recording money that moved and marking an abandoned
+ * checkout paid.
+ */
+export const onlinePaid = (json: null | Record<string, unknown>): boolean => {
   if (json === null || onlineRefused(json)) return false
+  if (json.paid === true || json.verified === true) return true
 
-  if (
-    json.successful === true ||
-    json.ok === true ||
-    json.success === true ||
-    json.verified === true ||
-    json.paid === true
-  ) {
-    return true
-  }
-
-  const status = pick(json, 'response.status', 'result.status', 'status', 'result', 'response.result')
+  const status = pick(
+    json,
+    'response.status',
+    'response.paymentStatus',
+    'result.status',
+    'status',
+    'result',
+    'response.result',
+    'paymentStatus',
+  )
 
   return status !== null && SUCCESS.has(String(status).toUpperCase())
 }

@@ -10,10 +10,10 @@ import {
   onlineMessage,
   onlineOrderId,
   onlinePayload,
+  onlinePaid,
   onlinePaymentToken,
   onlinePaymentUrl,
   onlineRefused,
-  onlineSuccess,
   onlineTracking,
   onlineVerifiedAmount,
 } from './online'
@@ -246,7 +246,7 @@ export const torobPayAdapter: GatewayAdapter = {
       return { ok: false, reason: 'ارتباط با درگاه ترب‌پی برقرار نشد؛ دوباره تلاش کنید.' }
     }
 
-    if (!response.ok || onlineRefused(response.json) || !onlineSuccess(response.json)) {
+    if (!response.ok || onlineRefused(response.json) || !onlinePaid(response.json)) {
       req.payload.logger.warn({
         msg: `torobPay: verify did not confirm order ${order.id}`,
         torobPay: { message: onlineMessage(response.json), status: response.status },

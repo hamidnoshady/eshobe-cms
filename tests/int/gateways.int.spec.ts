@@ -16,6 +16,7 @@ import { gatewayAdapters } from '@/payments/gateways/adapters'
 import {
   normalizeIranMobile,
   numericGatewayId,
+  onlinePaid,
   onlinePayload,
 } from '@/payments/gateways/adapters/online'
 import { amountIn, amountMatches, currencySetting } from '@/payments/gateways/amount'
@@ -233,6 +234,14 @@ describe('online installment helpers', () => {
     expect(second).toBeGreaterThan(0)
     expect(second).not.toBe(first)
     expect(numericGatewayId('no-digits')).toBeGreaterThan(0)
+  })
+
+  it('does not treat a processed envelope as a paid payment', () => {
+    expect(onlinePaid({ response: { status: 'VERIFIED' }, successful: true })).toBe(true)
+    expect(onlinePaid({ response: { status: 'PAID' }, successful: true })).toBe(true)
+    expect(onlinePaid({ response: { status: 'PENDING' }, successful: true })).toBe(false)
+    expect(onlinePaid({ response: {}, successful: true })).toBe(false)
+    expect(onlinePaid({ errorData: { message: 'no order' }, successful: false })).toBe(false)
   })
 
   it('builds the shared cart payload with numeric ids and a +98 mobile', () => {
