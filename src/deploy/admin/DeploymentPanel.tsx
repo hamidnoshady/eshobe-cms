@@ -7,7 +7,6 @@ import { Banner, Button, Collapsible, Pill, SelectInput } from '@payloadcms/ui'
 import { formatDate, formatNumber } from '@/lib/format'
 
 import { ActionButton } from './ActionButton'
-import { DemoPackPanel } from './DemoPackPanel'
 import { ReadinessChecklist } from './ReadinessChecklist'
 
 /**
@@ -612,8 +611,6 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
           )}
         </div>
       </Step>
-
-      <DemoPackPanel siteId={siteId} siteType={siteType} />
 
       {/* ---------------------------------------------------------------- */}
       {/* Rarely needed */}

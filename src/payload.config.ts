@@ -104,7 +104,6 @@ import { handoffEndpoint, handoffPostEndpoint } from './endpoints/handoff'
 import { provisionSiteEndpoint } from './endpoints/provisionSite'
 import { paymentGatewayEndpoints } from './endpoints/paymentGateways'
 import { platformControlEndpoints } from './endpoints/platformControl'
-import { platformDemoPackEndpoints } from './endpoints/platformDemoPacks'
 import { platformEmbedEndpoints } from './endpoints/platformEmbed'
 import { platformOwnerBridgeEndpoints } from './endpoints/platformOwnerBridge'
 import { platformDeploymentEndpoints } from './endpoints/platformDeployments'
@@ -204,7 +203,6 @@ export default buildConfig({
     // `/embed/enter` is a top-level path whose first segment is not a collection slug.
     ...platformEmbedEndpoints,
     ...platformDeploymentEndpoints,
-    ...platformDemoPackEndpoints,
     ...platformControlEndpoints,
   ],
   globals: [
