@@ -93,21 +93,21 @@ export const credentialFieldCatalogue: CredentialField[] = [
     label: 'رمز عبور پذیرنده',
   },
   {
-    gateways: ['digipay', 'snappPay'],
+    gateways: ['digipay', 'snappPay', 'torobPay'],
     help: 'با رمز کلید به شکل base64(client_id:client_secret) در هدر Authorization فرستاده می‌شود.',
     key: 'clientId',
     kind: 'secret',
     label: 'شناسهٔ کلاینت (client_id)',
   },
   {
-    gateways: ['digipay', 'snappPay'],
+    gateways: ['digipay', 'snappPay', 'torobPay'],
     key: 'clientSecret',
     kind: 'secret',
     label: 'رمز کلاینت (client_secret)',
   },
   {
     gateways: ['torobPay'],
-    help: 'توکن درگاه از پنل ترب. اگر ترب فقط توکن داده است، نام کاربری و رمز عبور را خالی بگذارید.',
+    help: 'توکن درگاه از پنل ترب. اگر پنل فقط توکن داده است، این فیلد را پر کنید و client_id/client_secret را خالی بگذارید؛ در غیر این صورت مسیر OAuth با client_id، client_secret، نام کاربری و رمز عبور کار می‌کند.',
     key: 'token',
     kind: 'secret',
     label: 'توکن درگاه',
@@ -211,21 +211,21 @@ export const credentialFieldCatalogue: CredentialField[] = [
     label: 'حداقل مبلغ (ریال)',
   },
   {
-    gateways: ['snappPay'],
+    gateways: ['snappPay', 'torobPay'],
     help:
-      'نوع کمیسیون کالا (`commissionType`) در هر قلم سبد. مقداری که اسنپ‌پی در مستندات فنی پذیرندهٔ شما نوشته؛ خالی یعنی ۱.',
+      'نوع کمیسیون کالا (`commissionType`) در هر قلم سبد. مقداری که ارائه‌دهنده در مستندات فنی پذیرندهٔ شما نوشته؛ خالی یعنی پیش‌فرض ارائه‌دهنده (اسنپ‌پی ۱، ترب‌پی ۰).',
     key: 'commissionType',
     kind: 'text',
     label: 'نوع کمیسیون کالا',
-    placeholder: '1',
+    placeholder: '0',
   },
   {
     gateways: ['torobPay'],
-    help: 'مسیر سرویس ساخت تراکنش، نسبی به نشانی پایه. ترب مستندات عمومی ندارد؛ مسیر را از همان چیزی بگیرید که پشتیبانی ترب به شما داده است.',
+    help: 'مسیر سرویس ساخت تراکنش، نسبی به نشانی پایه. خالی یعنی مسیر پیش‌فرض خانوادهٔ online که ترب‌پی برای پذیرندهٔ شما صادر کرده است.',
     key: 'createPath',
     kind: 'text',
     label: 'مسیر ساخت تراکنش',
-    placeholder: '/v1/payments',
+    placeholder: '/api/online/payment/v1/token',
   },
   {
     gateways: ['torobPay'],
@@ -233,7 +233,7 @@ export const credentialFieldCatalogue: CredentialField[] = [
     key: 'verifyPath',
     kind: 'text',
     label: 'مسیر تأیید تراکنش',
-    placeholder: '/v1/payments/verify',
+    placeholder: '/api/online/payment/v1/verify',
   },
   {
     gateways: ['torobPay'],
@@ -241,10 +241,10 @@ export const credentialFieldCatalogue: CredentialField[] = [
     key: 'cancelPath',
     kind: 'text',
     label: 'مسیر لغو تراکنش',
-    placeholder: '/v1/payments/cancel',
+    placeholder: '/api/online/payment/v1/cancel',
   },
   {
-    gateways: ['torobPay', 'zarinpal'],
+    gateways: ['zarinpal'],
     help: 'واحدی که درگاه مبلغ را در آن می‌گیرد. «همان واحد سایت» پیش‌فرض است و توصیه می‌شود: تبدیل تومان به ریال یک‌بار، در `src/lib/money.ts` انجام می‌شود.',
     key: 'amountUnit',
     kind: 'select',
@@ -330,11 +330,13 @@ export const gatewayDescriptors: Record<GatewayId, GatewayDescriptor> = {
   torobPay: {
     allowedHosts: ['torob.com', 'torobpay.com', 'torobpay.ir'],
     blurb:
-      'درگاه اقساطی ترب‌پی: خریدار ۲۵٪ را می‌پردازد و باقی را در سه قسط؛ تسویهٔ فروشنده نقدی است. ' +
-      'ترب مستندات عمومی ندارد — نشانی و مسیرها را از پنل پذیرندهٔ ترب وارد کنید.',
+      'درگاه اقساطی ترب‌پی: خریدار ۲۵٪ را می‌پردازد و باقی را در سه قسط؛ تسویهٔ فروشنده نقدی است.',
     credentials: [
-      // Either a username/password pair or a bare token; Torob has issued both. The
-      // adapter accepts whichever is present and refuses only when neither is.
+      // The online API family uses an OAuth password grant: client_id/client_secret plus
+      // the merchant username/password. A bare token from an older panel is still accepted;
+      // the adapter uses it directly and skips the OAuth exchange.
+      { key: 'clientId' },
+      { key: 'clientSecret' },
       { key: 'username' },
       { key: 'password' },
       { key: 'token' },
@@ -342,8 +344,8 @@ export const gatewayDescriptors: Record<GatewayId, GatewayDescriptor> = {
     currencies: IRR_IRT,
     docsUrl: 'https://torob.com/',
     endpoints: {
-      live: { api: 'https://pay.torob.com/api' },
-      sandbox: { api: 'https://pay.torob.com/api' },
+      live: { api: 'https://cpg.torobpay.com' },
+      sandbox: { api: 'https://cpg.torobpay.com' },
     },
     id: 'torobPay',
     kind: 'bnpl',
@@ -351,13 +353,14 @@ export const gatewayDescriptors: Record<GatewayId, GatewayDescriptor> = {
     labelEn: 'Torob Pay',
     requiresMobile: true,
     settings: [
-      // Required, and the only gateway whose base URL is: there is no published default
-      // to fall back to, so a row without one has nowhere to send the buyer.
+      // The merchant panel issues the base URL; it stays required because a row without
+      // one has nowhere to send the buyer. The known production base is the default, but
+      // the row setting still wins.
       { key: 'baseUrl', required: true },
       { key: 'createPath' },
       { key: 'verifyPath' },
       { key: 'cancelPath' },
-      { key: 'amountUnit' },
+      { key: 'commissionType' },
     ],
   },
 

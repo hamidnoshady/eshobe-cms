@@ -13,6 +13,11 @@ import {
   uniqueGatewayPerSite,
 } from '@/collections/hooks/paymentGatewaySecrets'
 import { gatewayAdapters } from '@/payments/gateways/adapters'
+import {
+  normalizeIranMobile,
+  numericGatewayId,
+  onlinePayload,
+} from '@/payments/gateways/adapters/online'
 import { amountIn, amountMatches, currencySetting } from '@/payments/gateways/amount'
 import {
   decryptSecret,
@@ -207,6 +212,45 @@ describe('gateway registry ↔ adapters', () => {
 
       expect(docsUrl.startsWith('https://')).toBe(true)
     }
+  })
+})
+
+describe('online installment helpers', () => {
+  it('normalises every mobile form the checkout and the providers use', () => {
+    for (const value of ['09170000109', '+989170000109', '00989170000109', '989170000109', '9170000109']) {
+      expect(normalizeIranMobile(value)).toBe('+989170000109')
+    }
+
+    expect(() => normalizeIranMobile('12345')).toThrow()
+  })
+
+  it('turns order references into the positive numeric ids the API accepts', () => {
+    const first = numericGatewayId('ESH-06108415')
+    const second = numericGatewayId('ESH-06108416')
+
+    expect(Number.isSafeInteger(first)).toBe(true)
+    expect(first).toBeGreaterThan(0)
+    expect(second).toBeGreaterThan(0)
+    expect(second).not.toBe(first)
+    expect(numericGatewayId('no-digits')).toBeGreaterThan(0)
+  })
+
+  it('builds the shared cart payload with numeric ids and a +98 mobile', () => {
+    const payload = onlinePayload({
+      amount: 11_000_000,
+      commissionType: 0,
+      mobile: '+989170000109',
+      order: order(),
+      returnURL: 'https://shop.example/api/checkout/callback',
+    })
+
+    expect(payload.amount).toBe(11_000_000)
+    expect(payload.cartList[0]?.cartId).toBeTypeOf('number')
+    expect(payload.cartList[0]?.cartItems[0]?.id).toBeTypeOf('number')
+    expect(payload.cartList[0]?.cartItems[0]?.commissionType).toBe(0)
+    expect(payload.mobile).toBe('+989170000109')
+    expect(payload.paymentMethodTypeDto).toBe('INSTALLMENT')
+    expect(payload.transactionId).toBe(order().id)
   })
 })
 

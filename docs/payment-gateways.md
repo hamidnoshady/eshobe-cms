@@ -51,7 +51,7 @@ gateway uses.
 | **ZarinPal** | `merchantId` (36-char UUID from the ZarinPal panel) | `referrerId`, `baseUrl`, `amountUnit` |
 | **Digipay** | `username`, `password`, `clientId`, `clientSecret` | `baseUrl`, `preferredGateway`, `ticketType`, basket fields, `sellerId`, `supplierId` |
 | **Snapp!Pay** | `username`, `password`, `clientId`, `clientSecret` | `baseUrl`, `payPageUrl`, `minAmountRial`, `commissionType` |
-| **Torob Pay** | `baseUrl` (**no published default** — Torob support issues it with your credentials), plus `token` *or* `username`+`password` | `createPath`, `verifyPath`, `cancelPath`, `amountUnit` |
+| **Torob Pay** | `baseUrl` (the merchant panel issues it; the known production base is `https://cpg.torobpay.com`), plus `clientId`+`clientSecret`+`username`+`password` *or* a bare `token` | `createPath`, `verifyPath`, `cancelPath`, `commissionType` |
 
 Then save, and press the row's self-test (or `POST /api/payments/self-test`, §4.3). The result
 lands in *آخرین خودآزمایی* on the row.
@@ -235,7 +235,7 @@ against a live merchant account.
 | ZarinPal | `POST unVerified.json` | credentials valid; also reports how many unverified transactions are in the panel |
 | Digipay | OAuth token | credentials valid |
 | Snapp!Pay | OAuth + `GET offer/v1/eligible?amount=` | credentials valid, and the minimum instalment amount |
-| Torob Pay | `POST {verifyPath}` with a dummy id | **reachability only** — Torob publishes no read-only endpoint, so a `200` here does not prove the credentials. The response says so rather than implying otherwise. |
+| Torob Pay | OAuth + `POST {verifyPath}` with a dummy token | credentials valid — the online API answers `errorCode: "1007"` (no order) for a valid merchant and a 401/403 for a bad credential. It creates nothing. |
 
 Writes `selfTestOk`, `selfTestDetail` and `selfTestAt` back onto the row. Returns `502` with the
 detail on failure, `501` if the gateway has no probe, `403` for anyone who is not platform
@@ -323,7 +323,7 @@ and request headers and bodies are redacted before logging.
 | Picker appears, checkout refuses | the basket is outside the row's or the provider's amount window | the `409` carries a fresh `methods` list and a Persian reason |
 | Self-test fails with a 401/403 | wrong credentials, or the merchant is on the PSP's sandbox while the row says `live` | check `mode` against the credentials entered |
 | Snapp!Pay verifies but never settles | a `settle` marker is in `orders.payment.gatewayData` | the callback retries settle without re-charging; if it does not retry, run the callback URL by hand |
-| Torob Pay self-test passes but payments fail | expected — the probe is reachability only (§4.3) | check `createPath`/`verifyPath` against what Torob support issued |
+| Torob Pay self-test fails with a 404 that is not `errorCode: "1007"` | the verify path is wrong or not the online API family | check `verifyPath`; the default is `/api/online/payment/v1/verify` |
 | Gateway vanished after a key rotation | every stored credential is unreadable | re-enter them (§2.5) |
 | `unresolvable:…` or `resolves-to-private-address` in the logs | step 4 of the network policy | the base URL is wrong, or DNS is pointing at an internal address |
 

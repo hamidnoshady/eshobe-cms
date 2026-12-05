@@ -121,10 +121,10 @@ export const paymentMethods: Endpoint['handler'] = async (req) => {
  * `POST /api/payments/self-test` — platform admin only.
  *
  * Runs the adapter's `healthCheck`: ZarinPal asks for its unverified transactions, Digipay
- * and Snapp!Pay take an OAuth token, Torob Pay gets a reachability probe (it has no
- * read-only endpoint, and its adapter says so rather than pretending a 200 proved
- * anything). None of them creates a transaction, which is the rule `GatewayAdapter` sets —
- * this runs against a live merchant account.
+ * and Snapp!Pay take an OAuth token, and Torob Pay verifies a dummy token — its online API
+ * answers `errorCode: "1007"` (no order) only when the credentials are valid. None of them
+ * creates a transaction, which is the rule `GatewayAdapter` sets — this runs against a live
+ * merchant account.
  *
  * The result is written back onto the row so the next person to look at it can see whether
  * the credentials were ever known to work, which is the only way to tell "the merchant id

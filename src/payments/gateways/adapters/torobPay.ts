@@ -1,230 +1,183 @@
 import type { GatewayAdapter, GatewayProbeContext, GatewayResultData } from '../types'
 
-import { amountIn, amountMatches, currencySetting } from '../amount'
-import { gatewayFetch, joinUrl, pick, pickUrl } from '../net'
+import { amountIn, amountMatches } from '../amount'
+import { authenticatedCall } from '../oauth'
+import { gatewayFetch, joinUrl, pick } from '../net'
+
+import type { GatewayResponse } from '../net'
+import {
+  normalizeIranMobile,
+  onlineMessage,
+  onlineOrderId,
+  onlinePayload,
+  onlinePaymentToken,
+  onlinePaymentUrl,
+  onlineRefused,
+  onlineSuccess,
+  onlineTracking,
+  onlineVerifiedAmount,
+} from './online'
 
 /**
  * Torob Pay (ترب‌پی) — Torob's instalment gateway.
  *
- * **Torob publishes no API documentation.** Approved merchants receive a gateway address
- * and credentials from Torob support after their panel request is approved; the
- * WooCommerce/Payzito integrations that exist in the wild all configure exactly three
- * things — a username, a password/token, and a gateway URL — and none of them publishes
- * the request shape either. Pretending otherwise would mean inventing field names and
- * calling it an integration.
+ * Torob publishes no public API document, but its merchant panel issues the same
+ * "online" API family Snapp!Pay uses. The contract below was verified against the
+ * production merchant account on 2026-12-05:
  *
- * So this adapter does the honest thing: it implements the flow every Iranian gateway has
- * — *create → redirect the buyer → verify server to server → optionally cancel* — against
- * **per-row configurable endpoints**, and it reads the response tolerantly across the field
- * names the documented providers in this directory actually use. When Torob's technical
- * document arrives, three things happen and none of them is a rewrite:
+ * ```
+ * POST {api}/api/online/v1/oauth/token     Authorization: Basic base64(client_id:client_secret)
+ *   form: grant_type=password, username, password
+ *   → { access_token, expires_in }
  *
- * 1. its paths go into the row's `createPath` / `verifyPath` / `cancelPath`;
- * 2. its field names replace the candidate lists in `REFERENCE_KEYS` and `REDIRECT_KEYS`;
- * 3. `docs/payment-gateways.md` §"Torob Pay" stops saying "undocumented".
+ * POST {api}/api/online/payment/v1/token   Authorization: Bearer …
+ *   { amount(rial), paymentMethodTypeDto: 'INSTALLMENT', returnURL, transactionId,
+ *     externalSourceAmount: 0, discountAmount: 0, mobile: '+98…', cartList: [ { cartId,
+ *     totalAmount, shippingAmount, isShipmentIncluded, taxAmount, isTaxIncluded,
+ *     cartItems: [ { id, name, count, amount, category, commissionType } ] } ] }
+ *   → { successful: true, response: { paymentToken, paymentPageUrl, amount } }
  *
- * ## What is *not* configurable
+ * ← the buyer pays on https://torobpay.com/payment/brief-details?payment_token=…
  *
- * The security properties. Whichever paths and field names a merchant's panel produced:
+ * POST {api}/api/online/payment/v1/verify   { paymentToken }   → the confirmation
+ * POST {api}/api/online/payment/v1/cancel   { paymentToken }   ← void an unpaid token
+ * ```
  *
- * - the buyer's redirect is never believed, and `confirm` always calls the verify endpoint;
- * - the reference sent to verify is the one **we** stored at initiate, never one from the
- *   query string;
- * - the amount the gateway reports is compared against the order before it is accepted;
- * - the base URL is checked against `allowedHosts` and against the private-address floor in
- *   `net.ts`, so a row cannot point this server at its own metadata service.
+ * ## The three field types the API refuses
  *
- * A configurable *contract* that was also a configurable *policy* would be a hole with a
- * form on it.
+ * `cartId` and `cartItems[].id` are JSON numbers, not strings — a UUID produces
+ * `couldn't deserialize the request body because of wrong JSON structure`. `mobile` must
+ * match `\+98\d{10}`, while the checkout stores `09…`. Both are handled in `online.ts` so
+ * Torob and Snapp!Pay cannot drift apart on the same contract.
+ *
+ * ## Verify only, no settle
+ *
+ * Snapp!Pay is verify + settle. Torob's own WooCommerce/Payzito integration verifies and
+ * leaves settlement to the provider; the paid transactions in its panel carry
+ * `verify_end: 1` and no settle marker. Calling a settle this provider does not require
+ * would be inventing a second capture, so `confirm` asks `verify` and nothing else.
+ *
+ * ## Security properties that are not configurable
+ *
+ * The callback is read for lookups and cross-checks only. The reference sent to verify is
+ * the one stored at initiate, never a value from the query string; the amount the gateway
+ * reports is compared against the order; and the base URL is checked against the host
+ * allowlist and the private-address floor in `net.ts`.
  */
 
-/** Paths that work against the shape Iranian PSPs converge on. Overridable per row. */
-const DEFAULT_PATHS = {
-  cancel: '/v1/payments/cancel',
-  create: '/v1/payments',
-  verify: '/v1/payments/verify',
-}
+const PATHS = {
+  cancel: 'api/online/payment/v1/cancel',
+  oauth: 'api/online/v1/oauth/token',
+  token: 'api/online/payment/v1/token',
+  verify: 'api/online/payment/v1/verify',
+} as const
 
-/** Every key a create response is known to carry the transaction reference under. */
-const REFERENCE_KEYS = [
-  'reference',
-  'token',
-  'paymentToken',
-  'paymentId',
-  'transactionId',
-  'trackingCode',
-  'authority',
-  'data.reference',
-  'data.token',
-  'data.paymentId',
-  'data.transactionId',
-  'data.trackingCode',
-  'data.authority',
-  'result.reference',
-]
-
-/** Every key a create response is known to carry the buyer's pay-page URL under. */
-const REDIRECT_KEYS = [
-  'redirectUrl',
-  'payUrl',
-  'paymentUrl',
-  'url',
-  'data.redirectUrl',
-  'data.payUrl',
-  'data.url',
-  'result.redirectUrl',
-]
-
-const SUCCESS_VALUES = new Set([
-  '1',
-  '100',
-  '101',
-  'OK',
-  'PAID',
-  'SETTLED',
-  'SUCCESS',
-  'SUCCESSFUL',
-  'TRUE',
-  'VERIFIED',
-])
-
-/**
- * Did the gateway refuse this call? Checked before any success marker, because a response
- * can carry both (`{ status: 'error', data: { code: 100 } }` is not a success).
- */
-const refused = (json: null | Record<string, unknown>): boolean => {
-  if (json === null) return true
-  if (json.ok === false || json.success === false || json.verified === false) return true
-  if (String(pick(json, 'status') ?? '').toLowerCase() === 'error') return true
-
-  const errors = json.errors
-  if (Array.isArray(errors) && errors.length > 0) return true
-  if (errors && typeof errors === 'object') return true
-
-  const code = pick(json, 'data.code', 'result.status', 'code')
-
-  // ZarinPal-shaped: 100/101 are success, any negative code is a refusal. Digipay-shaped:
-  // `result.status: 0` is success. A provider that answers neither shape falls through to
-  // the explicit success markers below.
-  if (typeof code === 'number') return code !== 0 && code !== 100 && code !== 101
-
-  return false
-}
-
-/**
- * Did the gateway say the payment happened?
- *
- * Every branch is an *explicit* affirmative. There is no "HTTP 200 therefore paid": a
- * gateway that answers 200 to a verify it did not understand would otherwise mark orders
- * paid, and this adapter is the one whose response shape is least known, so it is the one
- * that has to be strictest about what counts as a yes.
- */
-const paid = (json: null | Record<string, unknown>): boolean => {
-  if (refused(json)) return false
-  if (json === null) return false
-
-  if (json.ok === true || json.success === true || json.verified === true || json.paid === true) {
-    return true
-  }
-
-  return ['data.code', 'result.status', 'result', 'status', 'state', 'paymentStatus', 'code'].some(
-    (path) => {
-      const value = pick(json, path)
-
-      return value !== null && SUCCESS_VALUES.has(String(value).toUpperCase())
-    },
+const baseUrlOf = (context: GatewayProbeContext): string =>
+  (context.settings.baseUrl?.trim() || context.descriptor.endpoints[context.mode].api).replace(
+    /\/+$/,
+    '',
   )
-}
 
-/** `Bearer` when the row has a token, HTTP Basic over the username/password pair otherwise. */
-const authHeaders = (context: GatewayProbeContext): Record<string, string> => {
-  const { password, token, username } = context.credentials
+/**
+ * Torob issues a `client_id`/`client_secret` pair plus a merchant username/password. A
+ * bare token from an older panel is also accepted: it is used as a Bearer token directly,
+ * with no OAuth exchange.
+ */
+const oauthArgs = (context: GatewayProbeContext) => {
+  const { clientId, clientSecret, password, username } = context.credentials
 
-  if (token?.trim()) return { authorization: `Bearer ${token.trim()}` }
-
-  if (username?.trim() && password) {
-    return {
-      authorization: `Basic ${Buffer.from(`${username.trim()}:${password}`, 'utf8').toString('base64')}`,
-    }
+  if (!clientId?.trim() || !clientSecret?.trim() || !password || !username?.trim()) {
+    throw new Error('torobPay: client_id, client_secret, username and password are required')
   }
 
-  throw new Error('torobPay: the row has neither a gateway token nor a username/password pair')
+  return {
+    allowedHosts: context.descriptor.allowedHosts,
+    clientId: clientId.trim(),
+    clientSecret: clientSecret.trim(),
+    // Unique per row/mode; the OAuth cache in `oauth.ts` is keyed on it.
+    key: `${context.rowId}:${context.mode}:torobPay`,
+    password,
+    req: context.req,
+    url: joinUrl(baseUrlOf(context), PATHS.oauth),
+    username: username.trim(),
+  }
+}
+
+const withBearer = async (
+  context: GatewayProbeContext,
+  make: (bearer: string) => Promise<GatewayResponse>,
+): Promise<GatewayResponse> => {
+  const staticToken = context.credentials.token?.trim()
+
+  if (staticToken) return make(staticToken)
+
+  return authenticatedCall(oauthArgs(context), make)
 }
 
 const path = (context: GatewayProbeContext, key: 'cancel' | 'create' | 'verify'): string => {
   const configured = context.settings[`${key}Path`]?.trim()
 
-  return configured || DEFAULT_PATHS[key]
+  return configured || (key === 'create' ? PATHS.token : PATHS[key])
 }
 
 export const torobPayAdapter: GatewayAdapter = {
   id: 'torobPay',
 
   initiate: async (context) => {
-    const { descriptor, order, req } = context
+    const { descriptor, order, req, settings } = context
 
-    const base = context.settings.baseUrl?.trim()
+    const { amount } = amountIn(order, 'IRR')
+    const phone = order.buyer.phone
 
-    // `baseUrl` is `required: true` on this descriptor and `resolve.ts` refuses a row
-    // missing it, so this is the "someone changed the registry" guard rather than a user
-    // path — but a Torob call to a *defaulted* URL would be a call to a URL nobody vetted.
-    if (!base) throw new Error('torobPay: the row has no gateway base URL')
+    if (!phone) throw new Error('torobPay requires the buyer mobile number')
 
-    const { amount, unit } = amountIn(order, currencySetting(context.settings.amountUnit, order.currency))
+    const commissionType = Number(settings.commissionType?.trim() || 0)
 
-    const response = await gatewayFetch(
-      joinUrl(base, path(context, 'create')),
-      descriptor.allowedHosts,
-      {
-        body: {
-          amount,
-          callbackUrl: context.callbackUrl,
-          currency: unit,
-          description: `سفارش ${order.reference} — ${order.productTitle}`.slice(0, 250),
-          ...(order.buyer.email ? { email: order.buyer.email } : {}),
-          mobile: order.buyer.phone,
-          name: order.buyer.name,
-          orderId: String(order.id),
-          // Both, because the two names are the ones the documented Iranian gateways use
-          // for "your own unique id for this purchase", and this is the value `confirm`
-          // cross-checks the callback against.
-          providerId: String(order.id),
-          reference: order.reference,
+    if (!Number.isFinite(commissionType)) {
+      throw new Error('torobPay: commissionType is not a number')
+    }
+
+    const response = await withBearer(context, (bearer) =>
+      gatewayFetch(
+        joinUrl(baseUrlOf(context), path(context, 'create')),
+        descriptor.allowedHosts,
+        {
+          body: onlinePayload({
+            amount,
+            commissionType,
+            mobile: normalizeIranMobile(phone),
+            order,
+            returnURL: context.callbackUrl,
+          }),
+          headers: { authorization: `Bearer ${bearer}` },
+          method: 'POST',
         },
-        headers: authHeaders(context),
-        method: 'POST',
-      },
-      req,
+        req,
+      ),
     )
 
-    if (!response.ok || refused(response.json)) {
+    const paymentToken = onlinePaymentToken(response.json)
+
+    if (!response.ok || onlineRefused(response.json) || !paymentToken) {
       req.payload.logger.error({
-        msg: `torobPay: create refused for order ${order.id}`,
-        torobPay: { status: response.status },
+        msg: `torobPay: token refused for order ${order.id}`,
+        torobPay: { message: onlineMessage(response.json), status: response.status },
       })
 
-      throw new Error(`torobPay create refused (${response.status})`)
+      throw new Error(`torobPay token refused: ${onlineMessage(response.json) ?? response.status}`)
     }
 
-    const redirectUrl = pickUrl(response.json, ...REDIRECT_KEYS)
-    const reference = pick(response.json, ...REFERENCE_KEYS)
+    const redirectUrl = onlinePaymentUrl(response.json)
 
-    // A create that returned neither a URL nor a reference cannot be reconciled, ever: there
-    // is no way to send the buyer anywhere and no key to verify with. `src/payments/http.ts`
-    // makes the same call about the same situation.
-    if (!redirectUrl && !reference) {
-      throw new Error('torobPay create response had neither a redirect URL nor a reference')
-    }
+    if (!redirectUrl) throw new Error('torobPay: no payment page URL was returned')
 
     return {
       data: {
-        amountSent: amount,
-        unit,
-        ...(typeof reference === 'string' || typeof reference === 'number'
-          ? { reference: String(reference) }
-          : {}),
+        amountRial: amount,
+        orderId: onlineOrderId(response.json) ?? undefined,
+        paymentToken,
       } satisfies GatewayResultData,
-      paymentReference: reference === null ? undefined : String(reference),
+      paymentReference: paymentToken,
       redirectUrl,
     }
   },
@@ -232,35 +185,39 @@ export const torobPayAdapter: GatewayAdapter = {
   confirm: async (context) => {
     const { callback, descriptor, order, paymentReference, req } = context
 
-    const base = context.settings.baseUrl?.trim()
+    const token = paymentReference ?? onlinePaymentToken(callback?.body ?? {})
 
-    if (!base) return { ok: false, reason: 'نشانی درگاه ترب‌پی برای این سایت تنظیم نشده است.' }
-    if (!paymentReference) {
-      return { ok: false, reason: 'کد پیگیری درگاه در دسترس نیست.' }
+    if (!token) {
+      return { ok: false, reason: 'توکن پرداخت ترب‌پی در دسترس نیست.' }
     }
 
     /**
-     * What came back, for cross-checking only. The reference sent to verify is the stored
-     * one, never a value from the query string — that substitution is the difference between
-     * "ask about this order" and "ask about whatever the caller named".
+     * The callback is not believed. It is read only to notice a token that belongs to a
+     * different attempt before asking the provider about ours.
      */
     const source: Record<string, unknown> = { ...(callback?.query ?? {}), ...(callback?.body ?? {}) }
+    const echoedToken = pick(source, 'paymentToken', 'token')
 
-    const echoedReference = pick(source, ...REFERENCE_KEYS, 'reference', 'token', 'authority')
-
-    if (echoedReference && String(echoedReference) !== String(paymentReference)) {
+    if (echoedToken && String(echoedToken) !== String(token)) {
       req.payload.logger.warn({
-        msg: `torobPay: callback reference does not match order ${order.id}`,
-        torobPay: { got: String(echoedReference), want: String(paymentReference) },
+        msg: `torobPay: callback token does not match order ${order.id}`,
+        torobPay: { got: String(echoedToken), want: String(token) },
       })
 
       return { ok: false, reason: 'اطلاعات بازگشتی درگاه با این سفارش مطابقت ندارد.' }
     }
 
-    const echoedProvider = pick(source, 'providerId', 'orderId', 'order_id')
+    const echoedProvider = pick(source, 'orderId', 'providerId', 'order_id')
 
-    if (echoedProvider && String(echoedProvider) !== String(order.id)) {
-      req.payload.logger.warn({ msg: `torobPay: callback providerId does not match order ${order.id}` })
+    if (
+      echoedProvider &&
+      String(echoedProvider) !== String(order.id) &&
+      String(echoedProvider) !== String(order.reference)
+    ) {
+      req.payload.logger.warn({
+        msg: `torobPay: callback orderId does not match order ${order.id}`,
+        torobPay: { got: String(echoedProvider), want: String(order.id) },
+      })
 
       return { ok: false, reason: 'اطلاعات بازگشتی درگاه با این سفارش مطابقت ندارد.' }
     }
@@ -268,20 +225,17 @@ export const torobPayAdapter: GatewayAdapter = {
     let response
 
     try {
-      response = await gatewayFetch(
-        joinUrl(base, path(context, 'verify')),
-        descriptor.allowedHosts,
-        {
-          body: {
-            amount: amountIn(order, currencySetting(context.settings.amountUnit, order.currency)).amount,
-            orderId: String(order.id),
-            providerId: String(order.id),
-            reference: String(paymentReference),
+      response = await withBearer(context, (bearer) =>
+        gatewayFetch(
+          joinUrl(baseUrlOf(context), path(context, 'verify')),
+          descriptor.allowedHosts,
+          {
+            body: { paymentToken: String(token) },
+            headers: { authorization: `Bearer ${bearer}` },
+            method: 'POST',
           },
-          headers: authHeaders(context),
-          method: 'POST',
-        },
-        req,
+          req,
+        ),
       )
     } catch (error) {
       req.payload.logger.error({
@@ -289,81 +243,78 @@ export const torobPayAdapter: GatewayAdapter = {
         msg: `torobPay: verify failed for order ${order.id}`,
       })
 
-      return { ok: false, reason: 'ارتباط با درگاه برقرار نشد؛ دوباره تلاش کنید.' }
+      return { ok: false, reason: 'ارتباط با درگاه ترب‌پی برقرار نشد؛ دوباره تلاش کنید.' }
     }
 
-    if (!paid(response.json)) {
+    if (!response.ok || onlineRefused(response.json) || !onlineSuccess(response.json)) {
       req.payload.logger.warn({
         msg: `torobPay: verify did not confirm order ${order.id}`,
-        torobPay: { status: response.status },
+        torobPay: { message: onlineMessage(response.json), status: response.status },
       })
 
       return {
         data: {
-          message: pick(response.json, 'message', 'result.message', 'error') ?? undefined,
-          reference: String(paymentReference),
+          message: onlineMessage(response.json) ?? undefined,
+          paymentToken: String(token),
         } satisfies GatewayResultData,
         ok: false,
         reason:
           response.status === 401 || response.status === 403
             ? 'اعتبارنامهٔ درگاه ترب‌پی پذیرفته نشد.'
-            : 'پرداخت توسط درگاه تأیید نشد.',
+            : 'پرداخت توسط درگاه ترب‌پی تأیید نشد.',
       }
     }
 
     /**
-     * The amount the gateway reports, if it reports one. Compared in the unit the row
-     * sends in — a Torob account quoting Toman against an order in Rial is the exact 10×
-     * error `amountMatches` exists to catch.
+     * The verify response echoes the amount it confirmed. When it does, compare it in Rial
+     * — the API's only unit — so a token from a cheaper order cannot pass for this one.
      */
-    const reportedAmount = pick(response.json, 'amount', 'data.amount', 'paidAmount', 'value')
-    const reportedUnit = (context.settings.amountUnit || 'IRR') as 'IRR' | 'IRT'
+    const verifiedAmount = onlineVerifiedAmount(response.json)
 
-    if (reportedAmount !== null && !amountMatches(order, reportedAmount, reportedUnit)) {
+    if (verifiedAmount !== null && !amountMatches(order, verifiedAmount, 'IRR')) {
       req.payload.logger.error({
         msg: `torobPay: verified amount does not match order ${order.id}`,
-        torobPay: { got: String(reportedAmount), unit: reportedUnit },
+        torobPay: { got: String(verifiedAmount) },
       })
 
-      return { ok: false, reason: 'مبلغ پرداخت‌شده با مبلغ سفارش مطابقت ندارد.' }
+      return { ok: false, reason: 'مبلغ تأییدشده با مبلغ سفارش مطابقت ندارد.' }
     }
 
     return {
       data: {
-        reference: String(paymentReference),
-        rrn: pick(response.json, 'rrn', 'data.rrn') ?? undefined,
-        trackingCode: pick(response.json, 'trackingCode', 'data.trackingCode') ?? undefined,
+        paymentToken: String(token),
+        ...onlineTracking(response.json),
       } satisfies GatewayResultData,
       ok: true,
-      paymentReference: String(paymentReference),
+      paymentReference: String(token),
     }
   },
 
   cancel: async (context) => {
     const { descriptor, paymentReference, req } = context
 
-    const base = context.settings.baseUrl?.trim()
-
-    if (!base || !paymentReference) {
-      return { ok: false, reason: 'برای لغو، نشانی درگاه و کد پیگیری لازم است.' }
+    if (!paymentReference) {
+      return { ok: false, reason: 'برای لغو، کد پیگیری درگاه لازم است.' }
     }
 
-    const response = await gatewayFetch(
-      joinUrl(base, path(context, 'cancel')),
-      descriptor.allowedHosts,
-      {
-        body: { orderId: String(context.order.id), reference: String(paymentReference) },
-        headers: authHeaders(context),
-        method: 'POST',
-      },
-      req,
+    const response = await withBearer(context, (bearer) =>
+      gatewayFetch(
+        joinUrl(baseUrlOf(context), path(context, 'cancel')),
+        descriptor.allowedHosts,
+        {
+          body: { paymentToken: String(paymentReference) },
+          headers: { authorization: `Bearer ${bearer}` },
+          method: 'POST',
+        },
+        req,
+      ),
     ).catch((error: unknown) => {
       req.payload.logger.error({ err: error as Error, msg: 'torobPay: cancel request failed' })
 
       return null
     })
 
-    if (!response || refused(response.json)) {
+    if (!response || !response.ok || onlineRefused(response.json)) {
       return { ok: false, reason: 'درگاه ترب‌پی لغو این تراکنش را نپذیرفت.' }
     }
 
@@ -371,14 +322,10 @@ export const torobPayAdapter: GatewayAdapter = {
   },
 
   /**
-   * The weakest of the four, and labelled as such in the response.
-   *
-   * Torob publishes no read-only endpoint, so there is nothing to ask that is both
-   * harmless and authenticated. This calls the verify path with a reference that cannot
-   * exist and reads only *how* it was refused: a 401/403 means the credentials are wrong,
-   * a network or 404 means the address is wrong, and any other answer means the endpoint is
-   * there and answering. That is a reachability check, not a credential check, and the
-   * `detail` string says so rather than reporting "OK".
+   * A read-only credential probe. `verify` with an unknown `paymentToken` answers
+   * `errorCode: "1007"` (no order) when the credentials are valid — that is the expected
+   * answer and it creates nothing. A 401/403 is a bad credential; any other 404 means the
+   * path itself is wrong.
    */
   healthCheck: async (context) => {
     const { descriptor, req } = context
@@ -387,34 +334,40 @@ export const torobPayAdapter: GatewayAdapter = {
     if (!base) return { detail: 'نشانی پایهٔ درگاه تنظیم نشده است.', ok: false }
 
     try {
-      const response = await gatewayFetch(
-        joinUrl(base, path(context, 'verify')),
-        descriptor.allowedHosts,
-        {
-          body: { orderId: 'health-check', reference: 'health-check' },
-          headers: authHeaders(context),
-          method: 'POST',
-        },
-        req,
+      const response = await withBearer(context, (bearer) =>
+        gatewayFetch(
+          joinUrl(baseUrlOf(context), PATHS.verify),
+          descriptor.allowedHosts,
+          {
+            body: { paymentToken: 'health-check' },
+            headers: { authorization: `Bearer ${bearer}` },
+            method: 'POST',
+          },
+          req,
+        ),
       )
 
       if (response.status === 401 || response.status === 403) {
         return { detail: `اعتبارنامه پذیرفته نشد (HTTP ${response.status}).`, ok: false }
       }
 
+      const errorCode = pick(response.json, 'errorData.errorCode', 'errorData.code')
+
+      if (response.status === 404 && String(errorCode ?? '') === '1007') {
+        return {
+          detail: 'اعتبارنامه‌ها معتبرند؛ درگاه توکن آزمایشی را نشناخت (پاسخ مورد انتظار).',
+          ok: true,
+        }
+      }
+
       if (response.status === 404) {
         return {
-          detail: 'درگاه پاسخ داد اما این مسیر وجود ندارد؛ مسیر تأیید تراکنش را بررسی کنید.',
+          detail: 'درگاه پاسخ داد اما مسیر تأیید تراکنش وجود ندارد؛ مسیر را بررسی کنید.',
           ok: false,
         }
       }
 
-      return {
-        detail:
-          `درگاه در دسترس است (HTTP ${response.status}). ترب مستندات عمومی ندارد، ` +
-          'پس این فقط بررسی دسترسی است نه بررسی اعتبارنامه.',
-        ok: true,
-      }
+      return { detail: `درگاه در دسترس است (HTTP ${response.status}).`, ok: true }
     } catch (error) {
       return { detail: (error as Error).message, ok: false }
     }
