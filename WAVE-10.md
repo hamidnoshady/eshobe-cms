@@ -21,7 +21,7 @@ follows from one of them.
 | --- | --- |
 | Ship the gateways as a **toggleable module**, per tenant, in the CMS admin. (Not an LMS — `lm` meant "them".) | A `payments` global holds the platform-wide switch; a `payment-gateways` collection holds one row per (site, gateway) with the tenant's own `enabled`. Two switches, two owners. |
 | ZarinPal, Digipay, Snapp!Pay, Torob Pay. | Four adapters, one contract (`src/payments/gateways/types.ts`). The differences between them are field names and auth, not lifecycle. |
-| Torob Pay has **no public documentation**, so it gets a **config-driven adapter**. | Per-row base URL and endpoint paths. `torobPay.ts` says so in its header rather than inventing a contract and presenting it as Torob's. |
+| Torob Pay has **no public documentation**, but its merchant API was verified against the live account: it is the same `online` family as Snapp!Pay. | Per-row base URL plus the shared OAuth/token/verify paths; `torobPay.ts` records the verified contract instead of inventing one. |
 | Credentials are entered by a **platform admin**, AES-encrypted with `PAYLOAD_SECRET`, and **never returned by any API**. Tenant owners only toggle and order. | Real encrypted columns, field access locked to platform staff, *and* an `afterRead` hook that blanks the value for everyone. Belt and braces, because either alone has a hole. |
 | The **buyer picks the gateway at checkout**; a tenant may enable several, ordered. | The largest change here is not the adapters — it is `startCheckout`, the storefront picker, and an order that records which gateway took it. |
 
@@ -43,7 +43,7 @@ GatewayContext = { credentials, settings, descriptor, mode, order, callbackUrl, 
 | **ZarinPal** | psp | `POST /pg/v4/payment/request.json` → redirect to `StartPay/{authority}` | `POST verify.json`, success is code `100` or `101` (already verified) | none — ZarinPal has no reversal API, and the adapter says so instead of inventing one | `POST unVerified.json` |
 | **Digipay** | bnpl | OAuth password grant → `POST tickets/business?type={ticketType}` with `Agent` + `Digipay-Version` | `POST purchases/verify?type={callbackType}` | `POST purchases/reverse` (staff only) | OAuth token |
 | **Snapp!Pay** | bnpl | OAuth (`scope=online-merchant`) → `POST payment/v1/token`, `INSTALLMENT` cart | `verify` **then** `settle` | `revert`, falling back to `cancel` | `GET offer/v1/eligible?amount=` |
-| **Torob Pay** | bnpl | `POST {createPath}` — base URL required, no published default | `POST {verifyPath}` | `POST {cancelPath}` | reachability only, and labelled as such |
+| **Torob Pay** | bnpl | OAuth password grant → `POST {api}/api/online/payment/v1/token` with numeric cart ids and `INSTALLMENT` | `POST {api}/api/online/payment/v1/verify` (no settle — Torob settles on its side) | `POST {api}/api/online/payment/v1/cancel` | OAuth + verify with a dummy token; `errorCode: "1007"` proves the credentials |
 
 Three details worth recording, because each one is a decision a future reader will otherwise
 re-litigate:
@@ -55,12 +55,12 @@ verifies and then settles — and if the settle fails *after* a successful verif
 `ok: false` with a `settle` marker in `gatewayData` rather than `ok: true`. A PSP callback
 that retries then settles without re-charging, which is the only idempotent shape available.
 
-**Torob Pay's `paid()` requires an affirmative marker.** Torob publishes nothing, so the
-adapter accepts the field names the documented providers use (`status`, `state`, `result`,
-`success`, …) and refuses to treat HTTP 200 as payment. A gateway that returns `200 { }` for
-"received" would otherwise mark every order paid. The same adapter cross-checks the echoed
-`reference` and `providerId` against what was stored before it verifies, and sends the
-*stored* reference — never the one from the query string.
+**Torob Pay's `onlineSuccess()` requires an affirmative marker.** Torob publishes no public
+document, but the verified API returns `{ successful: true, response: … }` exactly like
+Snapp!Pay. The shared `online.ts` envelope reader accepts `successful: true` and known
+status markers, and still refuses to treat a bare HTTP 200 as payment. The adapter
+cross-checks the echoed `paymentToken`/`orderId` against what was stored before it verifies,
+and sends the *stored* token — never the one from the query string.
 
 **Amounts are Rial or Toman and nothing else.** `src/lib/money.ts` remains the only place
 that knows 1 Toman = 10 Rial. An order carries a snapshot of its site's currency, adapters

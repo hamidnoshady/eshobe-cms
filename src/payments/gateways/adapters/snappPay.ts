@@ -2,7 +2,18 @@ import type { GatewayAdapter, GatewayProbeContext, GatewayResultData } from '../
 
 import { amountIn, amountMatches } from '../amount'
 import { authenticatedCall } from '../oauth'
-import { gatewayFetch, joinUrl, pick, pickUrl } from '../net'
+import { gatewayFetch, joinUrl, pick } from '../net'
+import {
+  normalizeIranMobile,
+  onlineMessage,
+  onlineOrderId,
+  onlinePayload,
+  onlinePaid,
+  onlinePaymentToken,
+  onlinePaymentUrl,
+  onlineRefused,
+  onlineVerifiedAmount,
+} from './online'
 
 /**
  * Snapp!Pay — the merchant API on `*.snapppay.ir`, as published in the provider's own
@@ -69,21 +80,10 @@ const PATHS = {
   verify: 'api/online/payment/v1/verify',
 } as const
 
-/** Every marker this API is known to answer a successful call with. */
-const SUCCESS = new Set(['PAID', 'SETTLED', 'SUCCESS', 'SUCCESSFUL', 'VERIFIED'])
-
-/** `status: 'error'` is how the provider reports a refused call, at any HTTP status. */
-const isError = (json: null | Record<string, unknown>): boolean =>
-  String(pick(json, 'status') ?? '').toLowerCase() === 'error'
-
-const isSuccess = (json: null | Record<string, unknown>): boolean =>
-  SUCCESS.has(String(pick(json, 'status', 'result.status', 'result') ?? '').toUpperCase())
-
-const messageOf = (json: null | Record<string, unknown>): null | string => {
-  const message = pick(json, 'message', 'result.message', 'error')
-
-  return typeof message === 'string' && message ? message : null
-}
+/** The provider's shared envelope, kept behind the names this adapter already used. */
+const isError = onlineRefused
+const isSuccess = onlinePaid
+const messageOf = onlineMessage
 
 const baseUrlOf = (context: GatewayProbeContext): string =>
   (context.settings.baseUrl?.trim() || context.descriptor.endpoints[context.mode].api).replace(
@@ -138,35 +138,13 @@ export const snappPayAdapter: GatewayAdapter = {
         joinUrl(baseUrlOf(context), PATHS.token),
         descriptor.allowedHosts,
         {
-          body: {
+          body: onlinePayload({
             amount,
-            cartList: [
-              {
-                cartId: order.id,
-                cartItems: [
-                  {
-                    amount,
-                    category: order.productTitle || 'general',
-                    commissionType: Number(settings.commissionType?.trim() || 1),
-                    count: order.quantity,
-                    id: order.reference,
-                    name: order.productTitle || `سفارش ${order.reference}`,
-                  },
-                ],
-                isShipmentIncluded: false,
-                isTaxIncluded: false,
-                shippingAmount: 0,
-                taxAmount: 0,
-                totalAmount: amount,
-              },
-            ],
-            discountAmount: 0,
-            externalSourceAmount: 0,
-            mobile: phone,
-            paymentMethodTypeDto: 'INSTALLMENT',
+            commissionType: Number(settings.commissionType?.trim() || 1),
+            mobile: normalizeIranMobile(phone),
+            order,
             returnURL: context.callbackUrl,
-            transactionId: String(order.id),
-          },
+          }),
           headers: { authorization: `Bearer ${token}` },
           method: 'POST',
         },
@@ -174,9 +152,9 @@ export const snappPayAdapter: GatewayAdapter = {
       ),
     )
 
-    const paymentToken = pick(response.json, 'paymentToken', 'token', 'data.paymentToken')
+    const paymentToken = onlinePaymentToken(response.json)
 
-    if (!response.ok || isError(response.json) || typeof paymentToken !== 'string' || !paymentToken) {
+    if (!response.ok || isError(response.json) || !paymentToken) {
       req.payload.logger.error({
         msg: `snappPay: token refused for order ${order.id}`,
         snappPay: { message: messageOf(response.json), status: response.status },
@@ -191,7 +169,7 @@ export const snappPayAdapter: GatewayAdapter = {
      * the fallback for a response that only hands back a token.
      */
     const redirectUrl =
-      pickUrl(response.json, 'redirectUrl', 'payUrl', 'url', 'h5Url', 'data.redirectUrl') ??
+      onlinePaymentUrl(response.json) ??
       (settings.payPageUrl?.trim() || descriptor.endpoints[context.mode].pay || '').replace(
         '{token}',
         paymentToken,
@@ -202,7 +180,7 @@ export const snappPayAdapter: GatewayAdapter = {
     return {
       data: {
         amountRial: amount,
-        orderId: pick(response.json, 'orderId', 'data.orderId') ?? undefined,
+        orderId: onlineOrderId(response.json) ?? undefined,
         paymentToken,
       } satisfies GatewayResultData,
       paymentReference: paymentToken,
@@ -213,8 +191,7 @@ export const snappPayAdapter: GatewayAdapter = {
   confirm: async (context) => {
     const { callback, descriptor, order, paymentReference, req } = context
 
-    const token =
-      paymentReference ?? pick(callback?.body ?? {}, 'paymentToken', 'token') ?? null
+    const token = paymentReference ?? onlinePaymentToken(callback?.body ?? {})
 
     if (!token) {
       return { ok: false, reason: 'توکن پرداخت اسنپ‌پی در دسترس نیست.' }
@@ -270,7 +247,7 @@ export const snappPayAdapter: GatewayAdapter = {
      * `paymentToken` in a query string makes possible, and `amountMatches` normalises the
      * Rial figure to the order's own unit before comparing.
      */
-    const verifiedAmount = pick(verified.json, 'amount', 'totalAmount', 'data.amount')
+    const verifiedAmount = onlineVerifiedAmount(verified.json)
 
     if (verifiedAmount !== null && !amountMatches(order, verifiedAmount, 'IRR')) {
       req.payload.logger.error({
@@ -323,7 +300,7 @@ export const snappPayAdapter: GatewayAdapter = {
 
     return {
       data: {
-        orderId: pick(verified.json, 'orderId', 'data.orderId') ?? undefined,
+        orderId: onlineOrderId(verified.json) ?? undefined,
         paymentToken: String(token),
         settle: 'ok',
         settleOrderId: pick(settled.json, 'orderId', 'settleId') ?? undefined,
