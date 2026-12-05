@@ -142,3 +142,26 @@ certificate is required. The public hostname is never changed when a theme updat
 Theme CI must reject a manifest without `showcase.dataset`, an unknown key, or a
 dataset site type the theme does not support. The CMS validates content, locale and
 slot bindings at sync; the theme CI validates the declaration itself.
+
+Starter check (the pilot repos use the same allowlist):
+
+```js
+const DATASETS = {
+  'cafe-menu': 'store',
+  architecture: 'portfolio',
+  retail: 'store',
+  portfolio: 'portfolio',
+  business: 'business',
+}
+const showcase = manifest.showcase
+if (!showcase || typeof showcase !== 'object') fail('showcase.dataset is required')
+const key = showcase.dataset
+const expectedType = DATASETS[key]
+if (!expectedType) fail(`unknown showcase.dataset: ${key}`)
+if (!manifest.siteTypes?.includes(expectedType)) {
+  fail(`showcase.dataset ${key} requires siteTypes to include ${expectedType}`)
+}
+```
+
+Add the same declaration to every new theme before its first release: a package with
+no dataset gets no automatic demo.
