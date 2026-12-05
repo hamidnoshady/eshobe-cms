@@ -36,3 +36,6 @@ PLAN.md
 WAVE-4.md
 docker-compose*.yml
 Caddyfile
+
+# Showcase datasets are product content shipped with the image.
+!showcase-datasets/**

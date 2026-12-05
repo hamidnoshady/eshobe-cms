@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="675" viewBox="0 0 900 675">
+  <rect width="900" height="675" fill="#fff8e8"/>
+  <circle cx="760" cy="90" r="180" fill="#c98c4d" opacity="0.18"/>
+  <rect x="0" y="520" width="900" height="155" fill="#6f4328" opacity="0.08"/>
+  <circle cx="430" cy="330" r="170" fill="#6f4328"/>
+       <circle cx="430" cy="330" r="118" fill="#fff8e8"/>
+       <path d="M330 330c55-95 145-95 200 0" fill="none" stroke="#c98c4d" stroke-width="18"/>
+       <circle cx="620" cy="470" r="38" fill="#c98c4d" opacity="0.75"/>
+       <circle cx="670" cy="420" r="26" fill="#6f4328" opacity="0.55"/>
+  <text x="70" y="620" fill="#6f4328" font-family="serif" font-size="28" opacity="0.55">PARTO / CHEESECAKE</text>
+</svg>

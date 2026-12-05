@@ -33,3 +33,8 @@ Thumbs.db
 !.vscode/extensions.json
 
 .remember/
+
+# Versioned showcase media is product content, not uploaded customer media.
+!showcase-datasets/
+!showcase-datasets/**/media/
+!showcase-datasets/**/media/**
