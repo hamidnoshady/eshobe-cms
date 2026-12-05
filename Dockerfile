@@ -130,6 +130,7 @@ COPY --from=builder /app/public ./public
 
 # Demo content packs (pack.json + images) read at runtime by the operator import.
 COPY --from=builder --chown=nextjs:nodejs /app/demo-packs ./demo-packs
+COPY --from=builder --chown=nextjs:nodejs /app/showcase-datasets ./showcase-datasets
 
 # Upload target for the media collection; compose mounts a volume here so
 # customer uploads survive redeploys. Must exist and be writable by `nextjs`

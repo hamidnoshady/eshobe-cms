@@ -1,0 +1,3386 @@
+{
+  "key": "business",
+  "version": 1,
+  "siteType": "business",
+  "locales": [
+    "fa",
+    "en"
+  ],
+  "defaultLocale": "fa",
+  "currency": "IRT",
+  "name": {
+    "fa": "شرکت نمونه",
+    "en": "Sample Company"
+  },
+  "slug": "business",
+  "branding": {
+    "displayName": {
+      "fa": "شرکت نمونه",
+      "en": "Sample Company"
+    },
+    "shortName": {
+      "fa": "شرکت نمونه",
+      "en": "Sample Company"
+    },
+    "tagline": {
+      "fa": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+      "en": "Business consulting for small companies."
+    },
+    "logo": "logo.svg"
+  },
+  "design": {
+    "accent": "#2f6f6a",
+    "background": "#f4f8f7",
+    "foreground": "#16201f",
+    "primary": "#1f4f4b",
+    "radius": "md"
+  },
+  "bindings": {
+    "home": {
+      "type": "page",
+      "id": "page-home"
+    },
+    "about": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "contact": {
+      "type": "page",
+      "id": "page-contact"
+    }
+  },
+  "verifyPaths": [
+    "/",
+    "/about",
+    "/en"
+  ],
+  "collections": {
+    "pages": {
+      "fa": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "شرکت نمونه",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "شرکت نمونه",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "rtl",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+            "title": "شرکت نمونه"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "شرکت نمونه",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "درباره ما",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "rtl",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "داستان شرکت نمونه",
+            "title": "درباره ما"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "درباره ما",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "تماس",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "برای همکاری پیام بدهید.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "تهران، خیابان نمونه، پلاک ۱",
+              "email": "hello@example.com",
+              "heading": "دفتر",
+              "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "راه‌های ارتباطی",
+            "title": "تماس"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "تماس",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Company",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Business consulting for small companies.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "Sample Company",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "Business consulting for small companies.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "ltr",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "Business consulting for small companies.",
+            "title": "Sample Company"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "Sample Company",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "About",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Company is a sample business created for a theme demo.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "Sample Company is a sample business created for a theme demo.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "All names, images and prices are fictional and editable.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "ltr",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "The Sample Company story",
+            "title": "About"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "About",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Contact",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Send us a message to work together.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "1 Sample Street, Tehran",
+              "email": "hello@example.com",
+              "heading": "Office",
+              "hours": "Sat–Wed, 9:00–17:00",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "How to reach us",
+            "title": "Contact"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "Contact",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "products": {
+      "fa": [
+        {
+          "id": "product-growth-sprint",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "از داده تا تصمیم، در یک بازهٔ کوتاه.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-growth-sprint.jpg",
+              "alt": "اسپرینت رشد",
+              "filename": "growth-sprint.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/growth-sprint.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-growth-sprint.jpg",
+            "alt": "اسپرینت رشد",
+            "filename": "growth-sprint.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/growth-sprint.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "growth-sprint",
+          "summary": "چهار هفته، یک برنامهٔ روشن",
+          "terms": [
+            {
+              "id": "term-strategy",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "استراتژی",
+              "slug": "strategy",
+              "taxonomyKey": "category",
+              "title": "استراتژی",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "اسپرینت رشد",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-ops-audit",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "نقشهٔ فرایندها و پیشنهاد اصلاح.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-ops-audit.jpg",
+              "alt": "ممیزی عملیات",
+              "filename": "ops-audit.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/ops-audit.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-ops-audit.jpg",
+            "alt": "ممیزی عملیات",
+            "filename": "ops-audit.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/ops-audit.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "ops-audit",
+          "summary": "شناسایی گلوگاه‌ها",
+          "terms": [
+            {
+              "id": "term-operations",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "عملیات",
+              "slug": "operations",
+              "taxonomyKey": "category",
+              "title": "عملیات",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "ممیزی عملیات",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "product-growth-sprint",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "From data to decision in a short sprint.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-growth-sprint.jpg",
+              "alt": "Growth Sprint",
+              "filename": "growth-sprint.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/growth-sprint.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-growth-sprint.jpg",
+            "alt": "Growth Sprint",
+            "filename": "growth-sprint.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/growth-sprint.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "growth-sprint",
+          "summary": "Four weeks, one clear plan",
+          "terms": [
+            {
+              "id": "term-strategy",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "Strategy",
+              "slug": "strategy",
+              "taxonomyKey": "category",
+              "title": "Strategy",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Growth Sprint",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-ops-audit",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "A process map and a prioritised fix list.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-ops-audit.jpg",
+              "alt": "Operations Audit",
+              "filename": "ops-audit.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/ops-audit.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-ops-audit.jpg",
+            "alt": "Operations Audit",
+            "filename": "ops-audit.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/ops-audit.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "ops-audit",
+          "summary": "Finding the bottlenecks",
+          "terms": [
+            {
+              "id": "term-operations",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "Operations",
+              "slug": "operations",
+              "taxonomyKey": "category",
+              "title": "Operations",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Operations Audit",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "categories": {
+      "fa": [
+        {
+          "id": "term-strategy",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "استراتژی",
+          "slug": "strategy",
+          "taxonomyKey": "category",
+          "title": "استراتژی",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-operations",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "عملیات",
+          "slug": "operations",
+          "taxonomyKey": "category",
+          "title": "عملیات",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "term-strategy",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "Strategy",
+          "slug": "strategy",
+          "taxonomyKey": "category",
+          "title": "Strategy",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-operations",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "Operations",
+          "slug": "operations",
+          "taxonomyKey": "category",
+          "title": "Operations",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "menus": {
+      "fa": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "خانه",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "شرکت نمونه",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "شرکت نمونه",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                    "title": "شرکت نمونه"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "شرکت نمونه",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "درباره ما",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "درباره ما",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "داستان شرکت نمونه",
+                    "title": "درباره ما"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "درباره ما",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "تماس",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "تماس",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "برای همکاری پیام بدهید.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "تهران، خیابان نمونه، پلاک ۱",
+                      "email": "hello@example.com",
+                      "heading": "دفتر",
+                      "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "راه‌های ارتباطی",
+                    "title": "تماس"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "تماس",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "Home",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Company",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Business consulting for small companies.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "Sample Company",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "Business consulting for small companies.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "Business consulting for small companies.",
+                    "title": "Sample Company"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "Sample Company",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "About",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "About",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Company is a sample business created for a theme demo.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "Sample Company is a sample business created for a theme demo.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "All names, images and prices are fictional and editable.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "The Sample Company story",
+                    "title": "About"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "About",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "Contact",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Contact",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Send us a message to work together.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "1 Sample Street, Tehran",
+                      "email": "hello@example.com",
+                      "heading": "Office",
+                      "hours": "Sat–Wed, 9:00–17:00",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "How to reach us",
+                    "title": "Contact"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "Contact",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "header": {
+      "fa": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "شرکت نمونه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "شرکت نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                      "title": "شرکت نمونه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "شرکت نمونه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان شرکت نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Company",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Business consulting for small companies.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Company",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Business consulting for small companies.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "Business consulting for small companies.",
+                      "title": "Sample Company"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Company",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Company is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Company is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Company story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "footer": {
+      "fa": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "شرکت نمونه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "شرکت نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "خدمات مشاورهٔ کسب‌وکار برای شرکت‌های کوچک.",
+                      "title": "شرکت نمونه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "شرکت نمونه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "شرکت نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان شرکت نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Company",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Business consulting for small companies.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Company",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Business consulting for small companies.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "Business consulting for small companies.",
+                      "title": "Sample Company"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Company",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Company is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Company is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Company story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "store": {
+      "fa": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "theme": {
+      "fa": [
+        {
+          "id": "theme",
+          "accent": "#2f6f6a",
+          "background": "#f4f8f7",
+          "foreground": "#16201f",
+          "primary": "#1f4f4b",
+          "radius": "md",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "theme",
+          "accent": "#2f6f6a",
+          "background": "#f4f8f7",
+          "foreground": "#16201f",
+          "primary": "#1f4f4b",
+          "radius": "md",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "media": {
+    "logo.svg": {
+      "alt": {
+        "fa": "نشان شرکت نمونه",
+        "en": "Sample Company mark"
+      },
+      "height": 256,
+      "mimeType": "image/svg+xml",
+      "width": 256
+    },
+    "hero.jpg": {
+      "alt": {
+        "fa": "تصویر شرکت نمونه",
+        "en": "Sample Company image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "growth-sprint.jpg": {
+      "alt": {
+        "fa": "تصویر شرکت نمونه",
+        "en": "Sample Company image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "ops-audit.jpg": {
+      "alt": {
+        "fa": "تصویر شرکت نمونه",
+        "en": "Sample Company image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    }
+  },
+  "notes": "Catalogue backfill dataset. Fictional content and Toman prices."
+}

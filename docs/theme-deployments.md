@@ -414,6 +414,18 @@ timestamped signature is a v2 contract change, made in `THEME_API.md` first.
 
 ---
 
+## 10b. Automatic theme showcases
+
+A published package with `showcase.dataset` gets one platform-owned demo at
+`https://<theme-key>.demo.bizamiz.ir`. It is not a `sites` row and has no tenant key;
+see [`docs/theme-showcases.md`](./theme-showcases.md) for the dataset contract, the
+read-only runtime and the two-slot (candidate → public) cutover.
+
+Operationally: syncing a package or marking an artifact `ready` queues reconciliation;
+the `advanceShowcases` task builds the candidate, verifies the homepage,
+`dataset.verifyPaths` and one media file, then moves the stable public hostname. Failed
+updates leave the previous slot live and record `lastError` on `theme-showcases`.
+
 ## 11. Secrets
 
 | Secret | At rest | Leaves the process |

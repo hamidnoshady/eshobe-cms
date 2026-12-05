@@ -115,6 +115,16 @@ export const ThemePackages: CollectionConfig<'theme-packages'> = {
       label: 'عملیات',
     },
     {
+      name: 'showcase',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/deploy/admin/ThemeShowcasePanel',
+        },
+      },
+      label: 'دموی عمومی',
+    },
+    {
       type: 'row',
       fields: [
         {
@@ -339,6 +349,18 @@ export const ThemePackages: CollectionConfig<'theme-packages'> = {
           admin: { readOnly: true },
         },
         {
+          name: 'showcaseDataset',
+          type: 'text',
+          label: 'داده نمایشی',
+          access: readOnly,
+          index: true,
+          admin: {
+            readOnly: true,
+            description:
+              'از showcase.dataset در مانیفست خوانده می‌شود. همین کلید، دموی عمومی این پوسته را می‌سازد.',
+          },
+        },
+        {
           type: 'row',
           fields: [
             {
@@ -524,6 +546,17 @@ export const ThemePackages: CollectionConfig<'theme-packages'> = {
     },
   ],
   hooks: {
+    afterChange: [
+      async ({ doc, operation, previousDoc, req }) => {
+        const { onThemePackageChanged } = await import('@/showcase/triggers')
+        await onThemePackageChanged({
+          doc: doc as unknown as Record<string, unknown>,
+          operation,
+          previousDoc: previousDoc as unknown as Record<string, unknown> | undefined,
+          req,
+        })
+      },
+    ],
     beforeChange: [forgetSyncedCommitOnRefEdit],
   },
   timestamps: true,

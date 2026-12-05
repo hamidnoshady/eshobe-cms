@@ -1,0 +1,3386 @@
+{
+  "key": "portfolio",
+  "version": 1,
+  "siteType": "portfolio",
+  "locales": [
+    "fa",
+    "en"
+  ],
+  "defaultLocale": "fa",
+  "currency": "IRT",
+  "name": {
+    "fa": "استودیو نمونه",
+    "en": "Sample Studio"
+  },
+  "slug": "portfolio",
+  "branding": {
+    "displayName": {
+      "fa": "استودیو نمونه",
+      "en": "Sample Studio"
+    },
+    "shortName": {
+      "fa": "استودیو نمونه",
+      "en": "Sample Studio"
+    },
+    "tagline": {
+      "fa": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+      "en": "Selected work from an independent design studio."
+    },
+    "logo": "logo.svg"
+  },
+  "design": {
+    "accent": "#b06a3b",
+    "background": "#f7f4ec",
+    "foreground": "#1e1e1e",
+    "primary": "#1e1e1e",
+    "radius": "none"
+  },
+  "bindings": {
+    "home": {
+      "type": "page",
+      "id": "page-home"
+    },
+    "about": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "contact": {
+      "type": "page",
+      "id": "page-contact"
+    }
+  },
+  "verifyPaths": [
+    "/",
+    "/about",
+    "/en"
+  ],
+  "collections": {
+    "pages": {
+      "fa": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "استودیو نمونه",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "استودیو نمونه",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "rtl",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+            "title": "استودیو نمونه"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "استودیو نمونه",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "درباره ما",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "rtl",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "داستان استودیو نمونه",
+            "title": "درباره ما"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "درباره ما",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "تماس",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "برای همکاری پیام بدهید.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "rtl",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "rtl",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "تهران، خیابان نمونه، پلاک ۱",
+              "email": "hello@example.com",
+              "heading": "دفتر",
+              "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "راه‌های ارتباطی",
+            "title": "تماس"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "تماس",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "page-home",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Studio",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Selected work from an independent design studio.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "media": {
+              "id": "media-hero.jpg",
+              "alt": "Sample Studio",
+              "filename": "hero.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/hero.jpg",
+              "width": 900
+            },
+            "type": "mediumImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "Selected work from an independent design studio.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "ltr",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "Selected work from an independent design studio.",
+            "title": "Sample Studio"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "home",
+          "title": "Sample Studio",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-about",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "About",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Sample Studio is a sample business created for a theme demo.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "content",
+              "columns": [
+                {
+                  "richText": {
+                    "root": {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "Sample Studio is a sample business created for a theme demo.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        },
+                        {
+                          "children": [
+                            {
+                              "detail": 0,
+                              "format": 0,
+                              "mode": "normal",
+                              "style": "",
+                              "text": "All names, images and prices are fictional and editable.",
+                              "type": "text",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "textFormat": 0,
+                          "textStyle": "",
+                          "type": "paragraph",
+                          "version": 1
+                        }
+                      ],
+                      "direction": "ltr",
+                      "format": "",
+                      "indent": 0,
+                      "type": "root",
+                      "version": 1
+                    }
+                  },
+                  "size": "full"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "description": "The Sample Studio story",
+            "title": "About"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "about",
+          "title": "About",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "page-contact",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "generateSlug": false,
+          "hero": {
+            "richText": {
+              "root": {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Contact",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "tag": "h1",
+                    "type": "heading",
+                    "version": 1
+                  },
+                  {
+                    "children": [
+                      {
+                        "detail": 0,
+                        "format": 0,
+                        "mode": "normal",
+                        "style": "",
+                        "text": "Send us a message to work together.",
+                        "type": "text",
+                        "version": 1
+                      }
+                    ],
+                    "direction": "ltr",
+                    "format": "",
+                    "indent": 0,
+                    "textFormat": 0,
+                    "textStyle": "",
+                    "type": "paragraph",
+                    "version": 1
+                  }
+                ],
+                "direction": "ltr",
+                "format": "",
+                "indent": 0,
+                "type": "root",
+                "version": 1
+              }
+            },
+            "type": "lowImpact"
+          },
+          "layout": [
+            {
+              "blockType": "contact",
+              "address": "1 Sample Street, Tehran",
+              "email": "hello@example.com",
+              "heading": "Office",
+              "hours": "Sat–Wed, 9:00–17:00",
+              "latitude": 35.7448,
+              "longitude": 51.4105,
+              "phones": [
+                "02100000001"
+              ]
+            }
+          ],
+          "meta": {
+            "description": "How to reach us",
+            "title": "Contact"
+          },
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "contact",
+          "title": "Contact",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "products": {
+      "fa": [
+        {
+          "id": "product-studio-identity",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "یک سیستم بصری آرام برای یک استودیوی معماری.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-studio-identity.jpg",
+              "alt": "هویت استودیو",
+              "filename": "studio-identity.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/studio-identity.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-studio-identity.jpg",
+            "alt": "هویت استودیو",
+            "filename": "studio-identity.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/studio-identity.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "studio-identity",
+          "summary": "نشان، تایپوگرافی و راهنما",
+          "terms": [
+            {
+              "id": "term-identity",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "هویت بصری",
+              "slug": "identity",
+              "taxonomyKey": "category",
+              "title": "هویت بصری",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "هویت استودیو",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-archive-site",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "جست‌وجو و فیلتر برای هزاران سند.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "rtl",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "rtl",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-archive-site.jpg",
+              "alt": "سایت آرشیو",
+              "filename": "archive-site.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/archive-site.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-archive-site.jpg",
+            "alt": "سایت آرشیو",
+            "filename": "archive-site.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/archive-site.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "archive-site",
+          "summary": "آرشیو دیجیتال پروژه‌ها",
+          "terms": [
+            {
+              "id": "term-digital",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "دیجیتال",
+              "slug": "digital",
+              "taxonomyKey": "category",
+              "title": "دیجیتال",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "سایت آرشیو",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "product-studio-identity",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "A quiet visual system for an architecture studio.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-studio-identity.jpg",
+              "alt": "Studio Identity",
+              "filename": "studio-identity.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/studio-identity.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-studio-identity.jpg",
+            "alt": "Studio Identity",
+            "filename": "studio-identity.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/studio-identity.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "studio-identity",
+          "summary": "Mark, typography and guide",
+          "terms": [
+            {
+              "id": "term-identity",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 1,
+              "name": "Identity",
+              "slug": "identity",
+              "taxonomyKey": "category",
+              "title": "Identity",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Studio Identity",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "product-archive-site",
+          "_status": "published",
+          "body": {
+            "root": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "detail": 0,
+                      "format": 0,
+                      "mode": "normal",
+                      "style": "",
+                      "text": "Search and filters for thousands of records.",
+                      "type": "text",
+                      "version": 1
+                    }
+                  ],
+                  "direction": "ltr",
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          },
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "gallery": [
+            {
+              "id": "media-archive-site.jpg",
+              "alt": "Archive Site",
+              "filename": "archive-site.jpg",
+              "height": 675,
+              "mimeType": "image/jpeg",
+              "url": "/api/media/file/archive-site.jpg",
+              "width": 900
+            }
+          ],
+          "image": {
+            "id": "media-archive-site.jpg",
+            "alt": "Archive Site",
+            "filename": "archive-site.jpg",
+            "height": 675,
+            "mimeType": "image/jpeg",
+            "url": "/api/media/file/archive-site.jpg",
+            "width": 900
+          },
+          "inventory": 12,
+          "menuAvailability": "available",
+          "price": 0,
+          "productType": "simple",
+          "publishedAt": "2026-12-01T08:00:00.000Z",
+          "slug": "archive-site",
+          "summary": "A digital project archive",
+          "terms": [
+            {
+              "id": "term-digital",
+              "_status": "published",
+              "createdAt": "2026-12-01T08:00:00.000Z",
+              "menuOrder": 2,
+              "name": "Digital",
+              "slug": "digital",
+              "taxonomyKey": "category",
+              "title": "Digital",
+              "updatedAt": "2026-12-01T08:00:00.000Z"
+            }
+          ],
+          "title": "Archive Site",
+          "trackInventory": true,
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "categories": {
+      "fa": [
+        {
+          "id": "term-identity",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "هویت بصری",
+          "slug": "identity",
+          "taxonomyKey": "category",
+          "title": "هویت بصری",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-digital",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "دیجیتال",
+          "slug": "digital",
+          "taxonomyKey": "category",
+          "title": "دیجیتال",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "term-identity",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 1,
+          "name": "Identity",
+          "slug": "identity",
+          "taxonomyKey": "category",
+          "title": "Identity",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        },
+        {
+          "id": "term-digital",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "menuOrder": 2,
+          "name": "Digital",
+          "slug": "digital",
+          "taxonomyKey": "category",
+          "title": "Digital",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "menus": {
+      "fa": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "خانه",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "استودیو نمونه",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "استودیو نمونه",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                    "title": "استودیو نمونه"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "استودیو نمونه",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "درباره ما",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "درباره ما",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "rtl",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "داستان استودیو نمونه",
+                    "title": "درباره ما"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "درباره ما",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "تماس",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "تماس",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "برای همکاری پیام بدهید.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "rtl",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "rtl",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "تهران، خیابان نمونه، پلاک ۱",
+                      "email": "hello@example.com",
+                      "heading": "دفتر",
+                      "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "راه‌های ارتباطی",
+                    "title": "تماس"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "تماس",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "menu-primary",
+          "_status": "published",
+          "createdAt": "2026-12-01T08:00:00.000Z",
+          "isActive": true,
+          "items": [
+            {
+              "key": "home",
+              "label": "Home",
+              "menuOrder": 1,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-home",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Studio",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Selected work from an independent design studio.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "media": {
+                      "id": "media-hero.jpg",
+                      "alt": "Sample Studio",
+                      "filename": "hero.jpg",
+                      "height": 675,
+                      "mimeType": "image/jpeg",
+                      "url": "/api/media/file/hero.jpg",
+                      "width": 900
+                    },
+                    "type": "mediumImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "Selected work from an independent design studio.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "Selected work from an independent design studio.",
+                    "title": "Sample Studio"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "home",
+                  "title": "Sample Studio",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "about",
+              "label": "About",
+              "menuOrder": 2,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-about",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "About",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Sample Studio is a sample business created for a theme demo.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "content",
+                      "columns": [
+                        {
+                          "richText": {
+                            "root": {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "Sample Studio is a sample business created for a theme demo.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "detail": 0,
+                                      "format": 0,
+                                      "mode": "normal",
+                                      "style": "",
+                                      "text": "All names, images and prices are fictional and editable.",
+                                      "type": "text",
+                                      "version": 1
+                                    }
+                                  ],
+                                  "direction": "ltr",
+                                  "format": "",
+                                  "indent": 0,
+                                  "textFormat": 0,
+                                  "textStyle": "",
+                                  "type": "paragraph",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "type": "root",
+                              "version": 1
+                            }
+                          },
+                          "size": "full"
+                        }
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "The Sample Studio story",
+                    "title": "About"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "about",
+                  "title": "About",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            },
+            {
+              "key": "contact",
+              "label": "Contact",
+              "menuOrder": 3,
+              "reference": {
+                "relationTo": "pages",
+                "value": {
+                  "id": "page-contact",
+                  "_status": "published",
+                  "createdAt": "2026-12-01T08:00:00.000Z",
+                  "generateSlug": false,
+                  "hero": {
+                    "richText": {
+                      "root": {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Contact",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "tag": "h1",
+                            "type": "heading",
+                            "version": 1
+                          },
+                          {
+                            "children": [
+                              {
+                                "detail": 0,
+                                "format": 0,
+                                "mode": "normal",
+                                "style": "",
+                                "text": "Send us a message to work together.",
+                                "type": "text",
+                                "version": 1
+                              }
+                            ],
+                            "direction": "ltr",
+                            "format": "",
+                            "indent": 0,
+                            "textFormat": 0,
+                            "textStyle": "",
+                            "type": "paragraph",
+                            "version": 1
+                          }
+                        ],
+                        "direction": "ltr",
+                        "format": "",
+                        "indent": 0,
+                        "type": "root",
+                        "version": 1
+                      }
+                    },
+                    "type": "lowImpact"
+                  },
+                  "layout": [
+                    {
+                      "blockType": "contact",
+                      "address": "1 Sample Street, Tehran",
+                      "email": "hello@example.com",
+                      "heading": "Office",
+                      "hours": "Sat–Wed, 9:00–17:00",
+                      "latitude": 35.7448,
+                      "longitude": 51.4105,
+                      "phones": [
+                        "02100000001"
+                      ]
+                    }
+                  ],
+                  "meta": {
+                    "description": "How to reach us",
+                    "title": "Contact"
+                  },
+                  "publishedAt": "2026-12-01T08:00:00.000Z",
+                  "slug": "contact",
+                  "title": "Contact",
+                  "updatedAt": "2026-12-01T08:00:00.000Z"
+                }
+              },
+              "status": "published"
+            }
+          ],
+          "locations": [
+            "header",
+            "footer"
+          ],
+          "location": "header",
+          "name": "Primary",
+          "slug": "primary",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "header": {
+      "fa": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "استودیو نمونه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "استودیو نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                      "title": "استودیو نمونه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "استودیو نمونه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان استودیو نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "header",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Studio",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Selected work from an independent design studio.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Studio",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Selected work from an independent design studio.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "Selected work from an independent design studio.",
+                      "title": "Sample Studio"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Studio",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Studio is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Studio is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Studio story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "footer": {
+      "fa": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "خانه",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "استودیو نمونه",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "استودیو نمونه",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "نمونه‌کارهای یک استودیوی طراحی مستقل.",
+                      "title": "استودیو نمونه"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "استودیو نمونه",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "درباره ما",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "درباره ما",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "استودیو نمونه یک کسب‌وکار نمونه است که برای نمایش پوسته ساخته شده.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "همهٔ نام‌ها، تصاویر و قیمت‌ها خیالی و قابل تغییر هستند.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "rtl",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "rtl",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "داستان استودیو نمونه",
+                      "title": "درباره ما"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "درباره ما",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "تماس",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "تماس",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "برای همکاری پیام بدهید.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "rtl",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "rtl",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "تهران، خیابان نمونه، پلاک ۱",
+                        "email": "hello@example.com",
+                        "heading": "دفتر",
+                        "hours": "شنبه تا چهارشنبه، ۹ تا ۱۷",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "راه‌های ارتباطی",
+                      "title": "تماس"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "تماس",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "footer",
+          "navItems": [
+            {
+              "link": {
+                "key": "home",
+                "label": "Home",
+                "menuOrder": 1,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-home",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Studio",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Selected work from an independent design studio.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "media": {
+                        "id": "media-hero.jpg",
+                        "alt": "Sample Studio",
+                        "filename": "hero.jpg",
+                        "height": 675,
+                        "mimeType": "image/jpeg",
+                        "url": "/api/media/file/hero.jpg",
+                        "width": 900
+                      },
+                      "type": "mediumImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Selected work from an independent design studio.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "Selected work from an independent design studio.",
+                      "title": "Sample Studio"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "home",
+                    "title": "Sample Studio",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "about",
+                "label": "About",
+                "menuOrder": 2,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-about",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "About",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Sample Studio is a sample business created for a theme demo.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "content",
+                        "columns": [
+                          {
+                            "richText": {
+                              "root": {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "Sample Studio is a sample business created for a theme demo.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  },
+                                  {
+                                    "children": [
+                                      {
+                                        "detail": 0,
+                                        "format": 0,
+                                        "mode": "normal",
+                                        "style": "",
+                                        "text": "All names, images and prices are fictional and editable.",
+                                        "type": "text",
+                                        "version": 1
+                                      }
+                                    ],
+                                    "direction": "ltr",
+                                    "format": "",
+                                    "indent": 0,
+                                    "textFormat": 0,
+                                    "textStyle": "",
+                                    "type": "paragraph",
+                                    "version": 1
+                                  }
+                                ],
+                                "direction": "ltr",
+                                "format": "",
+                                "indent": 0,
+                                "type": "root",
+                                "version": 1
+                              }
+                            },
+                            "size": "full"
+                          }
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "The Sample Studio story",
+                      "title": "About"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "about",
+                    "title": "About",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            },
+            {
+              "link": {
+                "key": "contact",
+                "label": "Contact",
+                "menuOrder": 3,
+                "reference": {
+                  "relationTo": "pages",
+                  "value": {
+                    "id": "page-contact",
+                    "_status": "published",
+                    "createdAt": "2026-12-01T08:00:00.000Z",
+                    "generateSlug": false,
+                    "hero": {
+                      "richText": {
+                        "root": {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Contact",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "tag": "h1",
+                              "type": "heading",
+                              "version": 1
+                            },
+                            {
+                              "children": [
+                                {
+                                  "detail": 0,
+                                  "format": 0,
+                                  "mode": "normal",
+                                  "style": "",
+                                  "text": "Send us a message to work together.",
+                                  "type": "text",
+                                  "version": 1
+                                }
+                              ],
+                              "direction": "ltr",
+                              "format": "",
+                              "indent": 0,
+                              "textFormat": 0,
+                              "textStyle": "",
+                              "type": "paragraph",
+                              "version": 1
+                            }
+                          ],
+                          "direction": "ltr",
+                          "format": "",
+                          "indent": 0,
+                          "type": "root",
+                          "version": 1
+                        }
+                      },
+                      "type": "lowImpact"
+                    },
+                    "layout": [
+                      {
+                        "blockType": "contact",
+                        "address": "1 Sample Street, Tehran",
+                        "email": "hello@example.com",
+                        "heading": "Office",
+                        "hours": "Sat–Wed, 9:00–17:00",
+                        "latitude": 35.7448,
+                        "longitude": 51.4105,
+                        "phones": [
+                          "02100000001"
+                        ]
+                      }
+                    ],
+                    "meta": {
+                      "description": "How to reach us",
+                      "title": "Contact"
+                    },
+                    "publishedAt": "2026-12-01T08:00:00.000Z",
+                    "slug": "contact",
+                    "title": "Contact",
+                    "updatedAt": "2026-12-01T08:00:00.000Z"
+                  }
+                },
+                "status": "published"
+              }
+            }
+          ],
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "store": {
+      "fa": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "store",
+          "currency": "IRT",
+          "paymentProvider": "manual",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "theme": {
+      "fa": [
+        {
+          "id": "theme",
+          "accent": "#b06a3b",
+          "background": "#f7f4ec",
+          "foreground": "#1e1e1e",
+          "primary": "#1e1e1e",
+          "radius": "none",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "theme",
+          "accent": "#b06a3b",
+          "background": "#f7f4ec",
+          "foreground": "#1e1e1e",
+          "primary": "#1e1e1e",
+          "radius": "none",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "media": {
+    "logo.svg": {
+      "alt": {
+        "fa": "نشان استودیو نمونه",
+        "en": "Sample Studio mark"
+      },
+      "height": 256,
+      "mimeType": "image/svg+xml",
+      "width": 256
+    },
+    "hero.jpg": {
+      "alt": {
+        "fa": "تصویر استودیو نمونه",
+        "en": "Sample Studio image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "studio-identity.jpg": {
+      "alt": {
+        "fa": "تصویر استودیو نمونه",
+        "en": "Sample Studio image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    },
+    "archive-site.jpg": {
+      "alt": {
+        "fa": "تصویر استودیو نمونه",
+        "en": "Sample Studio image"
+      },
+      "height": 675,
+      "mimeType": "image/jpeg",
+      "width": 900
+    }
+  },
+  "notes": "Catalogue backfill dataset. Fictional content and Toman prices."
+}

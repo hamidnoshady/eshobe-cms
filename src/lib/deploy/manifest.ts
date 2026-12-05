@@ -86,6 +86,9 @@ export const PLATFORM_ENV_KEYS = [
   'ESHOBE_CURRENCY',
   'ESHOBE_REVALIDATE_SECRET',
   'ESHOBE_CONTRACT_VERSION',
+  // A deployed showcase sets this so the theme hides checkout/forms and marks the
+  // page «نسخه نمایشی». It is platform truth, never a tenant or theme choice.
+  'ESHOBE_SHOWCASE',
   // Injected by `buildEnvironment` from the domain the deployment is actually
   // reachable at, which in preview mode is not the site's canonical domain. It belongs
   // here for the same reason as the rest: a theme that declares it as a tenant
@@ -206,6 +209,11 @@ export type ManifestDesign = {
   radius?: (typeof DESIGN_RADIUS)[number]
 }
 
+/** A versioned, platform-owned demo dataset. `cafe-menu` is one; a theme names exactly one. */
+export type ManifestShowcase = {
+  dataset: string
+}
+
 export type ThemeManifest = {
   build: ManifestBuild
   capabilities: Record<string, boolean>
@@ -222,7 +230,40 @@ export type ThemeManifest = {
   /** Does the theme proxy the reserved `/api/*` paths back to the CMS? Decides which domain modes it may use. */
   proxiesApi: boolean
   previewUrl: null | string
+  showcase: ManifestShowcase | null
   siteTypes: ThemeSiteType[]
+}
+
+/** Dataset keys are machine identifiers, not labels: lowercase ASCII, hyphen-separated. */
+export const SHOWCASE_DATASET_PATTERN = /^[a-z][a-z0-9-]{0,60}$/
+
+/**
+ * `showcase` is optional for themes registered before this contract existed, but a
+ * theme that declares it must declare a valid *key*. The CMS checks that the key is
+ * an active dataset, that the dataset's site type is one the theme supports, that it
+ * covers every locale the theme serves, and that every required content slot has a
+ * binding — at sync time, before the catalogue row changes.
+ */
+const parseShowcase = (raw: unknown, errors: string[]): ManifestShowcase | null => {
+  if (raw === undefined || raw === null) return null
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push('«showcase» باید یک شیء باشد.')
+    return null
+  }
+  const row = raw as Record<string, unknown>
+  for (const key of Object.keys(row)) {
+    if (key !== 'dataset') errors.push(`کلید showcase.${key} پشتیبانی نمی‌شود.`)
+  }
+  const dataset = str(row.dataset)
+  if (!dataset) {
+    errors.push('«showcase.dataset» الزامی است — مثل "cafe-menu".')
+    return null
+  }
+  if (!SHOWCASE_DATASET_PATTERN.test(dataset)) {
+    errors.push('«showcase.dataset» باید حروف کوچک انگلیسی، رقم و خط تیره باشد.')
+    return null
+  }
+  return { dataset }
 }
 
 const parseDesign = (raw: unknown, errors: string[]): ManifestDesign => {
@@ -786,6 +827,7 @@ export const parseThemeManifest = (
   const settings = parseSettings(row.settings, errors)
   const contentSlots = parseContentSlots(row.contentSlots, errors)
   const design = parseDesign(row.design, errors)
+  const showcase = parseShowcase(row.showcase, errors)
 
   const previewUrl = str(row.preview) ?? str(row.previewUrl)
   if (previewUrl && !/^https:\/\//i.test(previewUrl)) {
@@ -810,6 +852,7 @@ export const parseThemeManifest = (
       nameFa: str(row.nameFa),
       previewUrl,
       proxiesApi: bool(row.proxiesApi, false),
+      showcase,
       siteTypes,
     },
     ok: true,

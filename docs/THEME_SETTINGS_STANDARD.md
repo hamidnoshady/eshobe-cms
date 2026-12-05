@@ -4,6 +4,14 @@
 >
 > Canonical references: [Theme API](./THEME_API.md#runtime-settings), [theme deployments](./theme-deployments.md), `src/lib/deploy/theme-settings.ts`, `src/lib/deploy/manifest.ts`, `src/deploy/admin/ThemeSettingsRuntimePanel.tsx`, and [settings-placement rule #156](https://github.com/hamidnoshady/eshobe-cms/issues/156).
 
+## 0. Demo dataset declaration
+
+Every new theme declares `showcase.dataset` in `eshobe.theme.json` (see
+[`docs/theme-showcases.md`](./theme-showcases.md)). The demo is platform-owned and
+reads a shared, versioned dataset; it is not a tenant site and has no API key,
+receipt secret or billing. A package without a valid declaration gets no automatic
+demo, and its theme CI must fail.
+
 ## 1. Scope and ownership
 
 - **CMS owns the shared contract, field rendering, validation, persistence, authorization, migrations and preview UX.** Any theme must use this system; a theme may not ship its own tenant-facing admin settings form.

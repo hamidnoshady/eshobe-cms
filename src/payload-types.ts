@@ -125,6 +125,8 @@ export interface Config {
     plugins: Plugin;
     'theme-packages': ThemePackage;
     'theme-artifacts': ThemeArtifact;
+    'showcase-datasets': ShowcaseDataset;
+    'theme-showcases': ThemeShowcase;
     'deploy-targets': DeployTarget;
     'site-deployments': SiteDeployment;
     'theme-bindings': ThemeBinding;
@@ -223,6 +225,8 @@ export interface Config {
     plugins: PluginsSelect<false> | PluginsSelect<true>;
     'theme-packages': ThemePackagesSelect<false> | ThemePackagesSelect<true>;
     'theme-artifacts': ThemeArtifactsSelect<false> | ThemeArtifactsSelect<true>;
+    'showcase-datasets': ShowcaseDatasetsSelect<false> | ShowcaseDatasetsSelect<true>;
+    'theme-showcases': ThemeShowcasesSelect<false> | ThemeShowcasesSelect<true>;
     'deploy-targets': DeployTargetsSelect<false> | DeployTargetsSelect<true>;
     'site-deployments': SiteDeploymentsSelect<false> | SiteDeploymentsSelect<true>;
     'theme-bindings': ThemeBindingsSelect<false> | ThemeBindingsSelect<true>;
@@ -266,6 +270,7 @@ export interface Config {
   jobs: {
     tasks: {
       advanceDeployments: TaskAdvanceDeployments;
+      advanceShowcases: TaskAdvanceShowcases;
       storageHealthCheck: TaskStorageHealthCheck;
       billingIntegration: TaskBillingIntegration;
       cdnZoneSync: TaskCdnZoneSync;
@@ -561,6 +566,10 @@ export interface ThemePackage {
    */
   syncedCommitSha?: string | null;
   siteTypes?: ('business' | 'portfolio' | 'store')[] | null;
+  /**
+   * از showcase.dataset در مانیفست خوانده می‌شود. همین کلید، دموی عمومی این پوسته را می‌سازد.
+   */
+  showcaseDataset?: string | null;
   buildPack?: ('nixpacks' | 'dockerfile' | 'static' | 'dockercompose') | null;
   port?: number | null;
   healthCheckPath?: string | null;
@@ -4958,6 +4967,127 @@ export interface Plugin {
   createdAt: string;
 }
 /**
+ * داده‌های نمونهٔ نسخه‌دار و متعلق به سکو. هر پوسته با showcase.dataset یکی از این‌ها را می‌خواند؛ محتوا در سایت مشتری کپی نمی‌شود.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showcase-datasets".
+ */
+export interface ShowcaseDataset {
+  id: string;
+  /**
+   * <key>@v<version>
+   */
+  immutableKey: string;
+  key: string;
+  version: number;
+  siteType: 'business' | 'portfolio' | 'store';
+  currency: 'IRT' | 'IRR' | 'USD' | 'EUR';
+  /**
+   * آرایه‌ای از زبان‌ها، مثل ["fa", "en"].
+   */
+  locales:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  defaultLocale: 'fa' | 'en';
+  status: 'draft' | 'active' | 'retired';
+  /**
+   * SHA-256 محتوای نرمال‌شده؛ مبنای seed تکرارپذیر.
+   */
+  checksum?: string | null;
+  /**
+   * سندهای Payload-shaped، آرایه‌های هر زبان، پیوندها و فهرست رسانه.
+   */
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * نام فایل، نوع MIME، ابعاد و متن جانشین.
+   */
+  mediaManifest?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * مسیرهایی که پیش از cutover باید ۲۰۰ بدهند.
+   */
+  verifyPaths?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  activatedAt?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * دموی عمومی و خودکار هر پوسته. یک نشانی ثابت، دادهٔ نمایشی مشترک، و دو اسلات Coolify برای cutover و بازگشت.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "theme-showcases".
+ */
+export interface ThemeShowcase {
+  id: string;
+  themePackage: string | ThemePackage;
+  themeKey: string;
+  /**
+   * میزبان ثابت عمومی، مثل coffee-poster.demo.bizamiz.ir
+   */
+  hostname: string;
+  status: 'draft' | 'queued' | 'building' | 'verifying' | 'ready' | 'failed' | 'archived';
+  datasetKey: string;
+  dataset?: (string | null) | ShowcaseDataset;
+  desiredCommit?: string | null;
+  desiredArtifact?: (string | null) | ThemeArtifact;
+  desiredDatasetRevision?: number | null;
+  requestedAt?: string | null;
+  liveCommit?: string | null;
+  liveArtifact?: (string | null) | ThemeArtifact;
+  liveDatasetRevision?: number | null;
+  lastHealthyAt?: string | null;
+  lastCheckedAt?: string | null;
+  previousCommit?: string | null;
+  previousArtifact?: (string | null) | ThemeArtifact;
+  previousDatasetRevision?: number | null;
+  target?: (string | null) | DeployTarget;
+  publicAppUuid?: string | null;
+  publicAppName?: string | null;
+  candidateAppUuid?: string | null;
+  candidateAppName?: string | null;
+  /**
+   * میزبان بررسی سلامت پیش از cutover.
+   */
+  candidateHostname?: string | null;
+  lastDeploymentUuid?: string | null;
+  cutoverAt?: string | null;
+  lastError?: string | null;
+  logTail?: string | null;
+  archivedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * مقادیری که هر پوسته از سایت می‌خواهد — مثل کلید نقشه. مشتری آن‌ها را از زبانهٔ «تنظیمات پوسته» روی سایت خودش وارد می‌کند؛ مقدار محرمانه رمزنگاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5747,6 +5877,7 @@ export interface PayloadJob {
         taskSlug:
           | 'inline'
           | 'advanceDeployments'
+          | 'advanceShowcases'
           | 'storageHealthCheck'
           | 'billingIntegration'
           | 'cdnZoneSync'
@@ -5788,6 +5919,7 @@ export interface PayloadJob {
     | (
         | 'inline'
         | 'advanceDeployments'
+        | 'advanceShowcases'
         | 'storageHealthCheck'
         | 'billingIntegration'
         | 'cdnZoneSync'
@@ -6044,6 +6176,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'theme-artifacts';
         value: string | ThemeArtifact;
+      } | null)
+    | ({
+        relationTo: 'showcase-datasets';
+        value: string | ShowcaseDataset;
+      } | null)
+    | ({
+        relationTo: 'theme-showcases';
+        value: string | ThemeShowcase;
       } | null)
     | ({
         relationTo: 'deploy-targets';
@@ -8409,6 +8549,7 @@ export interface ThemePackagesSelect<T extends boolean = true> {
   manifestSyncedAt?: T;
   syncedCommitSha?: T;
   siteTypes?: T;
+  showcaseDataset?: T;
   buildPack?: T;
   port?: T;
   healthCheckPath?: T;
@@ -8463,6 +8604,65 @@ export interface ThemeArtifactsSelect<T extends boolean = true> {
   buildStartedAt?: T;
   buildFinishedAt?: T;
   lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showcase-datasets_select".
+ */
+export interface ShowcaseDatasetsSelect<T extends boolean = true> {
+  immutableKey?: T;
+  key?: T;
+  version?: T;
+  siteType?: T;
+  currency?: T;
+  locales?: T;
+  defaultLocale?: T;
+  status?: T;
+  checksum?: T;
+  data?: T;
+  mediaManifest?: T;
+  verifyPaths?: T;
+  activatedAt?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "theme-showcases_select".
+ */
+export interface ThemeShowcasesSelect<T extends boolean = true> {
+  themePackage?: T;
+  themeKey?: T;
+  hostname?: T;
+  status?: T;
+  datasetKey?: T;
+  dataset?: T;
+  desiredCommit?: T;
+  desiredArtifact?: T;
+  desiredDatasetRevision?: T;
+  requestedAt?: T;
+  liveCommit?: T;
+  liveArtifact?: T;
+  liveDatasetRevision?: T;
+  lastHealthyAt?: T;
+  lastCheckedAt?: T;
+  previousCommit?: T;
+  previousArtifact?: T;
+  previousDatasetRevision?: T;
+  target?: T;
+  publicAppUuid?: T;
+  publicAppName?: T;
+  candidateAppUuid?: T;
+  candidateAppName?: T;
+  candidateHostname?: T;
+  lastDeploymentUuid?: T;
+  cutoverAt?: T;
+  lastError?: T;
+  logTail?: T;
+  archivedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -9327,6 +9527,16 @@ export interface CollectionsWidget {
  * via the `definition` "TaskAdvanceDeployments".
  */
 export interface TaskAdvanceDeployments {
+  input?: unknown;
+  output: {
+    advanced?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskAdvanceShowcases".
+ */
+export interface TaskAdvanceShowcases {
   input?: unknown;
   output: {
     advanced?: number | null;
