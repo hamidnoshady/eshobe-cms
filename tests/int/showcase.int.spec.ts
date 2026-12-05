@@ -77,13 +77,13 @@ describe('the showcase manifest contract', () => {
 
 describe('the versioned datasets', () => {
   it.each([
-    ['cafe-menu', 'store'],
-    ['architecture', 'portfolio'],
-    ['retail', 'store'],
-    ['portfolio', 'portfolio'],
-    ['business', 'business'],
-  ])('loads and validates %s', async (key, siteType) => {
-    const data = await loadDatasetFile(key, 1)
+    ['cafe-menu', 'store', 2],
+    ['architecture', 'portfolio', 1],
+    ['retail', 'store', 1],
+    ['portfolio', 'portfolio', 1],
+    ['business', 'business', 1],
+  ])('loads and validates %s', async (key, siteType, version) => {
+    const data = await loadDatasetFile(key, version)
     expect(data).not.toBeNull()
     expect(data?.siteType).toBe(siteType)
     expect(validateShowcaseDataset(data).ok).toBe(true)
@@ -91,7 +91,7 @@ describe('the versioned datasets', () => {
   })
 
   it('gives both café themes the same menu revision and slot bindings', async () => {
-    const cafe = await loadDatasetFile('cafe-menu', 1)
+    const cafe = await loadDatasetFile('cafe-menu', 2)
     expect(cafe).not.toBeNull()
     const coffeePoster = manifestOf({ dataset: 'cafe-menu' })
     const daneh = manifestOf({ dataset: 'cafe-menu' }, { key: 'daneh-coffee-menu' })
@@ -105,7 +105,7 @@ describe('the versioned datasets', () => {
   })
 
   it('refuses a dataset whose shape does not match the theme', async () => {
-    const cafe = await loadDatasetFile('cafe-menu', 1)
+    const cafe = await loadDatasetFile('cafe-menu', 2)
     const portfolio = manifestOf({ dataset: 'cafe-menu' }, { siteTypes: ['portfolio'] })
     const result = datasetMatchesManifest(cafe!, portfolio)
     expect(result.ok).toBe(false)
@@ -120,7 +120,7 @@ describe('the versioned datasets', () => {
 
 describe('the showcase runtime', () => {
   it('serves the descriptor, a café home binding and a Lokal query with the synthetic id', async () => {
-    const dataset = (await loadDatasetFile('cafe-menu', 1))!
+    const dataset = (await loadDatasetFile('cafe-menu', 2))!
     const showcase = {
       hostname: 'coffee-poster.demo.bizamiz.ir',
       id: '11111111-1111-4111-8111-111111111111',
@@ -167,7 +167,7 @@ describe('the showcase runtime', () => {
   })
 
   it('rejects writes and checkout', async () => {
-    const dataset = (await loadDatasetFile('cafe-menu', 1))!
+    const dataset = (await loadDatasetFile('cafe-menu', 2))!
     const response = await showcaseRuntime({
       dataset,
       locale: 'fa',
@@ -181,9 +181,9 @@ describe('the showcase runtime', () => {
   })
 
   it('scopes the ETag to dataset revision and query', async () => {
-    const dataset = (await loadDatasetFile('cafe-menu', 1))!
+    const dataset = (await loadDatasetFile('cafe-menu', 2))!
     const a = showcaseEtag(dataset, 'api/products', new URLSearchParams({ locale: 'fa' }))
-    const b = showcaseEtag({ ...dataset, version: 2 }, 'api/products', new URLSearchParams({ locale: 'fa' }))
+    const b = showcaseEtag({ ...dataset, version: 3 }, 'api/products', new URLSearchParams({ locale: 'fa' }))
     expect(a).not.toBe(b)
   })
 })
