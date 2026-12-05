@@ -966,8 +966,12 @@ const buildArchitecture = () => {
     design: archDesign,
     bindings: {
       home: { type: 'page', id: 'page-home' },
+      homePage: { type: 'page', id: 'page-home' },
       about: { type: 'page', id: 'page-about' },
+      aboutPage: { type: 'page', id: 'page-about' },
+      servicesPage: { type: 'page', id: 'page-services' },
       contact: { type: 'page', id: 'page-contact' },
+      contactPage: { type: 'page', id: 'page-contact' },
       projectsCategory: { type: 'category', id: 'term-projects' },
       educationCategory: { type: 'category', id: 'term-education' },
       blogCategory: { type: 'category', id: 'term-notes' },
@@ -1156,10 +1160,24 @@ const buildCommerceLike = ({ key, siteType, nameFa, nameEn, brandFa, brandEn, ca
     }
   }
 
+  const form = {
+    id: 'form-contact',
+    title: 'فرم تماس',
+    fields: [
+      { name: 'name', label: 'نام', blockType: 'text', required: true, width: 50 },
+      { name: 'email', label: 'ایمیل', blockType: 'email', required: true, width: 50 },
+      { name: 'message', label: 'پیام', blockType: 'textarea', required: true, width: 100 },
+    ],
+    submitButtonLabel: 'ارسال',
+    confirmationMessage: 'پیام شما ثبت شد.',
+    updatedAt: date,
+  }
+
   const docs = {
     pages: { fa: [home('fa'), about('fa'), contact('fa')], en: [home('en'), about('en'), contact('en')] },
     products: { fa: productsFor('fa'), en: productsFor('en') },
     categories: { fa: categoriesFa, en: categoriesEn },
+    forms: { fa: [form], en: [form] },
     menus: { fa: [menuFor('fa')], en: [menuFor('en')] },
     header: {
       fa: [{ id: 'header', navItems: menuFor('fa').items.map((item) => ({ link: item })), updatedAt: date }],
@@ -1197,8 +1215,29 @@ const buildCommerceLike = ({ key, siteType, nameFa, nameEn, brandFa, brandEn, ca
     design: palette,
     bindings: {
       home: { type: 'page', id: 'page-home' },
+      homePage: { type: 'page', id: 'page-home' },
       about: { type: 'page', id: 'page-about' },
+      aboutPage: { type: 'page', id: 'page-about' },
       contact: { type: 'page', id: 'page-contact' },
+      contactPage: { type: 'page', id: 'page-contact' },
+      ...(key === 'business'
+        ? {
+            demo: { type: 'page', id: 'page-contact' },
+            features: { type: 'page', id: 'page-about' },
+            pricing: { type: 'page', id: 'page-about' },
+            restaurants: { type: 'page', id: 'page-home' },
+            demoForm: { type: 'form', id: 'form-contact' },
+          }
+        : {}),
+      ...(key === 'portfolio'
+        ? {
+            projectsCategory: { type: 'category', id: 'term-identity' },
+            objectsCategory: { type: 'category', id: 'term-digital' },
+            contactForm: { type: 'form', id: 'form-contact' },
+            careersForm: { type: 'form', id: 'form-contact' },
+          }
+        : {}),
+      ...(key === 'portfolio' || key === 'retail' ? { contactForm: { type: 'form', id: 'form-contact' } } : {}),
     },
     verifyPaths: ['/', '/about', '/en'],
     collections: docs,

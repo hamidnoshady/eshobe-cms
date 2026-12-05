@@ -41,11 +41,27 @@
       "type": "page",
       "id": "page-home"
     },
+    "homePage": {
+      "type": "page",
+      "id": "page-home"
+    },
     "about": {
       "type": "page",
       "id": "page-about"
     },
+    "aboutPage": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "servicesPage": {
+      "type": "page",
+      "id": "page-services"
+    },
     "contact": {
+      "type": "page",
+      "id": "page-contact"
+    },
+    "contactPage": {
       "type": "page",
       "id": "page-contact"
     },

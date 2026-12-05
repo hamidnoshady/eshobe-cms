@@ -40,13 +40,29 @@
       "type": "page",
       "id": "page-home"
     },
+    "homePage": {
+      "type": "page",
+      "id": "page-home"
+    },
     "about": {
+      "type": "page",
+      "id": "page-about"
+    },
+    "aboutPage": {
       "type": "page",
       "id": "page-about"
     },
     "contact": {
       "type": "page",
       "id": "page-contact"
+    },
+    "contactPage": {
+      "type": "page",
+      "id": "page-contact"
+    },
+    "contactForm": {
+      "type": "form",
+      "id": "form-contact"
     }
   },
   "verifyPaths": [
@@ -1357,6 +1373,72 @@
           "slug": "objects",
           "taxonomyKey": "category",
           "title": "Objects",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ]
+    },
+    "forms": {
+      "fa": [
+        {
+          "id": "form-contact",
+          "title": "فرم تماس",
+          "fields": [
+            {
+              "name": "name",
+              "label": "نام",
+              "blockType": "text",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "email",
+              "label": "ایمیل",
+              "blockType": "email",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "message",
+              "label": "پیام",
+              "blockType": "textarea",
+              "required": true,
+              "width": 100
+            }
+          ],
+          "submitButtonLabel": "ارسال",
+          "confirmationMessage": "پیام شما ثبت شد.",
+          "updatedAt": "2026-12-01T08:00:00.000Z"
+        }
+      ],
+      "en": [
+        {
+          "id": "form-contact",
+          "title": "فرم تماس",
+          "fields": [
+            {
+              "name": "name",
+              "label": "نام",
+              "blockType": "text",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "email",
+              "label": "ایمیل",
+              "blockType": "email",
+              "required": true,
+              "width": 50
+            },
+            {
+              "name": "message",
+              "label": "پیام",
+              "blockType": "textarea",
+              "required": true,
+              "width": 100
+            }
+          ],
+          "submitButtonLabel": "ارسال",
+          "confirmationMessage": "پیام شما ثبت شد.",
           "updatedAt": "2026-12-01T08:00:00.000Z"
         }
       ]
