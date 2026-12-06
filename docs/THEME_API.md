@@ -914,7 +914,7 @@ stock, no coupon use, no PSP call). The tenant comes from `Host` or a
 {
   "items": [{ "product": "<uuid>", "quantity": 2, "variation": "red-large" }],
   "provinceId": "te",
-  "cityId": "te-1",
+  "cityId": "te-10",
   "couponCode": "WELCOME10",
   "locale": "fa"
 }
@@ -935,7 +935,7 @@ Response (`200`):
   "subtotal": 2000000,
   "discountTotal": 0,
   "merchandiseSubtotal": 2000000,
-  "destination": { "provinceId": "te", "provinceName": "تهران", "cityId": "te-1", "cityName": "تهران" },
+  "destination": { "provinceId": "te", "provinceName": "تهران", "cityId": "te-10", "cityName": "تهران" },
   "methods": [{
     "methodId": "<uuid>",
     "name": "پست پیشتاز",
@@ -982,7 +982,7 @@ body:
     "firstName": "علی",
     "lastName": "رضایی",
     "address1": "خیابان ولیعصر، پلاک ۱۲، واحد ۳",
-    "cityId": "te-1",
+    "cityId": "te-10",
     "provinceId": "te",
     "postcode": "1234567890"
   }

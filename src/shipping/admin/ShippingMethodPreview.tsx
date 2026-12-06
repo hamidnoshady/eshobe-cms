@@ -56,7 +56,7 @@ export const ShippingMethodPreview: React.FC = () => {
   const fields = useFormFields(([all]) => all)
   const [regions, setRegions] = useState<RegionProvince[]>([])
   const [provinceId, setProvinceId] = useState('te')
-  const [cityId, setCityId] = useState('te-1')
+  const [cityId, setCityId] = useState('te-10')
   const [subtotal, setSubtotal] = useState('2000000')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<null | PreviewResult>(null)

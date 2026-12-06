@@ -173,7 +173,7 @@ beforeAll(async () => {
     collection: 'shipping-methods',
     data: {
       availabilityMode: 'selected',
-      destinations: [{ cityId: 'te-1', provinceId: 'te' }],
+      destinations: [{ cityId: 'te-10', provinceId: 'te' }],
       freeShippingPolicy: 'always',
       name: 'پیک تهران',
       packagingFee: 0,
@@ -339,7 +339,7 @@ describe('shipping calculator', () => {
   })
 
   it('matches all, province and city destinations and explains an invalid pair', () => {
-    const destination = resolveShippingDestination({ cityId: 'te-1', provinceId: 'te' })
+    const destination = resolveShippingDestination({ cityId: 'te-10', provinceId: 'te' })
     expect(destination.ok).toBe(true)
 
     const all = quoteShippingMethods({
@@ -349,13 +349,13 @@ describe('shipping calculator', () => {
       methods: [
         fixed,
         { ...fixed, id: 'tehran', availabilityMode: 'selected', destinations: [{ provinceId: 'te' }] },
-        { ...fixed, id: 'tehran-city', availabilityMode: 'selected', destinations: [{ cityId: 'te-1', provinceId: 'te' }] },
+        { ...fixed, id: 'tehran-city', availabilityMode: 'selected', destinations: [{ cityId: 'te-10', provinceId: 'te' }] },
         { ...fixed, id: 'isfahan', availabilityMode: 'selected', destinations: [{ provinceId: 'is' }] },
       ],
     })
     expect(all.eligible.map((row) => row.methodId)).toEqual(['fixed', 'tehran', 'tehran-city'])
 
-    const inIsfahan = resolveShippingDestination({ cityId: 'is-1', provinceId: 'is' })
+    const inIsfahan = resolveShippingDestination({ cityId: 'is-6', provinceId: 'is' })
     const there = quoteShippingMethods({
       currency: 'IRT',
       destination: inIsfahan.ok ? inIsfahan.destination : (null as never),
@@ -367,7 +367,7 @@ describe('shipping calculator', () => {
     })
     expect(there.eligible.map((row) => row.methodId)).toEqual(['isfahan'])
 
-    expect(resolveShippingDestination({ cityId: 'is-1', provinceId: 'te' })).toEqual({
+    expect(resolveShippingDestination({ cityId: 'is-6', provinceId: 'te' })).toEqual({
       error: 'invalid_city_province_pair',
       ok: false,
     })
@@ -391,7 +391,7 @@ describe('signed shipping quotes', () => {
   it('round-trips and rejects tampering or expiry', () => {
     const signed = signShippingQuote({
       cartFingerprint: 'cart',
-      cityId: 'te-1',
+      cityId: 'te-10',
       currency: 'IRT',
       discountTotal: 0,
       merchandiseSubtotal: 2000000,
@@ -413,7 +413,7 @@ describe('signed shipping quotes', () => {
 
     const expired = signShippingQuote({
       cartFingerprint: 'cart',
-      cityId: 'te-1',
+      cityId: 'te-10',
       currency: 'IRT',
       discountTotal: 0,
       merchandiseSubtotal: 1,
@@ -548,7 +548,7 @@ describe('quote endpoint and checkout', () => {
     const response = await shippingQuote(
       await request({
         body: {
-          cityId: 'te-1',
+          cityId: 'te-10',
           items: [{ product: product.id, quantity: 1 }],
           provinceId: 'te',
         },
@@ -559,7 +559,31 @@ describe('quote endpoint and checkout', () => {
     expect(response.status).toBe(200)
     const body = await bodyOf(response)
     expect(body.ok).toBe(true)
-    expect((body.methods as unknown[])?.length).toBeGreaterThan(0)
+    const methods = body.methods as Array<Record<string, unknown>>
+    expect(methods.length).toBeGreaterThan(0)
+
+    // The same key must also create the order: a deployed theme proxies checkout
+    // with the key and no customer Host, and that is the real storefront path.
+    const checkout = await startCheckout(
+      await request({
+        body: {
+          items: [{ product: product.id, quantity: 1 }],
+          name: 'علی رضایی',
+          phone: '09121234567',
+          retailCheckoutId: `retail-key-${suffix}`,
+          shippingAddress: { address1: 'خیابان ولیعصر', cityId: 'te-10', provinceId: 'te' },
+          shippingMethodId: methods[0]!.methodId,
+          shippingQuote: methods[0]!.quoteReference,
+        },
+        key: key.key,
+        path: '/api/checkout',
+      }),
+    )
+    expect(checkout.status).toBe(200)
+    const checkoutBody = await bodyOf(checkout)
+    const match = String(checkoutBody.confirmationUrl ?? '').match(/checkout\/([^?]+)/)
+    expect(match?.[1]).toBeTruthy()
+    createdOrderIds.push(String(match![1]))
   })
 
   it('quotes every eligible method without creating an order or using stock', async () => {
@@ -567,7 +591,7 @@ describe('quote endpoint and checkout', () => {
     const response = await shippingQuote(
       await request({
         body: {
-          cityId: 'te-1',
+          cityId: 'te-10',
           items: [{ product: product.id, quantity: 1 }],
           provinceId: 'te',
         },
@@ -602,7 +626,7 @@ describe('quote endpoint and checkout', () => {
     const isfahan = await shippingQuote(
       await request({
         body: {
-          cityId: 'is-1',
+          cityId: 'is-6',
           items: [{ product: product.id, quantity: 1 }],
           provinceId: 'is',
         },
@@ -618,7 +642,7 @@ describe('quote endpoint and checkout', () => {
     const atThreshold = await shippingQuote(
       await request({
         body: {
-          cityId: 'te-1',
+          cityId: 'te-10',
           items: [{ product: product.id, quantity: 4 }],
           provinceId: 'te',
         },
@@ -641,7 +665,7 @@ describe('quote endpoint and checkout', () => {
       name: 'علی رضایی',
       phone: '09121234567',
       retailCheckoutId: `retail-${suffix}-1`,
-      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-1', provinceId: 'te' },
+      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-10', provinceId: 'te' },
       shippingMethodId: String(method.id),
       shippingQuote: quoteReference,
     }
@@ -668,7 +692,7 @@ describe('quote endpoint and checkout', () => {
     expect(order.fees?.[0]?.feeType).toBe('packaging')
     expect(order.fees?.[0]?.total).toBe(30000)
     expect(order.shippingAddress?.provinceId).toBe('te')
-    expect(order.shippingAddress?.cityId).toBe('te-1')
+    expect(order.shippingAddress?.cityId).toBe('te-10')
     expect(order.total).toBe(500000 + 80000 + 30000)
     expect(order.retail?.checkoutRequestId).toBe(`retail-${suffix}-1`)
     expect(quoteTotal).toBe(110000)
@@ -680,7 +704,7 @@ describe('quote endpoint and checkout', () => {
       name: 'علی رضایی',
       phone: '09121234567',
       retailCheckoutId: `retail-${suffix}-1`,
-      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-1', provinceId: 'te' },
+      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-10', provinceId: 'te' },
       shippingMethodId: String(method.id),
       shippingQuote: quoteReference,
     }
@@ -705,7 +729,7 @@ describe('quote endpoint and checkout', () => {
       name: 'علی رضایی',
       phone: '09121234567',
       retailCheckoutId: `retail-${suffix}-1`,
-      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-1', provinceId: 'te' },
+      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-10', provinceId: 'te' },
       shippingMethodId: String(method.id),
       shippingQuote: 'expired-or-lost',
     }
@@ -724,7 +748,7 @@ describe('quote endpoint and checkout', () => {
       name: 'علی رضایی',
       phone: '09121234567',
       retailCheckoutId: `retail-${suffix}-2`,
-      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-1', provinceId: 'te' },
+      shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-10', provinceId: 'te' },
       shippingMethodId: String(method.id),
       shippingQuote: quoteReference,
       total: 1,
@@ -757,7 +781,7 @@ describe('quote endpoint and checkout', () => {
           name: 'علی رضایی',
           phone: '09121234567',
           retailCheckoutId: `retail-${suffix}-3`,
-          shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-1', provinceId: 'te' },
+          shippingAddress: { address1: 'خیابان ولیعصر، پلاک ۱۲', cityId: 'te-10', provinceId: 'te' },
           shippingMethodId: String(method.id),
           shippingQuote: quoteReference,
         },
@@ -782,7 +806,7 @@ describe('quote endpoint and checkout', () => {
           items: [{ product: product.id, quantity: 1 }],
           name: 'علی رضایی',
           phone: '09121234567',
-          shippingAddress: { address1: 'خیابان ولیعصر', cityId: 'te-1', provinceId: 'te' },
+          shippingAddress: { address1: 'خیابان ولیعصر', cityId: 'te-10', provinceId: 'te' },
           shippingMethodId: String(method.id),
           shippingQuote: quoteReference,
         },
@@ -797,7 +821,7 @@ describe('quote endpoint and checkout', () => {
     const response = await shippingQuote(
       await request({
         body: {
-          cityId: 'te-1',
+          cityId: 'te-10',
           items: [{ product: product.id, quantity: 1 }],
           provinceId: 'te',
         },
