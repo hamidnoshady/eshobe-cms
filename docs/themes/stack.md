@@ -141,7 +141,7 @@ Every repository exposes the same conceptual commands, whatever the package mana
 | --- | --- | --- |
 | Install exactly | `npm ci` | yes |
 | Dev server | `npm run dev` | yes |
-| Validate manifest | `npm run validate:manifest` | yes |
+| Validate manifest | `npm run validate:manifest`, or the repository's test suite (the retail reference runs `lib/manifest.test.ts` from `npm test`) | yes |
 | Typecheck | `npm run typecheck` | yes |
 | Lint | `npm run lint` | yes |
 | Unit/contract tests | `npm test` | yes |

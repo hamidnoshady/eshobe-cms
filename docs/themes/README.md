@@ -76,7 +76,7 @@ npm run start:standalone                 # copies public/ + .next/static, then r
 git clone https://github.com/hamidnoshady/cms-shop-theme1.git my-shop
 cd my-shop
 npm ci                                   # or `npm install` until a lockfile is committed
-npm run validate:manifest
+npm test                                 # includes the manifest contract test
 cp .env.example .env                     # leave ESHOBE_CMS_URL empty to use the built-in mock
 npm run dev                              # http://localhost:3000
 ```

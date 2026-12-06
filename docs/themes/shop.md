@@ -43,7 +43,7 @@ than copied into a new theme.
 git clone https://github.com/hamidnoshady/cms-shop-theme1.git my-shop
 cd my-shop
 npm ci                                   # or npm install in the current reference
-npm run validate:manifest
+npm test                                 # includes the manifest contract test
 cp .env.example .env
 npm run dev                              # http://localhost:3000
 ```
