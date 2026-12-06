@@ -1239,7 +1239,10 @@ const buildCommerceLike = ({ key, siteType, nameFa, nameEn, brandFa, brandEn, ca
         : {}),
       ...(key === 'portfolio' || key === 'retail' ? { contactForm: { type: 'form', id: 'form-contact' } } : {}),
     },
-    verifyPaths: ['/', '/about', '/en'],
+    verifyPaths:
+      key === 'retail'
+        ? ['/', '/about', '/shop', '/products/clay-vase']
+        : ['/', '/about', '/en'],
     collections: docs,
     media: mediaManifest,
     notes: 'Catalogue backfill dataset. Fictional content and Toman prices.',
