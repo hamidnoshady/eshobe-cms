@@ -1,5 +1,5 @@
 # Dev only: Postgres for `pnpm dev`. The production stack (web + caddy +
-# postgres) lands in Waves 4/6 — see PLAN.md.
+# postgres) lands in Waves 4/6 — see docs/history/PLAN.md.
 
 services:
   db:

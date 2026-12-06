@@ -10,7 +10,7 @@ import { notifyRenderers, signRendererBody } from '@/lib/renderer-webhook'
 /**
  * The v1 renderer revalidation signature, pinned byte for byte.
  *
- * `docs/THEME_API.md` §17 publishes it as `HMAC-SHA256(secret, rawBody)`, and every
+ * `docs/themes/cms-api.md` §17 publishes it as `HMAC-SHA256(secret, rawBody)`, and every
  * theme deployed against contract v1 verifies it that way. The platform webhooks sign
  * `<timestamp>.<body>` instead, and this module's own header once said it did too —
  * which is exactly the kind of sentence a future edit "fixes" the code to match.

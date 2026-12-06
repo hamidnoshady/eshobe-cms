@@ -928,7 +928,7 @@ export const siteThemeAssignmentEndpoint: Endpoint = {
 /**
  * `GET /api/platform/routing` — the upstream table Caddy needs.
  *
- * §5 Option A of `docs/theme-deployments.md`: Caddy stays the edge and holds the
+ * §5 Option A of `docs/operations/theme-deployments.md`: Caddy stays the edge and holds the
  * customer's certificate, so it needs to know which host proxies to which theme app.
  * Generated, never hand-written — a hand-maintained map is one forgotten line away
  * from a customer's domain serving another customer's storefront.

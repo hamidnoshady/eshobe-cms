@@ -21,7 +21,7 @@ import { idOf } from '@/lib/ids'
 import { richText } from '@/provisioning/richText'
 
 /**
- * WAVE-9 §9.4 — the credential a headless client (the cafe-restaurant-pos POS)
+ * docs/history/WAVE-9.md §9.4 — the credential a headless client (the cafe-restaurant-pos POS)
  * authenticates with from a non-customer origin. Run `pnpm seed` first.
  */
 let payload: Payload

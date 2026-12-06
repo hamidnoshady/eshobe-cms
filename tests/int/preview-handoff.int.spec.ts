@@ -10,7 +10,7 @@ import { buildAdminHandoffUrl, buildSitePreviewHeaders, buildSitePreviewUrl } fr
 import { contractVersion } from '@eshobe/site-runtime'
 
 /**
- * WAVE-9 §9.6 — the builder-side `/next/preview` contract as a fixture that a
+ * docs/history/WAVE-9.md §9.6 — the builder-side `/next/preview` contract as a fixture that a
  * second app imports instead of re-deriving. The invariant is that
  * `buildSitePreviewUrl` builds the same URL `src/app/(site)/next/preview/route.ts`
  * reads, and that the CMS-side preview and handoff actually accept it.

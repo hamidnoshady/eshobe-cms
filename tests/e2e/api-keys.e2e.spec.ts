@@ -1,7 +1,7 @@
 import { expect, request, test, type APIRequestContext } from '@playwright/test'
 
 /**
- * WAVE-9 §9.4 over the real router. `tests/int/api-keys.int.spec.ts` calls the
+ * docs/history/WAVE-9.md §9.4 over the real router. `tests/int/api-keys.int.spec.ts` calls the
  * endpoint handlers directly, which is exactly how the routing bug hid: the three
  * lifecycle endpoints were registered at the top level, where an API path whose
  * first segment is a collection slug never looks — `api-keys` is a collection, so

@@ -96,7 +96,7 @@ export type PaymentProviderName = 'bank' | 'counter' | 'http' | GatewayId
  * `name`, a label, an initiate step and a confirm step, with the gateway's extra
  * routes hanging off the same object — so that if the plugin is ever adopted for
  * its catalogue, the adapters written against this interface move with it. The
- * Wave 7 spike (`WAVE-7.md`) rejected the plugin's *collections*; this is the one
+ * Wave 7 spike (`docs/history/WAVE-7.md`) rejected the plugin's *collections*; this is the one
  * part of its design worth keeping.
  */
 export type PaymentProvider = {

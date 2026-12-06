@@ -27,7 +27,7 @@ import { isUuid } from './ids'
  *
  * No expiry. The link is a receipt, not a token: it names one order and reveals no
  * more than the buyer already typed into the form. Revoking a leaked link means
- * rotating `PAYLOAD_SECRET`, which is recorded in `WAVE-7.md` next to the other
+ * rotating `PAYLOAD_SECRET`, which is recorded in `docs/history/WAVE-7.md` next to the other
  * deployment consequences.
  */
 

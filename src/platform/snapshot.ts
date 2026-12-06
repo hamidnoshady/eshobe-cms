@@ -28,7 +28,7 @@ import {
  * ## What it is not
  *
  * Not a backup, and not media. `media` is deliberately absent from
- * `SNAPSHOT_COLLECTIONS`: the files live in object storage (WAVE-6), a JSON snapshot
+ * `SNAPSHOT_COLLECTIONS`: the files live in object storage (docs/history/WAVE-6.md), a JSON snapshot
  * cannot carry them, and one that listed them without their bytes would read as a
  * backup that is not one. The deployment's own backups cover files; this covers
  * content.

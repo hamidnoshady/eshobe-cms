@@ -11,7 +11,7 @@
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
-    "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
+    "lint": "node scripts/check-docs.mjs && cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint . --fix",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "migrate": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload run scripts/migrate.ts",
@@ -24,7 +24,8 @@
     "seed:domain-tlds": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-domain-tlds.ts",
     "seed:demo": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-demo/index.ts",
     "seed:showcase": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-showcase.ts",
-    "dev:coolify": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/dev-coolify.ts"
+    "dev:coolify": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/dev-coolify.ts",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1118.0",

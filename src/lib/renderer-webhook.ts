@@ -10,7 +10,7 @@ import { deployOrigin } from '@/lib/deploy/previewUrl'
  * Tell the *other* renderers that a site's content changed.
  *
  * `revalidatePath` clears this app's Next.js cache. A separately deployed site builder
- * (WAVE-9) has its own cache — ISR entries, an edge KV, a static export waiting for a
+ * (docs/history/WAVE-9.md) has its own cache — ISR entries, an edge KV, a static export waiting for a
  * rebuild — and nothing in this process can reach it. Without this call the editor
  * publishes, sees the change in the admin's preview, and a customer keeps reading
  * yesterday's price on the real domain.
@@ -26,7 +26,7 @@ import { deployOrigin } from '@/lib/deploy/previewUrl'
  * ```
  *
  * The signature covers the raw body bytes and nothing else — the v1 contract in
- * `docs/THEME_API.md` §17, which deployed themes verify byte for byte.
+ * `docs/themes/cms-api.md` §17, which deployed themes verify byte for byte.
  *
  * The key depends on the target: a deployment managed here signs with that
  * deployment's own `ESHOBE_REVALIDATE_SECRET`, and the `REVALIDATE_WEBHOOK_URL`
@@ -138,14 +138,14 @@ const post = (
    * The timestamp-prefixed form is the better scheme: a signature over the body alone
    * is replayable forever, while a signed timestamp lets a receiver reject a captured
    * delivery. It is not used here because this envelope is already published in
-   * `docs/THEME_API.md` §17 as `HMAC-SHA256(secret, rawBody)`, and every theme
+   * `docs/themes/cms-api.md` §17 as `HMAC-SHA256(secret, rawBody)`, and every theme
    * deployed against the v1 contract verifies it that way. Changing it would not fail
    * loudly; those renderers would simply reject every notice and quietly serve stale
    * pages forever.
    *
    * Replay is bounded instead by the payload: a notice only ever says "these paths
    * changed", so replaying one costs a redundant revalidation. Moving to the
-   * timestamped form is a v2 contract change, made in `docs/THEME_API.md` first.
+   * timestamped form is a v2 contract change, made in `docs/themes/cms-api.md` first.
    *
    * `x-eshobe-timestamp` is still sent, unsigned, so a receiver can log or
    * rate-limit on it and so v2 has a header to start signing.

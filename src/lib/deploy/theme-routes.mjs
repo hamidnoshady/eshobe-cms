@@ -1,6 +1,6 @@
 /**
  * Rendering and writing `theme-routes.caddy` — the host → theme-upstream map the
- * Caddyfile imports (docs/theme-deployments.md, "Routing").
+ * Caddyfile imports (docs/operations/theme-deployments.md, "Routing").
  *
  * Plain JavaScript with no imports beyond `node:`, on purpose: it is shared by the
  * application (`src/deploy/routing.ts`, which regenerates the map after every

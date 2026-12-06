@@ -1,5 +1,8 @@
 # BIZAMIZ CMS — Product-Oriented Refactor: Conformance & Completeness Report
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Branch `arena/01a0d7ce-eshobe-cms`, baseline `2c2c191`. This report is evidence-based:
 every ✅ points at code and/or a test in this repository. Sandbox-blocked items say so
 explicitly and name the exact reason — they are not marked passed locally.

@@ -1,5 +1,8 @@
 # Wave 4 deployment: custom domains and TLS
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 ## DNS
 
 For each site, enter the hostname only (for example `www.client.example.com`), then create either:
@@ -11,7 +14,7 @@ Do not enter `https://`, a port, or a path. Wait for DNS propagation before mark
 
 ## Production deployment
 
-**On srv1 / Komodo use [README's deployment procedure](./README.md#production-deployment-srv1--komodo)
+**On srv1 / Komodo use [README's deployment procedure](../../README.md)
 and `docker-compose.srv1.yml` only.** The generic Caddy deployment described here
 is for a dedicated host; it must not bind 80/443 on srv1 alongside OpenLiteSpeed.
 

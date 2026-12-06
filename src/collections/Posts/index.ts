@@ -46,13 +46,13 @@ import { validatePostRelations } from '../hooks/validatePostRelations'
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
   access: {
-    // A site API key (WAVE-9 §9.4) is that site's own headless client — same rule
+    // A site API key (docs/history/WAVE-9.md §9.4) is that site's own headless client — same rule
     // as `Products`: full read/write for the one site the key names, never a
     // publish. `forceApiKeySite` (below) stops a create/update from naming a
     // different site than the key's own.
     create: apiKeyCreateAware(writeUnlessPublishing('posts')),
     delete: apiKeyAware(authenticated),
-    // A site API key (WAVE-9 §9.4) sees its own site's drafts too.
+    // A site API key (docs/history/WAVE-9.md §9.4) sees its own site's drafts too.
     read: apiKeyAware(scopedPublishedRead(authenticatedOrPublished)),
     update: apiKeyUpdateAware(writeUnlessPublishing('posts')),
   },

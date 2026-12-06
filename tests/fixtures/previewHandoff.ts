@@ -1,5 +1,5 @@
 /**
- * Preview + admin handoff — builder-side contract fixture (WAVE-9 §4.2, §9.6)
+ * Preview + admin handoff — builder-side contract fixture (docs/history/WAVE-9.md §4.2, §9.6)
  *
  * The CMS and the builder are two origins. `Host` routes every CMS request
  * (`src/proxy.ts`), but the builder has no customer `Host` — it is a third app
@@ -38,7 +38,7 @@
  *
  * @see `src/app/(site)/next/preview/route.ts` — site preview source of truth
  * @see `src/endpoints/handoff.ts` — admin handoff source of truth
- * @see `WAVE-9.md` §4.2
+ * @see `docs/history/WAVE-9.md` §4.2
  * @see `tests/int/preview-handoff.int.spec.ts` — integration test that pins the
  *   same table against a real Paylaod boot
  */

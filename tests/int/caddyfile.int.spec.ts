@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * WAVE-9 §9.4 — the edge half of the headless contract.
+ * docs/history/WAVE-9.md §9.4 — the edge half of the headless contract.
  *
  * Collection access now fails closed when an HTTP request has neither a tenant
  * Host nor a credential, but the production proxy should still stop the old

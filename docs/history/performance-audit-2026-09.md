@@ -1,5 +1,8 @@
 # Performance audit — September 2026
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Part A (platform + application performance). This deployment was audited alongside
 [`cafe-restaurant-pos`](https://github.com/hamidnoshady/cafe-restaurant-pos); the full report,
 with query plans and before/after timings for both, is at

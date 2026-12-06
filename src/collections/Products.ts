@@ -31,7 +31,7 @@ const validateInventory: NumberFieldSingleValidation = (value, options) => {
  * The catalogue of a `store` site: one product, one price, buyable straight from
  * the page that lists it.
  *
- * Deliberately *not* `@payloadcms/plugin-ecommerce` — see `WAVE-7.md`. The spike
+ * Deliberately *not* `@payloadcms/plugin-ecommerce` — see `docs/history/WAVE-7.md`. The spike
  * measured that plugin's `products` collection as `site, inventory, enableVariants,
  * variantTypes, variants, priceIn<CURRENCY>[Enabled], _status`: no title, no copy,
  * no image, nothing localized. The content model had to be written either way, and
@@ -49,7 +49,7 @@ export const Products: CollectionConfig<'products'> = {
   // discard the retry-safe POS identity constraint.
   indexes: [{ fields: ['site', 'menuSourceSystem', 'menuSourceId'], unique: true }],
   access: {
-    // A site API key (WAVE-9 §9.4) is that site's own headless client — full
+    // A site API key (docs/history/WAVE-9.md §9.4) is that site's own headless client — full
     // catalogue read/write for the one site the key names, never a publish.
     // `forceApiKeySite` (below) is what stops a create/update from naming a
     // *different* site than the key's own.

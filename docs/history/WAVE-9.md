@@ -1,5 +1,8 @@
 # Wave 9 — the headless contract
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 The site builder (the SaaS app customers actually touch) is being developed **as a
 separate app**. That changes one thing fundamentally and one thing slightly.
 

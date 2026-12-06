@@ -124,7 +124,7 @@ describe('Bizamiz CMS branding', () => {
     const offenders = [
       ...walk(path.join(root, 'src')),
       ...walk(path.join(root, 'docs')),
-      ...['README.md', 'CLAUDE.md', 'PLAN.md'].map((file) => path.join(root, file)),
+      ...['README.md', 'CLAUDE.md'].map((file) => path.join(root, file)),
     ]
       .map(relative)
       .filter((file) => !LEGACY_ALLOWED.some((pattern) => pattern.test(file)))

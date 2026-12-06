@@ -6,7 +6,7 @@ import { hashApiKey, parseBearerToken } from '@/lib/api-keys'
 import { idOf } from '@/lib/ids'
 
 /**
- * WAVE-9 §9.4 — API-key authentication, the counterpart to `src/access/siteRead.ts`'s
+ * docs/history/WAVE-9.md §9.4 — API-key authentication, the counterpart to `src/access/siteRead.ts`'s
  * `Host`-based tenant resolution.
  *
  * `Host` answers "which site is this?" for a browser or a same-origin renderer. It

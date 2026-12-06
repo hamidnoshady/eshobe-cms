@@ -1,5 +1,8 @@
 # Wave 5: site provisioning (agency-operated)
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Creating a client site is one action, not a checklist. There is no public signup
 funnel: an operator (platform admin) fills in one form, and the site goes from
 nothing to editable, themed and populated.

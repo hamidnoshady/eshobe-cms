@@ -296,7 +296,7 @@ export const platformEvents = async (
     events.push({
       at,
       // `selfTestDetail` is the adapter's own message about a merchant account, never a
-      // credential (WAVE-10: the specific detail goes to the log, the buyer sees coarse
+      // credential (docs/history/WAVE-10.md: the specific detail goes to the log, the buyer sees coarse
       // Persian) — and the log is exactly where this record is going.
       data: { detail: doc.selfTestDetail ?? null, enabled: doc.enabled === true, ok },
       id: `gateway:${String(doc.id)}:${at}`,

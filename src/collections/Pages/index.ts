@@ -34,7 +34,7 @@ export const Pages: CollectionConfig<'pages'> = {
     delete: authenticated,
     // Host-scoped as well as publish-gated: this collection is readable over the
     // public REST/GraphQL API by a second renderer (`src/access/siteRead.ts`).
-    // A site API key (WAVE-9 §9.4) sees its own site's drafts too — it is that
+    // A site API key (docs/history/WAVE-9.md §9.4) sees its own site's drafts too — it is that
     // site's own headless client, not an anonymous visitor.
     read: apiKeyAware(scopedPublishedRead(authenticatedOrPublished)),
     update: writeUnlessPublishing('pages'),

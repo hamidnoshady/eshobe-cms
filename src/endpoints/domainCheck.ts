@@ -56,7 +56,7 @@ export const domainCheck: Endpoint = {
     /**
      * The hostnames a live `direct`-mode deployment has taken over. One query,
      * narrowed to this hostname — never a scan of every deployment on the fleet, for
-     * the reason `docs/platform-control-api.md` §4 gives about unbounded reads on a
+     * the reason `docs/operations/platform-control-api.md` §4 gives about unbounded reads on a
      * path a stranger can trigger.
      */
     const directModeHosts = new Set<string>()
@@ -96,7 +96,7 @@ export const domainCheck: Endpoint = {
        * server — and issuing for it would spend the CA rate limit on a certificate
        * nothing will ever present. `edge` mode is unaffected: Caddy is still the
        * edge there and still needs the certificate, which is exactly why that mode
-       * is the recommended one (`docs/theme-deployments.md` §5).
+       * is the recommended one (`docs/operations/theme-deployments.md` §5).
        */
       if (site.renderedBy === 'deployment' && directModeHosts.has(domain)) return false
 

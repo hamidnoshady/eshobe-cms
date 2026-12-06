@@ -260,7 +260,7 @@ const windowedRevenue = async (
 /**
  * Whether media is actually going to ArvanCloud, without ever touching the secret.
  *
- * `getActiveConnection` is the one reader of the encrypted key (WAVE-6); what comes
+ * `getActiveConnection` is the one reader of the encrypted key (docs/history/WAVE-6.md); what comes
  * back here is the bucket, the endpoint and two booleans — enough for an operator
  * to tell "no connection" from "a connection nobody enabled" from "enabled but the
  * key no longer decrypts", which are three different tickets.

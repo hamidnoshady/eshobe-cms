@@ -4,7 +4,7 @@
  *
  * Importing this rather than copying `src/lib/format.ts` is how a second app avoids
  * an English date on a Persian homepage, a Latin digit on a price, or a palette that
- * ignores the site's brand. See `WAVE-9.md` §3 and §5.
+ * ignores the site's brand. See `docs/history/WAVE-9.md` §3 and §5.
  */
 export * from './digits.js';
 export * from './money.js';

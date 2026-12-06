@@ -45,7 +45,7 @@ import { requestApiKey } from './siteApiKey'
  *     `GET https://admin.example.com/api/pages` returned *every customer's*
  *     published pages, and `/api/products`, `/api/media`, `/api/categories`,
  *     `/api/store`, `/api/theme` and `/api/graphql` did the same for their
- *     collections. The mitigation was scoped as proxy work in `WAVE-9.md` and never
+ *     collections. The mitigation was scoped as proxy work in `docs/history/WAVE-9.md` and never
  *     shipped, which left the platform's whole content surface enumerable by anyone
  *     who knew the admin hostname. It is closed here instead: no tenant, no session
  *     and no API key means no rows.
