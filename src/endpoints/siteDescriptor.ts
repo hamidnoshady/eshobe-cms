@@ -9,6 +9,7 @@ import { siteFromRequest } from '@/lib/site-query'
 import { siteOrigin } from '@/lib/site-url'
 import { listEnabledGateways } from '@/payments/gateways'
 import { contractVersion } from '@eshobe/site-runtime'
+import { loadShippingMethods } from '@/lib/shipping-service'
 import { parseThemeManifest, resolveRuntimeSettings } from '@/lib/deploy/manifest'
 
 /**
@@ -87,7 +88,7 @@ export const siteDescriptor: Endpoint = {
     // lookup — the same exception `getSiteByHost` documents. Nothing is selected that
     // a public page render could not see; `paymentInstructions` in particular is
     // excluded by the `select` below *and* by its own field access.
-    const [store, theme, branding, themeSettings, menuDocs] = await Promise.all([
+    const [store, theme, branding, themeSettings, menuDocs, shippingMethodDocs] = await Promise.all([
       req.payload
         .find({
           collection: 'store',
@@ -96,7 +97,7 @@ export const siteDescriptor: Endpoint = {
           overrideAccess: true,
           pagination: false,
           req,
-          select: { currency: true, paymentProvider: true, updatedAt: true },
+          select: { currency: true, paymentProvider: true, shipping: true, updatedAt: true },
           where: { site: { equals: siteId } },
         })
         .then(({ docs }) => docs[0] as (typeof docs)[0] & { updatedAt?: string }),
@@ -181,6 +182,7 @@ export const siteDescriptor: Endpoint = {
           },
         })
         .then(({ docs }) => docs as unknown as Record<string, unknown>[]),
+      loadShippingMethods({ req, siteId }),
     ])
 
     const publicMenus = menuDocs.map((menu) => {
@@ -328,11 +330,15 @@ export const siteDescriptor: Endpoint = {
     })
 
     const storeSettings = store
-      ? { currency: store.currency, paymentProvider: store.paymentProvider }
+      ? {
+          currency: store.currency,
+          paymentProvider: store.paymentProvider,
+          shippingEnabled: store.shipping?.enabled === true,
+        }
       : // A store site whose editor has not saved the settings doc yet: the same
         // defaults `src/lib/store.ts` falls back to, so the renderer never invents
         // a currency and a storefront never renders "480,000" with no unit.
-        { currency: 'IRT' as const, paymentProvider: 'bank' as const }
+        { currency: 'IRT' as const, paymentProvider: 'bank' as const, shippingEnabled: false }
 
     /**
      * Which Iranian PSPs this site will take, in the order the buyer should see them.
@@ -412,6 +418,23 @@ export const siteDescriptor: Endpoint = {
       status: site.status,
       payments: { currency: storeSettings.currency, methods },
       store: storeSettings,
+      /**
+       * The public shipping capability flag. A theme uses it to decide whether the
+       * cart/checkout must draw a destination and method picker; the actual rates
+       * are never in this cached descriptor — they come from the private quote
+       * operation, because a rate is a fact about a basket and an address, not about
+       * the site.
+       */
+      shipping: {
+        contractVersion: 1,
+        enabled: storeSettings.shippingEnabled,
+        methods: shippingMethodDocs.all.filter(
+          (method) =>
+            method.active === true &&
+            method.archived !== true &&
+            String(method.currency ?? '') === storeSettings.currency,
+        ).length,
+      },
       theme: theme
         ? {
             accent: theme.accent,
@@ -448,6 +471,7 @@ export const siteDescriptor: Endpoint = {
       branding?.updatedAt,
       themeSettings?.updatedAt,
       ...publicMenus.map((menu) => menu.updatedAt),
+      ...shippingMethodDocs.all.map((method) => method.updatedAt),
       ...bindingTimestamps,
     ].filter(Boolean) as string[]
     const latest = timestamps.length

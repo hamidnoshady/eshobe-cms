@@ -72,7 +72,13 @@ export const Orders: CollectionConfig<'orders'> = {
    * PostgreSQL permits any number of `NULL`s in a unique index, so every legacy and
    * admin-created order — which carries no key — is unaffected.
    */
-  indexes: [{ fields: ['site', 'cafe.checkoutRequestId'], unique: true }],
+  indexes: [
+    { fields: ['site', 'cafe.checkoutRequestId'], unique: true },
+    // Retail has its own retry key. Deliberately a second index and a second group:
+    // `cafe.checkoutRequestId` is also a café *mode marker*, so sharing it would make
+    // an ordinary shop retry look like a table order to every consumer.
+    { fields: ['site', 'retail.checkoutRequestId'], unique: true },
+  ],
   fields: [
     {
       // What the buyer reads out on the phone. Random rather than sequential on
@@ -325,6 +331,32 @@ export const Orders: CollectionConfig<'orders'> = {
       ],
     },
     {
+      name: 'retail',
+      type: 'group',
+      label: 'ثبت فروشگاهی',
+      admin: {
+        description:
+          'کلید یکتای دوباره‌فرستادن سفارش فروشگاهی. تلاش مجدد با همین کلید همان سفارش را برمی‌گرداند و سفارش دوم نمی‌سازد.',
+      },
+      fields: [
+        {
+          name: 'checkoutRequestId',
+          type: 'text',
+          label: 'شناسهٔ درخواست ثبت فروشگاهی',
+          index: true,
+          maxLength: 128,
+          admin: { readOnly: true },
+        },
+        {
+          name: 'cartFingerprint',
+          type: 'text',
+          label: 'اثر انگشت سبد فروشگاهی',
+          maxLength: 128,
+          admin: { readOnly: true },
+        },
+      ],
+    },
+    {
       name: 'buyer',
       type: 'group',
       label: 'خریدار',
@@ -530,6 +562,8 @@ export const Orders: CollectionConfig<'orders'> = {
         { name: 'address2', type: 'text', label: 'نشانی ۲' },
         { name: 'city', type: 'text', label: 'شهر' },
         { name: 'state', type: 'text', label: 'استان' },
+        { name: 'provinceId', type: 'text', label: 'شناسهٔ استان', index: true },
+        { name: 'cityId', type: 'text', label: 'شناسهٔ شهر', index: true },
         { name: 'postcode', type: 'text', label: 'کد پستی' },
         { name: 'country', type: 'text', label: 'کشور' },
         { name: 'phone', type: 'text', label: 'تلفن' },
@@ -563,9 +597,23 @@ export const Orders: CollectionConfig<'orders'> = {
       labels: { plural: 'سطرهای ارسال', singular: 'سطر ارسال' },
       fields: [
         { name: 'methodId', type: 'text', label: 'شناسه روش' },
-        { name: 'methodTitle', type: 'text', label: 'عنوان روش', required: true },
-        { name: 'total', type: 'number', label: 'هزینه', defaultValue: 0, min: 0, validate: validatePriceMinor },
+        { name: 'methodTitle', type: 'text', label: 'عنوان روش هنگام خرید', required: true },
+        { name: 'total', type: 'number', label: 'هزینهٔ ارسال', defaultValue: 0, min: 0, validate: validatePriceMinor },
         { name: 'taxTotal', type: 'number', label: 'مالیات ارسال', defaultValue: 0, min: 0, validate: validatePriceMinor },
+        { name: 'packagingTotal', type: 'number', label: 'هزینهٔ بسته‌بندی هنگام خرید', defaultValue: 0, min: 0, validate: validatePriceMinor },
+        { name: 'packagingWaived', type: 'checkbox', label: 'بسته‌بندی به‌خاطر ارسال رایگان بخشیده شد', defaultValue: false },
+        { name: 'freeShippingApplied', type: 'checkbox', label: 'ارسال رایگان اعمال شد', defaultValue: false },
+        {
+          name: 'freeShippingPolicy',
+          type: 'select',
+          label: 'سیاست ارسال رایگان هنگام خرید',
+          options: [
+            { label: 'هزینهٔ ثابت', value: 'fixed' },
+            { label: 'همیشه رایگان', value: 'always' },
+            { label: 'رایگان از آستانه', value: 'threshold' },
+          ],
+        },
+        { name: 'freeShippingThreshold', type: 'number', label: 'آستانهٔ ارسال رایگان هنگام خرید', min: 0, validate: validatePriceMinor },
       ],
     },
     {
@@ -587,6 +635,16 @@ export const Orders: CollectionConfig<'orders'> = {
       label: 'هزینه‌های دیگر',
       labels: { plural: 'هزینه‌ها', singular: 'هزینه' },
       fields: [
+        {
+          name: 'feeType',
+          type: 'select',
+          label: 'نوع هزینه',
+          defaultValue: 'other',
+          options: [
+            { label: 'بسته‌بندی', value: 'packaging' },
+            { label: 'سایر', value: 'other' },
+          ],
+        },
         { name: 'name', type: 'text', label: 'عنوان', required: true },
         {
           name: 'total',

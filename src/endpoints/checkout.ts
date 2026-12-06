@@ -3,7 +3,7 @@ import type { Endpoint, PayloadRequest } from 'payload'
 import { addDataAndFileToRequest } from 'payload'
 
 import type { PaymentProvider } from '@/payments'
-import type { Coupon, Order, Product, Site } from '@/payload-types'
+import type { Order, Site } from '@/payload-types'
 
 import { isGatewayId, listEnabledGateways, verifyGatewayState } from '@/payments/gateways'
 
@@ -20,16 +20,25 @@ import {
   type ServiceMode,
 } from '@/lib/cafe-order'
 import { toAsciiDigits } from '@/lib/digits'
-import { resolveModifiers } from '@/lib/cafe-menu'
 import { withDerivedSiteWrite } from '@/lib/derived-site-write'
 import { clientKey, consume } from '@/lib/rate-limit'
 import { MAX_ORDER_QUANTITY, toCheckoutOrder } from '@/lib/checkout'
+import { resolveCheckoutCart } from '@/lib/checkout-cart'
+import { resolveCheckoutCoupon } from '@/lib/checkout-coupon'
+import { cityLabel, provinceLabel } from '@/lib/iran-regions'
 import { isUuid } from '@/lib/ids'
 import { isLocale, localeHref } from '@/lib/locales'
 import { CHECKOUT_BASE } from '@/lib/slug'
 import { readOrderDocs, signOrderReceipt } from '@/lib/order-receipt'
-import { findForSite, siteFromRequest } from '@/lib/site-query'
 import { sendOrderReceipt } from '@/lib/order-email'
+import { verifyShippingQuote } from '@/lib/shipping-quote'
+import {
+  buildShippingChoices,
+  normalizeShippingAddress,
+  retailFingerprint,
+} from '@/lib/shipping-service'
+import { resolveShippingDestination } from '@/lib/shipping'
+import { siteFromRequest } from '@/lib/site-query'
 import { storeSettingsForSite } from '@/lib/store'
 import { PaymentGatewayNotConfigured, resolvePaymentProvider } from '@/payments'
 
@@ -195,77 +204,6 @@ const confirmationUrl = ({
     signOrderReceipt({ orderId, siteId }),
   )}`
 
-const relationId = (value: unknown): string =>
-  value && typeof value === 'object' ? String((value as { id: unknown }).id) : String(value ?? '')
-
-/**
- * Resolve one buyer-supplied coupon code against this site's own coupon book.
- *
- * The code is the only thing the body contributes; the amount, window, usage
- * ceiling and product restriction all come from the row — the same rule as
- * the product's price. A refund restores usage in `settleStock`, and a
- * coupon is only *spent* when its order crosses into paid, so an abandoned
- * checkout cannot burn a limited code.
- */
-const resolveCheckoutCoupon = async ({
-  code,
-  productId,
-  quantity,
-  req,
-  siteId,
-  subtotal,
-}: {
-  code: string
-  productId: string
-  quantity: number
-  req: PayloadRequest
-  siteId: string
-  subtotal: number
-}): Promise<null | { coupon: Coupon; discount: number }> => {
-  const { docs } = await req.payload.find({
-    collection: 'coupons',
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    req,
-    where: {
-      and: [{ site: { equals: siteId } }, { code: { equals: code.trim().toUpperCase() } }],
-    },
-  })
-  const coupon = docs[0] as Coupon | undefined
-
-  if (!coupon || coupon.active === false) return null
-
-  const now = Date.now()
-  const starts = coupon.startsAt ? Date.parse(coupon.startsAt) : Number.NaN
-  const expires = coupon.expiresAt ? Date.parse(coupon.expiresAt) : Number.NaN
-  if (Number.isFinite(starts) && now < starts) return null
-  if (Number.isFinite(expires) && now > expires) return null
-
-  const usageLimit = Number(coupon.usageLimit ?? 0)
-  if (usageLimit > 0 && Number(coupon.usageCount ?? 0) >= usageLimit) return null
-
-  const minimum = Number(coupon.minimumAmount ?? 0)
-  const maximum = Number(coupon.maximumAmount ?? 0)
-  if (minimum > 0 && subtotal < minimum) return null
-  if (maximum > 0 && subtotal > maximum) return null
-
-  const included = (coupon.products ?? []).map(relationId)
-  const excluded = (coupon.excludedProducts ?? []).map(relationId)
-  if (included.length > 0 && !included.includes(productId)) return null
-  if (excluded.includes(productId)) return null
-
-  const amount = Number(coupon.amount ?? 0)
-  const discount =
-    coupon.discountType === 'percent'
-      ? Math.floor((subtotal * amount) / 100)
-      : coupon.discountType === 'fixed-product'
-        ? Math.min(subtotal, Math.trunc(amount) * quantity)
-        : Math.min(subtotal, Math.trunc(amount))
-
-  return discount > 0 ? { coupon, discount } : null
-}
-
 /**
  * The order already created for this (site, request id), or null.
  *
@@ -293,6 +231,56 @@ const findIdempotentOrder = async ({
   })
 
   return (docs[0] as Order | undefined) ?? null
+}
+
+const findIdempotentRetailOrder = async ({
+  requestId,
+  req,
+  siteId,
+}: {
+  requestId: string
+  req: PayloadRequest
+  siteId: string
+}): Promise<Order | null> => {
+  const { docs } = await req.payload.find({
+    collection: 'orders',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+    where: {
+      and: [{ site: { equals: siteId } }, { 'retail.checkoutRequestId': { equals: requestId } }],
+    },
+  })
+
+  return (docs[0] as Order | undefined) ?? null
+}
+
+/**
+ * Did this create lose the unique-index race on `(site, retail.checkoutRequestId)`?
+ * Same two error shapes as `isCheckoutRequestConflict`, different constraint.
+ */
+const isRetailCheckoutRequestConflict = (error: unknown): boolean => {
+  const candidates: unknown[] = [error, (error as { cause?: unknown })?.cause]
+
+  for (const candidate of candidates) {
+    if (!candidate || typeof candidate !== 'object') continue
+
+    if ((candidate as { code?: string }).code === '23505') {
+      const detail = String((candidate as { detail?: string }).detail ?? '')
+      const constraint = String((candidate as { constraint?: string }).constraint ?? '')
+      if (/retail_checkout_request_id/.test(detail) || /retail_checkout_request_id/i.test(constraint)) {
+        return true
+      }
+    }
+
+    for (const entry of (candidate as { data?: { errors?: { path?: string }[] } }).data?.errors ?? []) {
+      const fields = String(entry.path ?? '').split(',').map((field) => field.trim())
+      if (fields.includes('site_id') && fields.includes('retail_checkout_request_id')) return true
+    }
+  }
+
+  return false
 }
 
 /**
@@ -391,6 +379,18 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
   const checkoutRequestId = isCheckoutRequestId(data.checkoutRequestId)
     ? data.checkoutRequestId
     : null
+  /**
+   * Retail's retry key is deliberately a different field from the café one. A café
+   * key is also a *mode marker* (`isCafeCheckout` above), so reusing it for a shop
+   * order would turn every ordinary storefront retry into a table order.
+   */
+  const retailCheckoutId = isCheckoutRequestId(data.retailCheckoutId)
+    ? data.retailCheckoutId
+    : null
+
+  if (data.retailCheckoutId !== undefined && !retailCheckoutId) {
+    return badRequest('retail checkout id missing or malformed')
+  }
 
   if (cafe && data.paymentChoice !== undefined && paymentChoice === null) {
     return refusedCafe(req, 'unknown payment choice', 'این روش پرداخت در دسترس نیست.', 400)
@@ -495,82 +495,38 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
   // repeated reads for the same product with different modifier configurations.
   const requestedLocale = typeof data.locale === 'string' && isLocale(data.locale) &&
     (site.availableLocales as readonly string[] ?? []).includes(data.locale) ? data.locale as 'fa' | 'en' : site.defaultLocale ?? 'fa'
-  const productCache = new Map<string, Product>()
-  const stockPools = new Map<string, { available: number; quantity: number }>()
-  const resolvedLines: NonNullable<Order['items']> = []
+  // One resolver for this endpoint and the public quote: same product rules, same
+  // variation key, same stock arithmetic. A client price never enters it.
+  const cartResult = await resolveCheckoutCart({
+    locale: requestedLocale,
+    requestedLines,
+    req,
+    site,
+  })
 
-  for (const requested of requestedLines) {
-    let product = productCache.get(requested.productId)
-    if (!product) {
-      const { docs } = await findForSite('products', String(site.id), {
-        depth: 0, limit: 1, locale: requestedLocale, pagination: false,
-        where: { id: { equals: requested.productId } },
-      })
-      product = docs[0] as Product | undefined
-      if (!product) return refused(req, `product ${requested.productId} not purchasable on ${site.domain}`)
-      productCache.set(requested.productId, product)
-    }
-    if (product.menuAvailability && product.menuAvailability !== 'available') {
-      return refused(req, `product ${requested.productId} is not available`)
-    }
-
-    const productType = product.productType ?? 'simple'
-    if (productType === 'grouped' || productType === 'external') {
-      return refused(req, `product ${requested.productId} is ${productType} and not directly purchasable`)
-    }
-    const variation = productType === 'variable'
-      ? (product.variations ?? []).find((candidate) => candidate.key === requested.variation && candidate.active !== false)
-      : undefined
-    if (productType === 'variable' && !variation) return badRequest('a purchasable variation key is required')
-    if (productType !== 'variable' && requested.variation) return badRequest('variation supplied for a non-variable product')
-
-    const stockRow = variation?.trackInventory ? variation : product
-    if (stockRow.trackInventory) {
-      if (!Number.isSafeInteger(stockRow.inventory) || Number(stockRow.inventory) < 0) {
-        return refused(req, `tracked stock for product ${requested.productId} is unknown`)
-      }
-      const key = `${requested.productId}:${variation?.trackInventory ? variation.key : ''}`
-      const pool = stockPools.get(key) ?? { available: Number(stockRow.inventory), quantity: 0 }
-      pool.quantity += requested.quantity
-      stockPools.set(key, pool)
-    }
-
-    const selection = resolveModifiers(product.modifierGroups, requested.modifiers)
-    if (!selection.ok) return badRequest('invalid modifier selection')
-    const basePrice = Number(variation?.price ?? product.price ?? 0)
-    const unitPrice = basePrice + selection.priceDelta
-    const lineSubtotal = unitPrice * requested.quantity
-    if (!Number.isSafeInteger(basePrice) || basePrice < 0 || !Number.isSafeInteger(unitPrice) || unitPrice < 1 || !Number.isSafeInteger(lineSubtotal)) {
-      return refused(req, `product ${requested.productId} has no usable price`)
-    }
-    resolvedLines.push({
-      product: product.id,
-      productTitle: product.title,
-      quantity: requested.quantity,
-      ...(variation?.sku ? { sku: variation.sku } : product.sku ? { sku: product.sku } : {}),
-      ...(product.externalInventory || product.menuSourceSystem === 'biza_miz' ? { externalInventory: true } : {}),
-      ...(selection.snapshots.length ? { modifiers: selection.snapshots } : {}),
-      subtotal: lineSubtotal,
-      taxTotal: 0,
-      total: lineSubtotal,
-      unitPrice,
-      ...(variation?.key ? { variationKey: variation.key } : {}),
-      ...(variation?.label ? { variationLabel: variation.label } : {}),
-    })
-  }
-
-  for (const { available, quantity } of stockPools.values()) {
-    if (available < quantity) {
+  if (!cartResult.ok) {
+    if (cartResult.refusal.code === 'insufficient_stock') {
       return Response.json(
-        { available, message: available === 0 ? 'این محصول تمام شده است.' : `تنها ${available} عدد از این محصول موجود است.`, ok: false },
-        { headers: noStore, status: 409 },
+        {
+          available: cartResult.refusal.available,
+          message: cartResult.refusal.message,
+          ok: false,
+        },
+        { headers: noStore, status: cartResult.refusal.status },
       )
     }
+
+    return Response.json(
+      { code: cartResult.refusal.code, message: cartResult.refusal.message, ok: false },
+      { headers: noStore, status: cartResult.refusal.status },
+    )
   }
-  const first = resolvedLines[0]!
-  const product = productCache.get(String(first.product))!
-  const quantity = first.quantity
-  const unitPrice = first.unitPrice
+
+  const cart = cartResult.cart
+  const resolvedLines = cart.lines
+  const product = cart.product
+  const quantity = cart.quantity
+  const unitPrice = cart.unitPrice
 
   /**
    * Idempotency, for a café cart.
@@ -658,14 +614,19 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
     }
   }
 
-  const { currency, paymentProvider } = await storeSettingsForSite(String(site.id), {
-    locale: site.defaultLocale ?? undefined,
-  })
+  const { currency, paymentProvider, shippingEnabled } = await storeSettingsForSite(
+    String(site.id),
+    { locale: site.defaultLocale ?? undefined },
+  )
 
   const subtotal = resolvedLines.reduce((sum, line) => sum + line.subtotal, 0)
   if (!Number.isSafeInteger(subtotal)) return badRequest('order total out of range')
   const couponCode = typeof data.couponCode === 'string' ? data.couponCode.trim() : ''
-  if (isCart && couponCode) return badRequest('coupons are not supported for cart checkout')
+  // The baseline only ever supported a one-product coupon. A multi-item cart still
+  // says so explicitly rather than silently applying a discount to one line.
+  if (isCart && couponCode && resolvedLines.length > 1) {
+    return badRequest('coupons are not supported for multi-item cart checkout')
+  }
   const appliedCoupon = couponCode
     ? await resolveCheckoutCoupon({
         code: couponCode,
@@ -685,8 +646,316 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
   }
 
   const discountTotal = appliedCoupon?.discount ?? 0
-  const total = subtotal - discountTotal
+  const merchandiseSubtotal = subtotal - discountTotal
   const locale = requestedLocale
+  const retailShipping = !cafe && shippingEnabled
+
+  let destination: null | {
+    cityId: null | string
+    cityName: null | string
+    provinceId: string
+    provinceName: string
+  } = null
+  let shippingTotal = 0
+  let packagingTotal = 0
+  let shippingMethodId = ''
+  let shippingMethodTitle = ''
+  let packagingWaived = false
+  let freeShippingApplied = false
+  let freeShippingPolicy: null | string = null
+  let freeShippingThreshold: null | number = null
+
+  const makeShippingRefusal = async ({
+    code,
+    message,
+    status = 409,
+    target,
+  }: {
+    code: string
+    message: string
+    status?: number
+    target: NonNullable<typeof destination>
+  }) => {
+    const fresh = await buildShippingChoices({
+      couponCode,
+      currency,
+      destinationInput: { cityId: target.cityId, provinceId: target.provinceId },
+      discountTotal,
+      lines: resolvedLines,
+      locale,
+      merchandiseSubtotal,
+      req,
+      siteId: String(site.id),
+      subtotal,
+    })
+    const methods = fresh.ok ? fresh.choices : []
+
+    return Response.json(
+      {
+        code,
+        currency,
+        destination: target,
+        discountTotal,
+        merchandiseSubtotal,
+        message,
+        methods,
+        ok: false,
+        shippingEnabled: true,
+        subtotal,
+      },
+      { headers: noStore, status },
+    )
+  }
+
+  const submittedAddress =
+    data.shippingAddress && typeof data.shippingAddress === 'object' && !Array.isArray(data.shippingAddress)
+      ? (data.shippingAddress as Record<string, unknown>)
+      : {}
+  const submittedProvinceId =
+    typeof submittedAddress.provinceId === 'string'
+      ? submittedAddress.provinceId
+      : typeof data.provinceId === 'string'
+        ? data.provinceId
+        : ''
+  const submittedCityId =
+    typeof submittedAddress.cityId === 'string'
+      ? submittedAddress.cityId
+      : typeof data.cityId === 'string'
+        ? data.cityId
+        : ''
+  const submittedShippingMethodId =
+    typeof data.shippingMethodId === 'string' ? data.shippingMethodId.trim() : ''
+
+  /**
+   * Retail idempotency runs **before** the quote is judged. A buyer whose first
+   * submission succeeded but whose response was lost must get that order back even if
+   * the signed quote has since expired, and a gateway-initiation failure must be
+   * retryable without creating a second payable order. The fingerprint is built from
+   * the submitted basket/destination/method, not from a re-quote.
+   */
+  const retailCartFingerprint = retailCheckoutId
+    ? retailFingerprint({
+        cityId: submittedCityId || null,
+        couponCode,
+        lines: resolvedLines,
+        methodId: submittedShippingMethodId,
+        provinceId: submittedProvinceId,
+      })
+    : null
+
+  if (retailCheckoutId) {
+    const existing = await findIdempotentRetailOrder({
+      requestId: retailCheckoutId,
+      req,
+      siteId: String(site.id),
+    })
+
+    if (existing) {
+      if (
+        existing.retail?.cartFingerprint &&
+        retailCartFingerprint &&
+        existing.retail.cartFingerprint !== retailCartFingerprint
+      ) {
+        return Response.json(
+          {
+            code: 'retail_checkout_id_reused',
+            message: 'این کلید ثبت برای سبد دیگری استفاده شده است. صفحه را دوباره باز کنید.',
+            ok: false,
+          },
+          { headers: noStore, status: 409 },
+        )
+      }
+
+      req.payload.logger.info({
+        msg: `checkout: retail replay of order ${existing.id} for request ${retailCheckoutId}`,
+      })
+
+      return retryResponse({ locale, order: existing, site, siteId: String(site.id) })
+    }
+  }
+
+  if (retailShipping) {
+    if (!retailCheckoutId) {
+      return badRequest('retail checkout id required for shipping checkout')
+    }
+
+    const addressInput =
+      data.shippingAddress && typeof data.shippingAddress === 'object' && !Array.isArray(data.shippingAddress)
+        ? (data.shippingAddress as Record<string, unknown>)
+        : {}
+    const provinceId = typeof addressInput.provinceId === 'string'
+      ? addressInput.provinceId
+      : typeof data.provinceId === 'string'
+        ? data.provinceId
+        : ''
+    const cityId = typeof addressInput.cityId === 'string'
+      ? addressInput.cityId
+      : typeof data.cityId === 'string'
+        ? data.cityId
+        : ''
+
+    const resolvedDestination = resolveShippingDestination({ cityId, provinceId })
+    if (!resolvedDestination.ok) {
+      const messages = {
+        invalid_city_province_pair: 'شهر انتخاب‌شده با استان هم‌خوانی ندارد.',
+        missing_city: 'شهر مقصد را انتخاب کنید.',
+        missing_province: 'استان مقصد را انتخاب کنید.',
+      } as const
+
+      return Response.json(
+        { code: resolvedDestination.error, message: messages[resolvedDestination.error], ok: false },
+        { headers: noStore, status: 400 },
+      )
+    }
+    destination = resolvedDestination.destination
+
+    if (!destination.cityId) {
+      return Response.json(
+        { code: 'missing_city', message: 'شهر مقصد را انتخاب کنید.', ok: false },
+        { headers: noStore, status: 400 },
+      )
+    }
+
+    const addressText = typeof addressInput.address1 === 'string' ? addressInput.address1.trim() : ''
+    if (!addressText) {
+      return Response.json(
+        { code: 'shipping_address_required', message: 'نشانی تحویل را کامل وارد کنید.', ok: false },
+        { headers: noStore, status: 400 },
+      )
+    }
+
+    shippingMethodId = typeof data.shippingMethodId === 'string' ? data.shippingMethodId.trim() : ''
+    if (!isUuid(shippingMethodId)) return badRequest('shipping method id missing or malformed')
+
+    const quoteReference = typeof data.shippingQuote === 'string' ? data.shippingQuote : ''
+    const verified = verifyShippingQuote(quoteReference)
+    if (!verified) {
+      return makeShippingRefusal({
+        code: 'shipping_quote_expired',
+        message: 'زمان استعلام ارسال گذشته است. مبلغ و روش ارسال را دوباره تأیید کنید.',
+        status: 409,
+        target: destination,
+      })
+    }
+
+    const expectedFingerprint = retailFingerprint({
+      cityId: destination.cityId,
+      couponCode,
+      lines: resolvedLines,
+      methodId: shippingMethodId,
+      provinceId: destination.provinceId,
+    })
+
+    if (
+      verified.siteId !== String(site.id) ||
+      verified.currency !== currency ||
+      verified.cartFingerprint !== expectedFingerprint ||
+      verified.subtotal !== subtotal ||
+      verified.discountTotal !== discountTotal ||
+      verified.merchandiseSubtotal !== merchandiseSubtotal ||
+      verified.provinceId !== destination.provinceId ||
+      verified.cityId !== destination.cityId ||
+      verified.methodId !== shippingMethodId
+    ) {
+      return makeShippingRefusal({
+        code: 'shipping_quote_changed',
+        message: 'سبد یا مقصد تغییر کرده است. لطفاً روش ارسال و مبلغ تازه را تأیید کنید.',
+        status: 409,
+        target: destination,
+      })
+    }
+
+    const fresh = await buildShippingChoices({
+      couponCode,
+      currency,
+      destinationInput: { cityId: destination.cityId, provinceId: destination.provinceId },
+      discountTotal,
+      lines: resolvedLines,
+      locale,
+      merchandiseSubtotal,
+      req,
+      siteId: String(site.id),
+      subtotal,
+    })
+
+    if (!fresh.ok) {
+      return Response.json(
+        { code: fresh.error, message: 'مقصد انتخاب‌شده معتبر نیست.', ok: false },
+        { headers: noStore, status: 400 },
+      )
+    }
+
+    const choice = fresh.choices.find((method) => method.methodId === shippingMethodId)
+    if (!choice) {
+      return makeShippingRefusal({
+        code: 'shipping_method_unavailable',
+        message: 'این روش ارسال برای این سفارش در دسترس نیست. گزینهٔ دیگری انتخاب کنید.',
+        status: 409,
+        target: destination,
+      })
+    }
+
+    if (
+      choice.shippingFee !== verified.shippingFee ||
+      choice.packagingFee !== verified.packagingFee ||
+      choice.total !== verified.total
+    ) {
+      return makeShippingRefusal({
+        code: 'shipping_quote_changed',
+        message: 'مبلغ ارسال تغییر کرده است. لطفاً مبلغ تازه را تأیید کنید.',
+        status: 409,
+        target: destination,
+      })
+    }
+
+    shippingTotal = choice.shippingFee
+    packagingTotal = choice.packagingFee
+    shippingMethodTitle = choice.name
+    packagingWaived = choice.packagingWaived
+    freeShippingApplied = choice.freeShippingApplied
+    freeShippingPolicy = choice.freeShippingPolicy
+    freeShippingThreshold = choice.freeShippingThreshold
+  }
+
+  const shippingAddress = retailShipping
+    ? (() => {
+        const address = normalizeShippingAddress(data.shippingAddress)
+        const city = destination?.cityId ? cityLabel(destination.cityId) : null
+        const province = destination ? provinceLabel(destination.provinceId) : null
+
+        return {
+          ...address,
+          address1: address.address1,
+          city: address.city || city || '',
+          cityId: destination?.cityId ?? address.cityId,
+          firstName: address.firstName || name,
+          lastName: address.lastName,
+          phone: address.phone || phone,
+          provinceId: destination?.provinceId ?? address.provinceId,
+          state: address.state || province || '',
+        }
+      })()
+    : undefined
+
+  const fees = retailShipping
+    ? [{ feeType: 'packaging' as const, name: 'بسته‌بندی', taxTotal: 0, total: packagingTotal }]
+    : undefined
+  const shippingLines = retailShipping
+    ? [
+        {
+          freeShippingApplied,
+          freeShippingPolicy,
+          freeShippingThreshold,
+          methodId: shippingMethodId,
+          methodTitle: shippingMethodTitle,
+          packagingTotal,
+          packagingWaived,
+          taxTotal: 0,
+          total: shippingTotal,
+        },
+      ]
+    : undefined
+  const total = subtotal - discountTotal + shippingTotal + (fees?.reduce((sum, fee) => sum + fee.total, 0) ?? 0)
 
   /**
    * Which gateway takes this order — the buyer's choice, or the site's.
@@ -790,9 +1059,23 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
     payment: { provider: provider.name },
     reference: newOrderReference(),
     product: product.id,
-    productTitle: first.productTitle || product.title,
+    productTitle: cart.first.productTitle || product.title,
     quantity,
-    shippingTotal: 0,
+    ...(retailCheckoutId
+      ? {
+          retail: {
+            ...(retailCartFingerprint ? { cartFingerprint: retailCartFingerprint } : {}),
+            checkoutRequestId: retailCheckoutId,
+          },
+        }
+      : {}),
+    // The delivery snapshot is written once, from the resolved destination and the
+    // method's published configuration. A later rename, archive or rate edit changes
+    // future quotes; it never rewrites this row.
+    ...(shippingAddress ? { shippingAddress } : {}),
+    ...(shippingLines ? { shippingLines } : {}),
+    ...(fees ? { fees } : {}),
+    shippingTotal,
     // The tenant, from the Host — see the header comment.
     site: site.id,
     status: 'pending' as const,
@@ -800,7 +1083,7 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
     taxTotal: 0,
     total,
     unitPrice,
-  }
+  } as never
 
   let order: Order
 
@@ -825,10 +1108,18 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
      * testable without a database — see its comment for the two error shapes that reach
      * it.
      */
-    const conflict = isCheckoutRequestConflict(error)
-
-    if (conflict && checkoutRequestId) {
+    if (isCheckoutRequestConflict(error) && checkoutRequestId) {
       const existing = await findIdempotentOrder({ requestId: checkoutRequestId, req, siteId: String(site.id) })
+
+      if (existing) return retryResponse({ locale, order: existing, site, siteId: String(site.id) })
+    }
+
+    if (isRetailCheckoutRequestConflict(error) && retailCheckoutId) {
+      const existing = await findIdempotentRetailOrder({
+        requestId: retailCheckoutId,
+        req,
+        siteId: String(site.id),
+      })
 
       if (existing) return retryResponse({ locale, order: existing, site, siteId: String(site.id) })
     }

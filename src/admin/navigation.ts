@@ -146,6 +146,7 @@ export const CUSTOMER_NAV: NavGroupDef[] = [
       collection('orders'),
       collection('customers'),
       collection('coupons'),
+      collection('shipping-methods', 'روش‌های ارسال'),
       collection('payment-gateways', 'پرداخت'),
       collection('store', 'تنظیمات فروشگاه'),
     ],

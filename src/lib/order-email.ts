@@ -45,6 +45,34 @@ export const sendOrderReceipt = async ({
           ...(item.modifiers ?? []).map((modifier) => `${modifier.groupLabel}: ${modifier.optionLabel}`),
         ])
       : [`${order.productTitle ?? 'محصول'} — ${formatNumber(order.quantity ?? 1, locale)} عدد`]),
+    ...(order.shippingLines?.length
+      ? order.shippingLines.flatMap((line) => [
+          `روش ارسال: ${line.methodTitle}`,
+          line.freeShippingApplied || (line.total ?? 0) === 0
+            ? 'هزینهٔ ارسال: رایگان'
+            : `هزینهٔ ارسال: ${formatPrice(line.total ?? 0, order.currency, locale)}`,
+          ...((line.packagingTotal ?? 0) > 0
+            ? [`بسته‌بندی: ${formatPrice(line.packagingTotal ?? 0, order.currency, locale)}`]
+            : line.packagingWaived
+              ? ['بسته‌بندی: رایگان']
+              : []),
+        ])
+      : []),
+    ...(order.shippingAddress?.address1
+      ? [
+          `نشانی تحویل: ${[
+            order.shippingAddress.state,
+            order.shippingAddress.city,
+            order.shippingAddress.address1,
+            order.shippingAddress.address2,
+          ]
+            .filter(Boolean)
+            .join('، ')}`,
+        ]
+      : []),
+    ...((order.discountTotal ?? 0) > 0
+      ? [`تخفیف: ${formatPrice(order.discountTotal ?? 0, order.currency, locale)}`]
+      : []),
     `مبلغ: ${amount}`,
     order.status === 'paid' ? 'پرداخت تأیید شد.' : 'سفارش در انتظار پرداخت است.',
   ]

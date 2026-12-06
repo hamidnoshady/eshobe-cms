@@ -128,6 +128,22 @@ export const validateOrderCommerce: CollectionBeforeValidateHook = async ({
           ? (stored.fees as Record<string, unknown>[])
           : []
       const feeTotal = fees.reduce((sum, fee) => sum + (numberOf(fee.total) ?? 0), 0)
+      const writtenShippingLines = Array.isArray(row.shippingLines)
+        ? (row.shippingLines as Record<string, unknown>[])
+        : []
+      if (writtenShippingLines.length > 0 && numberOf(row.shippingTotal) !== null) {
+        const lineTotal = writtenShippingLines.reduce(
+          (sum, line) => sum + (numberOf(line.total) ?? 0),
+          0,
+        )
+        if (lineTotal !== numberOf(row.shippingTotal)) {
+          errors.push({
+            message: `جمع سطرهای ارسال (${lineTotal}) با هزینهٔ ارسال (${String(row.shippingTotal)}) یکی نیست.`,
+            path: 'shippingTotal',
+          })
+        }
+      }
+
       const computed =
         (numberOf(row.subtotal) ?? 0) -
         (numberOf(row.discountTotal) ?? 0) +

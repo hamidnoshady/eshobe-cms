@@ -17,6 +17,7 @@ export const SHOP_COLLECTIONS = [
   'orders',
   'customers',
   'coupons',
+  'shipping-methods',
   'payment-gateways',
   'store',
 ] as const

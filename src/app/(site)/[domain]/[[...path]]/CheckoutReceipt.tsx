@@ -151,11 +151,69 @@ export const CheckoutReceipt = async ({ order: orderId, outcome, receipt }: Prop
             <Row label={uiString('quantity', locale)} value={toLocaleDigits(String(order.quantity ?? 1), locale)} />
             <Row label="محصول" value={order.productTitle ?? '—'} />
           </>}
+          {(order.shippingLines?.length ?? 0) > 0 && (
+            <>
+              <Row
+                label="جمع کالاها"
+                value={formatPrice(order.subtotal ?? 0, order.currency, locale)}
+              />
+              {(order.discountTotal ?? 0) > 0 && (
+                <Row
+                  label="تخفیف"
+                  value={<span className="text-emerald-700">− {formatPrice(order.discountTotal ?? 0, order.currency, locale)}</span>}
+                />
+              )}
+              {order.shippingLines?.map((line, index) => (
+                <Row
+                  key={line.id ?? index}
+                  label={line.methodTitle || 'ارسال'}
+                  value={
+                    line.freeShippingApplied || (line.total ?? 0) === 0
+                      ? 'ارسال رایگان'
+                      : formatPrice(line.total ?? 0, order.currency, locale)
+                  }
+                />
+              ))}
+              {(order.shippingLines ?? []).some((line) => (line.packagingTotal ?? 0) > 0 || line.packagingWaived) && (
+                <Row
+                  label="بسته‌بندی"
+                  value={
+                    (order.shippingLines ?? []).every((line) => (line.packagingTotal ?? 0) === 0)
+                      ? 'بسته‌بندی رایگان'
+                      : formatPrice(
+                          (order.shippingLines ?? []).reduce((sum, line) => sum + (line.packagingTotal ?? 0), 0),
+                          order.currency,
+                          locale,
+                        )
+                  }
+                />
+              )}
+            </>
+          )}
           <Row
             label="مبلغ کل"
             value={<span className="font-bold">{formatPrice(order.total, order.currency, locale)}</span>}
           />
         </dl>
+
+        {order.shippingAddress?.address1 && (
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold">نشانی تحویل</h2>
+            <p className="mt-3 text-muted-foreground whitespace-pre-line">
+              {[
+                order.shippingAddress.firstName,
+                order.shippingAddress.lastName,
+                order.shippingAddress.state,
+                order.shippingAddress.city,
+                order.shippingAddress.address1,
+                order.shippingAddress.address2,
+                order.shippingAddress.postcode,
+              ]
+                .filter(Boolean)
+                .join('، ')}
+            </p>
+          </section>
+        )}
 
         {!paid && instructions && (!isCafe || (order.status === 'pending' && !stopped && !payAtCounter)) && (
           <section className="mt-8 rounded-lg border border-border bg-card p-6">

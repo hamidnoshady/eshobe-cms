@@ -63,6 +63,7 @@ import { SiteBranding } from './collections/SiteBranding'
 import { Sites } from './collections/Sites'
 import { StorageConnections } from './collections/StorageConnections'
 import { Store } from './collections/Store'
+import { ShippingMethods } from './collections/ShippingMethods'
 import { Subscriptions } from './collections/Subscriptions'
 import { Theme } from './collections/Theme'
 import { ThemePackages } from './collections/ThemePackages'
@@ -93,6 +94,7 @@ import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { checkoutEndpoints } from './endpoints/checkout'
+import { shippingEndpoints } from './endpoints/shipping'
 import { cafeMenuSyncEndpoints } from './endpoints/cafeMenuSync'
 import { cafeOrderStateEndpoint } from './endpoints/cafeOrderState'
 import { customerClaimEndpoints } from './endpoints/customerClaims'
@@ -155,6 +157,7 @@ export default buildConfig({
     handoffEndpoint,
     handoffPostEndpoint,
     ...checkoutEndpoints,
+    ...shippingEndpoints,
     ...cafeMenuSyncEndpoints,
     cafeOrderStateEndpoint,
     ...customerClaimEndpoints,
@@ -363,6 +366,10 @@ export default buildConfig({
     Customers,
     Coupons,
     Store,
+    // Free, built-in retail shipping. Site-scoped like products and coupons; the
+    // owner manages rows under فروشگاه ← روش‌های ارسال and the storefront quotes them
+    // through /api/checkout/shipping-quote.
+    ShippingMethods,
     // Issue #166 — the WordPress/WooCommerce Migration Center's working
     // schema: the connector row, one job per (site, source), and its
     // batches/mappings/idempotency-ledger/events/errors/redirects/audits.
