@@ -46,6 +46,9 @@ import { default as default_3ebbbaea09260b9d83d5cdfeda76ec11 } from '@/storage/a
 import { default as default_33892ec733a29445f543d750cd1e6be4 } from '@/deploy/admin/ThemeDesignSettingsField'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
+import { default as default_7dc1a31bf62159e94c66a5f7a883d99d } from '@/shipping/admin/StoreShippingLink'
+import { default as default_db01ba211de28ef4d13b80f36bcb94c5 } from '@/shipping/admin/ShippingMethodTools'
+import { default as default_8b13fdf8fb3c10105961bfc1f3e1d17d } from '@/shipping/admin/ShippingMethodPreview'
 import { default as default_dbf97d303b2c66d609d855eec19054fd } from '@/deploy/admin/ThemePackageActions'
 import { default as default_637d2603c1d28de1be00e61c4e67a277 } from '@/deploy/admin/ThemeShowcasePanel'
 import { default as default_64cc0d6b40826e358e8e5bf06c4c28ca } from '@/deploy/admin/ThemeShowcaseActions'
@@ -115,6 +118,9 @@ export const importMap = {
   "@/deploy/admin/ThemeDesignSettingsField#default": default_33892ec733a29445f543d750cd1e6be4,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
+  "@/shipping/admin/StoreShippingLink#default": default_7dc1a31bf62159e94c66a5f7a883d99d,
+  "@/shipping/admin/ShippingMethodTools#default": default_db01ba211de28ef4d13b80f36bcb94c5,
+  "@/shipping/admin/ShippingMethodPreview#default": default_8b13fdf8fb3c10105961bfc1f3e1d17d,
   "@/deploy/admin/ThemePackageActions#default": default_dbf97d303b2c66d609d855eec19054fd,
   "@/deploy/admin/ThemeShowcasePanel#default": default_637d2603c1d28de1be00e61c4e67a277,
   "@/deploy/admin/ThemeShowcaseActions#default": default_64cc0d6b40826e358e8e5bf06c4c28ca,

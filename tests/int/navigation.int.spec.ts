@@ -68,7 +68,7 @@ const CUSTOMER_TARGET = [
     label: 'انواع محتوا',
   },
   {
-    entities: ['products', 'orders', 'customers', 'coupons', 'payment-gateways', 'store'],
+    entities: ['products', 'orders', 'customers', 'coupons', 'shipping-methods', 'payment-gateways', 'store'],
     label: 'فروشگاه',
   },
   { entities: ['site-branding', 'theme'], label: 'طراحی و انتشار' },
@@ -156,7 +156,7 @@ describe('sidebar information architecture', () => {
       })
         .flatMap((g) => g.entities)
         .map((e) => e.slug)
-    const shop = ['products', 'orders', 'customers', 'coupons', 'payment-gateways', 'store']
+    const shop = ['products', 'orders', 'customers', 'coupons', 'shipping-methods', 'payment-gateways', 'store']
 
     for (const type of ['portfolio', 'business']) {
       const slugs = slugsFor(type)
@@ -181,6 +181,7 @@ describe('sidebar information architecture', () => {
     expect(label('theme')).toBe('طراحی سایت')
     expect(label('users')).toBe('اعضای تیم')
     expect(label('sites')).toBe('تنظیمات سایت')
+    expect(label('shipping-methods')).toBe('روش‌های ارسال')
     expect(label('payment-gateways')).toBe('پرداخت')
     expect(label('store')).toBe('تنظیمات فروشگاه')
   })

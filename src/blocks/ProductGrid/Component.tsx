@@ -50,9 +50,9 @@ export const ProductGridBlock: React.FC<BlockProps> = async ({
 
   // The site is what makes a price mean anything: the currency is a property of the
   // store, and a price without its unit is an order of magnitude waiting to happen.
-  const { currency } = site
+  const { currency, shippingEnabled } = site
     ? await storeSettingsForSite(String(site.id), { cachePublic: true, locale })
-    : { currency: 'IRT' as const }
+    : { currency: 'IRT' as const, shippingEnabled: false }
 
   // Which Iranian PSPs this site has switched on, already ordered for the buyer. Empty on
   // a site with none, which is the common case and renders exactly the form that existed
@@ -172,6 +172,8 @@ export const ProductGridBlock: React.FC<BlockProps> = async ({
                       locale={locale}
                       paymentMethods={paymentMethods}
                       productId={String(product.id)}
+                      shippingEnabled={shippingEnabled}
+                      unitPrice={product.price ?? undefined}
                     />
                   )
                 )}

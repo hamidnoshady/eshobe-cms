@@ -6,6 +6,7 @@ import { paymentProviderOptions } from '../payments'
 import { scopedPublicRead } from '../access/siteRead'
 import { hiddenFromOperators } from '@/admin/visibility'
 import { revalidateSiteGlobal, revalidateSiteGlobalDelete } from '@/hooks/revalidateSiteGlobal'
+import { guardStoreShipping } from './hooks/storeShipping'
 
 /**
  * A store site's commerce settings — one document per site, edited like a global.
@@ -71,6 +72,36 @@ export const Store: CollectionConfig<'store'> = {
       required: true,
     },
     {
+      name: 'shipping',
+      type: 'group',
+      label: 'ارسال کالا',
+      admin: {
+        description:
+          'ارسال برای فروشگاه‌های کالایی است. با فعال‌کردن آن، انتخاب روش ارسال در سبد و تسویهٔ خریدار الزامی می‌شود.',
+      },
+      fields: [
+        {
+          name: 'enabled',
+          type: 'checkbox',
+          label: 'ارسال کالا فعال است',
+          defaultValue: false,
+          admin: {
+            description:
+              'برای فعال‌کردن باید حداقل یک روش ارسال فعال با واحد پول فعلی فروشگاه وجود داشته باشد. با فعال‌شدن، خرید بدون انتخاب روش ارسال معتبر پذیرفته نمی‌شود.',
+          },
+        },
+        {
+          name: 'settingsLink',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: '@/shipping/admin/StoreShippingLink',
+            },
+          },
+        },
+      ],
+    },
+    {
       name: 'paymentInstructions',
       type: 'textarea',
       label: 'دستور پرداخت',
@@ -89,6 +120,7 @@ export const Store: CollectionConfig<'store'> = {
     },
   ],
   hooks: {
+    beforeChange: [guardStoreShipping],
     afterChange: [revalidateSiteGlobal('store')],
     afterDelete: [revalidateSiteGlobalDelete('store')],
   },

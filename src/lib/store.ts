@@ -22,11 +22,18 @@ import { findGlobalForSite } from './site-query'
 export type StoreSettings = {
   currency: CurrencyCode
   paymentProvider: PaymentProviderName
+  /**
+   * Whether this shop has switched retail shipping on. It is a public rendering
+   * input (a cart must know whether to draw a destination picker), and the checkout
+   * endpoint re-reads it on every order rather than trusting a client flag.
+   */
+  shippingEnabled: boolean
 }
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   currency: 'IRT',
   paymentProvider: 'bank',
+  shippingEnabled: false,
 }
 
 /**
@@ -46,6 +53,7 @@ export const storeSettingsForSite = async (
   return {
     currency: doc?.currency ?? DEFAULT_STORE_SETTINGS.currency,
     paymentProvider: doc?.paymentProvider ?? DEFAULT_STORE_SETTINGS.paymentProvider,
+    shippingEnabled: doc?.shipping?.enabled === true,
   }
 }
 

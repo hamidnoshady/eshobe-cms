@@ -879,12 +879,154 @@ Content-Type: application/json
 
 The created order has one authoritative line (`items[0]`) snapshotting the
 selected product/variation, SKU, title, label, quantity and integer-minor
-unit price. Native checkout sets `shippingTotal:0`, `taxTotal:0`,
-`subtotal = unitPrice * quantity` and `total = subtotal - discountTotal`;
-the legacy `product`/`quantity`/`unitPrice` fields mirror that one line so
+unit price. A native checkout on a shop without shipping sets
+`shippingTotal:0`, `taxTotal:0`, `subtotal = unitPrice * quantity` and
+`total = subtotal - discountTotal`; a shipping-enabled checkout adds the
+shipping/packaging snapshot described below. The legacy
+`product`/`quantity`/`unitPrice` fields mirror that one line so
 older receipts and integrations keep working. An applied coupon is stored
 in `coupons[0]` with its code/discount snapshot; its usage count is spent
 only when the order becomes `paid` and restored if that payment is reversed.
+
+#### Shipping (retail shops with shipping enabled)
+
+`GET /api/site` carries the public capability flag:
+
+```json
+{ "shipping": { "contractVersion": 1, "enabled": true, "methods": 2 } }
+```
+
+`enabled` is the shop-wide switch. When it is `true`, a retail checkout
+**must** send a destination, a method and a quote reference; when it is
+`false`, the pre-shipping contract is unchanged and shipping fields are
+ignored. Shipping is off by default.
+
+**Destination data** — `GET /api/checkout/shipping-regions` returns the
+canonical province/city registry (31 provinces, 1,395 cities). Use the
+`id` values, never free text, and keep the city inside its own province.
+The response is cacheable; the quote is not.
+
+**Quote** — `POST /api/checkout/shipping-quote` (read-only: no order, no
+stock, no coupon use, no PSP call). The tenant comes from `Host` or a
+`role: "site"` API key.
+
+```json
+{
+  "items": [{ "product": "<uuid>", "quantity": 2, "variation": "red-large" }],
+  "provinceId": "te",
+  "cityId": "te-1",
+  "couponCode": "WELCOME10",
+  "locale": "fa"
+}
+```
+
+`cityId` is optional for a cart estimate. A city-specific method is not
+quoted until a city is chosen; province-wide and all-destination methods
+are. Checkout requires the city.
+
+Response (`200`):
+
+```json
+{
+  "ok": true,
+  "shippingEnabled": true,
+  "code": "ok",
+  "currency": "IRT",
+  "subtotal": 2000000,
+  "discountTotal": 0,
+  "merchandiseSubtotal": 2000000,
+  "destination": { "provinceId": "te", "provinceName": "تهران", "cityId": "te-1", "cityName": "تهران" },
+  "methods": [{
+    "methodId": "<uuid>",
+    "name": "پست پیشتاز",
+    "description": null,
+    "deliveryEstimate": "۲ تا ۳ روز کاری",
+    "shippingFee": 80000,
+    "packagingFee": 30000,
+    "total": 110000,
+    "freeShippingApplied": false,
+    "freeShippingPolicy": "threshold",
+    "freeShippingThreshold": 2000000,
+    "remainingToFree": 0,
+    "packagingWaived": false,
+    "packagingWaivable": false,
+    "displayOrder": 10,
+    "freeShippingLabel": null,
+    "expiresAt": "2026-12-06T12:30:00.000Z",
+    "quoteReference": "<signed token>"
+  }]
+}
+```
+
+`merchandiseSubtotal` is after a supported discount and **before** shipping,
+packaging and tax. Each method's `quoteReference` is short-lived (30 min) and
+binds this site, currency, cart, destination, subtotal/discount and that
+method's amounts. Pick the method's reference; do not mix methods.
+
+Explicit quote outcomes: `400 missing_province` / `missing_city` /
+`invalid_city_province_pair` / `coupon_invalid` / `coupon_multi_item_unsupported`;
+`409 insufficient_stock`; `429 rate_limited`; `503 shipping_not_configured`.
+A valid request with no eligible destination returns `200 code:
+"no_eligible_method"` and an empty `methods` array.
+
+**Final checkout** — when shipping is enabled, add to the `POST /api/checkout`
+body:
+
+```json
+{
+  "items": [{ "product": "<uuid>", "quantity": 2, "variation": "red-large" }],
+  "retailCheckoutId": "cart-7f1c2b9e-...",
+  "shippingMethodId": "<uuid>",
+  "shippingQuote": "<quoteReference of that method>",
+  "shippingAddress": {
+    "firstName": "علی",
+    "lastName": "رضایی",
+    "address1": "خیابان ولیعصر، پلاک ۱۲، واحد ۳",
+    "cityId": "te-1",
+    "provinceId": "te",
+    "postcode": "1234567890"
+  }
+}
+```
+
+`retailCheckoutId` is the retail retry key (8–128 chars of `A-Za-z0-9._:-`).
+Generate it once per cart composition/address/method and reuse it for a
+retry; a repeated key returns the existing order and never starts a second
+payment. It is deliberately **not** the café `checkoutRequestId`, which is
+also a mode marker. A shipping-enabled checkout without it is refused.
+
+The server recalculates the basket from the catalogue and the shipping
+amounts from the method row, then compares the signed quote. If anything
+changed it answers `409` with `code: "shipping_quote_changed"`,
+`"shipping_quote_expired"` or `"shipping_method_unavailable"`, plus a fresh
+`methods` array carrying new references. Do not submit the old one; show
+the new total and let the buyer confirm. Client-supplied prices are always
+discarded.
+
+**Order snapshot** — a shipping order stores:
+
+- `shippingAddress` with `provinceId`/`cityId` and the address text;
+- `shippingLines[0]`: `methodId`, `methodTitle`, `total` (shipping charge),
+  `packagingTotal`, `packagingWaived`, `freeShippingApplied`,
+  `freeShippingPolicy`, `freeShippingThreshold`, kept even when shipping is
+  zero;
+- `fees[0]`: `{ feeType: "packaging", name: "بسته‌بندی", total, taxTotal }`;
+- `shippingTotal`, and the unchanged identity
+  `subtotal - discountTotal + shippingTotal + taxTotal + sum(fees.total) = total`.
+
+A later method rename, deactivation, archive, currency change or theme
+switch changes future quotes only. Receipts, emails and downstream records
+read this snapshot. A method whose stored `currency` no longer matches the
+shop is not quotable until the owner re-saves it after a price review.
+
+**Receipt JSON** — for a deployed theme that owns the customer's domain,
+`GET /api/checkout/receipt?order=<id>&r=<signature>` returns the same signed
+snapshot as the CMS receipt page. The signature is the `r` value from
+`confirmationUrl`; without it the answer is `404`. It includes the buyer,
+items, `subtotal`/`discountTotal`/`shippingTotal`/`total`, `shippingLines`
+(with `methodTitle`, `packagingTotal`, `packagingWaived`,
+`freeShippingApplied`), `fees`, `shippingAddress` and the café fulfilment
+axes. It deliberately excludes `gatewayData` and internal order fields.
 
 **Responses:**
 

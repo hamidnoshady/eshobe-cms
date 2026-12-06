@@ -9,8 +9,9 @@ import { formatPrice } from '@/lib/format'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { uiString } from '@/lib/ui-strings'
-import React, { useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { cn } from '@/utilities/ui'
+import { ShippingPicker, type ShippingSelection } from '@/components/ShippingPicker'
 
 type Status = 'error' | 'idle' | 'sending'
 
@@ -54,9 +55,22 @@ export const PurchaseForm: React.FC<{
   locale: string
   paymentMethods?: PaymentMethodOption[]
   productId: string
+  /** Whether the shop asks for a delivery method. The quote still comes from the server. */
+  shippingEnabled?: boolean
+  /** Shown only in the optional built-in order summary. */
+  unitPrice?: number
   /** Stable variation key for a variable product; checkout refuses a variable parent without one. */
   variation?: string
-}> = ({ availability, currency = 'IRT', locale, paymentMethods = [], productId, variation }) => {
+}> = ({
+  availability,
+  currency = 'IRT',
+  locale,
+  paymentMethods = [],
+  productId,
+  shippingEnabled = false,
+  unitPrice,
+  variation,
+}) => {
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
   /**
@@ -66,15 +80,55 @@ export const PurchaseForm: React.FC<{
    */
   const [methods, setMethods] = useState<PaymentMethodOption[]>(paymentMethods)
   const [selected, setSelected] = useState<null | string>(paymentMethods[0]?.id ?? null)
+  const [quantity, setQuantity] = useState(1)
+  const [shipping, setShipping] = useState<null | ShippingSelection>(null)
+  const [shippingRefresh, setShippingRefresh] = useState(0)
+  const retailKey = useRef('')
+  const retailSignature = useRef('')
+  const handleShipping = useCallback(
+    (selection: null | ShippingSelection) => setShipping(selection),
+    [],
+  )
 
   const max = Math.max(1, Math.min(MAX_ORDER_QUANTITY, availability ?? MAX_ORDER_QUANTITY))
   const id = `purchase-${productId}${variation ? `-${variation}` : ''}`
   const chosen = methods.find((method) => method.id === selected) ?? null
+  const merchandise = (unitPrice ?? 0) * quantity
+  const payable = merchandise + (shipping?.shippingFee ?? 0) + (shipping?.packagingFee ?? 0)
+  const newRetailKey = (): string =>
+    globalThis.crypto?.randomUUID?.() ??
+    `retail-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     const form = new FormData(event.currentTarget)
+    const requestedQuantity = Number(form.get('quantity') ?? 1)
+
+    if (shippingEnabled && !shipping) {
+      setStatus('error')
+      setError(
+        locale === 'fa'
+          ? 'برای ثبت سفارش، استان، شهر و روش ارسال را انتخاب کنید.'
+          : 'Choose a province, city and delivery method before placing the order.',
+      )
+      return
+    }
+
+    if (shippingEnabled && shipping && !shipping.address1) {
+      setStatus('error')
+      setError(locale === 'fa' ? 'نشانی تحویل را وارد کنید.' : 'Enter the delivery address.')
+      return
+    }
+
+    const signature = shippingEnabled
+      ? `${requestedQuantity}|${shipping?.methodId ?? ''}|${shipping?.provinceId ?? ''}|${shipping?.cityId ?? ''}|${shipping?.address1 ?? ''}`
+      : ''
+    if (shippingEnabled && retailSignature.current !== signature) {
+      retailSignature.current = signature
+      retailKey.current = newRetailKey()
+    }
+
     const body = {
       // The honeypot the endpoint expects; a human never sees it, a bot always fills it.
       company: String(form.get('company') ?? ''),
@@ -85,9 +139,29 @@ export const PurchaseForm: React.FC<{
       name: String(form.get('name') ?? '').trim(),
       note: String(form.get('note') ?? '').trim() || undefined,
       phone: String(form.get('phone') ?? '').trim(),
-      product: productId,
-      quantity: Number(form.get('quantity') ?? 1),
-      ...(variation ? { variation } : {}),
+      ...(shippingEnabled
+        ? {
+            items: [
+              {
+                product: productId,
+                quantity: requestedQuantity,
+                ...(variation ? { variation } : {}),
+              },
+            ],
+            retailCheckoutId: retailKey.current,
+            shippingAddress: {
+              address1: shipping?.address1,
+              cityId: shipping?.cityId,
+              provinceId: shipping?.provinceId,
+            },
+            shippingMethodId: shipping?.methodId,
+            shippingQuote: shipping?.quoteReference,
+          }
+        : {
+            product: productId,
+            quantity: requestedQuantity,
+            ...(variation ? { variation } : {}),
+          }),
     }
 
     setStatus('sending')
@@ -116,6 +190,16 @@ export const PurchaseForm: React.FC<{
         setSelected(result.methods[0]?.id ?? null)
         setStatus('error')
         setError(result.message || uiString('paymentMethod', locale))
+
+        return
+      }
+
+      if (!response.ok && Array.isArray(result.methods)) {
+        // A stale quote: the server sent fresh choices. Ask the picker to re-quote
+        // without discarding the address the buyer already typed.
+        setShippingRefresh((value) => value + 1)
+        setStatus('error')
+        setError(result.message || 'مبلغ ارسال تغییر کرده است؛ لطفاً دوباره تأیید کنید.')
 
         return
       }
@@ -168,13 +252,64 @@ export const PurchaseForm: React.FC<{
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <Label htmlFor={`${id}-quantity`}>{uiString('quantity', locale)}</Label>
-          <Input defaultValue={1} id={`${id}-quantity`} max={max} min={1} name="quantity" type="number" />
+          <Input
+            id={`${id}-quantity`}
+            max={max}
+            min={1}
+            name="quantity"
+            onChange={(event) => setQuantity(Math.max(1, Math.min(max, Number(event.target.value) || 1)))}
+            type="number"
+            value={quantity}
+          />
         </div>
         <div className="space-y-1">
           <Label htmlFor={`${id}-email`}>{uiString('email', locale)}</Label>
           <Input dir="ltr" id={`${id}-email`} inputMode="email" name="email" type="email" />
         </div>
       </div>
+
+      {shippingEnabled && (
+        <ShippingPicker
+          currency={currency}
+          items={[{ product: productId, quantity, ...(variation ? { variation } : {}) }]}
+          locale={locale}
+          onChange={handleShipping}
+          refreshToken={shippingRefresh}
+        />
+      )}
+
+      {shippingEnabled && shipping && (
+        <div className="space-y-1 rounded-md border border-border bg-muted/30 p-3 text-sm">
+          <div className="flex justify-between gap-2">
+            <span className="text-muted-foreground">{locale === 'fa' ? 'کالاها' : 'Items'}</span>
+            <span>{formatPrice(merchandise, currency, locale)}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-muted-foreground">{locale === 'fa' ? 'ارسال' : 'Shipping'}</span>
+            <span>
+              {shipping.shippingFee === 0
+                ? locale === 'fa'
+                  ? 'ارسال رایگان'
+                  : 'Free'
+                : formatPrice(shipping.shippingFee, currency, locale)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-muted-foreground">{locale === 'fa' ? 'بسته‌بندی' : 'Packaging'}</span>
+            <span>
+              {shipping.packagingFee === 0
+                ? locale === 'fa'
+                  ? 'رایگان'
+                  : 'Free'
+                : formatPrice(shipping.packagingFee, currency, locale)}
+            </span>
+          </div>
+          <div className="flex justify-between gap-2 border-t border-border pt-1 font-bold">
+            <span>{locale === 'fa' ? 'مبلغ قابل پرداخت' : 'Payable'}</span>
+            <span>{formatPrice(payable, currency, locale)}</span>
+          </div>
+        </div>
+      )}
 
       {methods.length > 0 && (
         <fieldset className="space-y-2">

@@ -29,9 +29,9 @@ export const ProductDetail: React.FC<{ slug: string; variantKey?: string }> = as
 
   if (!product) notFound()
 
-  const { currency } = site
+  const { currency, shippingEnabled } = site
     ? await storeSettingsForSite(String(site.id), { cachePublic: !draft, locale })
-    : { currency: 'IRT' as const }
+    : { currency: 'IRT' as const, shippingEnabled: false }
 
   const paymentMethods = site
     ? await paymentMethodsForSite(String(site.id), { currency, locale })
@@ -152,6 +152,8 @@ export const ProductDetail: React.FC<{ slug: string; variantKey?: string }> = as
                   locale={locale}
                   paymentMethods={paymentMethods}
                   productId={String(product.id)}
+                  shippingEnabled={shippingEnabled}
+                  unitPrice={price ?? undefined}
                   variation={variation?.key ?? undefined}
                 />
               )

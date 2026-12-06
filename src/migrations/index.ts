@@ -47,6 +47,7 @@ import * as migration_20261123_180000_mcp_custom_tool_permissions from './202611
 import * as migration_20261129_120000_bizamiz_rebrand from './20261129_120000_bizamiz_rebrand';
 import * as migration_20261205_120000_theme_showcases from './20261205_120000_theme_showcases';
 import * as migration_20261205_210000_showcase_job_slug from './20261205_210000_showcase_job_slug';
+import * as migration_20261206_074858_shipping_methods from './20261206_074858_shipping_methods';
 export const migrations = [
   {
     up: migration_20260826_215740_initial_schema.up,
@@ -292,5 +293,10 @@ export const migrations = [
     up: migration_20261205_210000_showcase_job_slug.up,
     down: migration_20261205_210000_showcase_job_slug.down,
     name: '20261205_210000_showcase_job_slug',
+  },
+  {
+    up: migration_20261206_074858_shipping_methods.up,
+    down: migration_20261206_074858_shipping_methods.down,
+    name: '20261206_074858_shipping_methods',
   },
 ];

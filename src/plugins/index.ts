@@ -307,6 +307,9 @@ export const plugins: Plugin[] = [
       // a cross-tenant personal-data leak, not a cosmetic bug.
       customers: {},
       coupons: {},
+      // A shipping method is the shop's own delivery price list — its fees and
+      // destination allowlist are commercial data, not shared infrastructure.
+      'shipping-methods': {},
       // Issue #166 — the migration ledger. Connector credentials, jobs,
       // raw-payload records and errors are per-site operational data; every
       // one of these nine collections carries exactly one site.
