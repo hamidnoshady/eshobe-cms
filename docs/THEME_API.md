@@ -963,6 +963,51 @@ packaging and tax. Each method's `quoteReference` is short-lived (30 min) and
 binds this site, currency, cart, destination, subtotal/discount and that
 method's amounts. Pick the method's reference; do not mix methods.
 
+#### Postrate live Post rates (optional, per tenant)
+
+A shipping method can set `rateSource: "postrate"` instead of a fixed fee. The
+CMS then asks Postrate for the official `پست پیشتاز`/`پست سفارشی` rate using the
+shop's own domain-bound key. The key is stored in **تنظیمات فروشگاه → پست‌ریت**
+and is never present in `/api/store`, `/api/site`, a theme or the browser.
+
+- Supported Postrate city codes: `tehran`, `isfahan`, `mashhad`, `shiraz`,
+  `tabriz`, `karaj`, `rasht`, `ahvaz`. The CMS maps its canonical city IDs to
+  these codes. Any other destination makes the Postrate method ineligible; the
+  quote returns `carrier_destination_unsupported` if nothing else serves it.
+- Weight is the sum of `products.weightGrams` / `variations.weightGrams`
+  (legacy text weight is parsed, then the site's default weight per item).
+  `declared_value_toman` is the merchandise subtotal after discount. IRT is
+  already Toman; IRR is divided by ten; other currencies are not supported.
+- The quote method object then carries `rateSource: "postrate"` and:
+
+```json
+"carrier": {
+  "service": "pishtaz",
+  "zone": "intra_city",
+  "zonePersian": "درون‌شهری",
+  "weightGrams": 1200,
+  "cartonSize": 3,
+  "cartonSizeEstimated": false,
+  "declaredValueToman": 1200000,
+  "baseTariff": 45000,
+  "insuranceFee": 4000,
+  "vatTax": 4900,
+  "totalPayableToman": 53900
+}
+```
+
+`shippingFee` is that carrier total in the shop's currency (Rial shops get
+`totalPayableToman × 10`); packaging remains the method's independent fixed fee.
+The order's `shippingLines[0]` stores `rateSource` and the same `carrier` JSON as
+a purchase-time snapshot, so a later tariff change does not rewrite history.
+
+Additional quote codes: `carrier_destination_unsupported`,
+`carrier_unsupported_currency`, `shipping_carrier_unavailable`. The latter two
+are carrier/configuration failures, not a reason to create an order. Postrate is
+called server-side with the storefront domain's browser-shaped headers because
+Postrate rejects a plain server-to-server request; the key still never reaches a
+client.
+
 Explicit quote outcomes: `400 missing_province` / `missing_city` /
 `invalid_city_province_pair` / `coupon_invalid` / `coupon_multi_item_unsupported`;
 `409 insufficient_stock`; `429 rate_limited`; `503 shipping_not_configured`.

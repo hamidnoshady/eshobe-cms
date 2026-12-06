@@ -4,6 +4,7 @@ import type { Order, Product, Site } from '@/payload-types'
 
 import { resolveModifiers } from '@/lib/cafe-menu'
 import { findForSite } from '@/lib/site-query'
+import { parseWeightGrams } from '@/lib/shipping-weight'
 
 export type CheckoutLineRequest = {
   modifiers: unknown
@@ -21,6 +22,9 @@ export type ResolvedCheckoutCart = {
   stockPools: Map<string, { available: number; quantity: number }>
   subtotal: number
   unitPrice: number
+  /** Known weight from product/variation rows; missing units use the shop default. */
+  weightGrams: number
+  weightMissingUnits: number
 }
 
 export type CheckoutCartRefusal = {
@@ -69,6 +73,8 @@ export const resolveCheckoutCart = async ({
   const productCache = new Map<string, Product>()
   const stockPools = new Map<string, { available: number; quantity: number }>()
   const lines: NonNullable<Order['items']> = []
+  let weightGrams = 0
+  let weightMissingUnits = 0
 
   for (const requested of requestedLines) {
     let product = productCache.get(requested.productId)
@@ -171,10 +177,22 @@ export const resolveCheckoutCart = async ({
       }
     }
 
+    const unitWeightGrams = parseWeightGrams(
+      variation?.weightGrams ??
+        variation?.weight ??
+        product.weightGrams ??
+        product.weight,
+    )
+    if (unitWeightGrams === null) weightMissingUnits += requested.quantity
+    else weightGrams += unitWeightGrams * requested.quantity
+
     lines.push({
       product: product.id,
       productTitle: product.title,
       quantity: requested.quantity,
+      ...(unitWeightGrams !== null
+        ? { weightGrams: unitWeightGrams, weightTotalGrams: unitWeightGrams * requested.quantity }
+        : {}),
       ...(variation?.sku ? { sku: variation.sku } : product.sku ? { sku: product.sku } : {}),
       ...(product.externalInventory || product.menuSourceSystem === 'biza_miz'
         ? { externalInventory: true }
@@ -226,6 +244,8 @@ export const resolveCheckoutCart = async ({
       stockPools,
       subtotal,
       unitPrice: first.unitPrice,
+      weightGrams,
+      weightMissingUnits,
     },
     ok: true,
   }

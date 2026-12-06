@@ -284,7 +284,15 @@ export const Products: CollectionConfig<'products'> = {
           admin: { description: 'نگاشت کلید ویژگی به گزینه انتخاب‌شده؛ مثل {"color":"قرمز"}.' },
         },
         { name: 'active', type: 'checkbox', label: 'فعال', defaultValue: true },
-        { name: 'weight', type: 'text', label: 'وزن' },
+        { name: 'weight', type: 'text', label: 'وزن (متن قدیمی)' },
+        {
+          name: 'weightGrams',
+          type: 'number',
+          label: 'وزن تنوع برای نرخ پست (گرم)',
+          min: 1,
+          max: 30000,
+          admin: { description: 'اگر خالی بماند وزن خود محصول یا وزن پیش‌فرض فروشگاه استفاده می‌شود.' },
+        },
         { name: 'sourceId', type: 'text', label: 'شناسه تنوع در مبدأ', index: true },
         { name: 'sourceStatus', type: 'text', label: 'وضعیت در مبدأ' },
       ],
@@ -401,11 +409,22 @@ export const Products: CollectionConfig<'products'> = {
     {
       type: 'row',
       fields: [
-        { name: 'weight', type: 'text', label: 'وزن', admin: { width: '25' } },
+        { name: 'weight', type: 'text', label: 'وزن (متن قدیمی)', admin: { width: '25' } },
         { name: 'length', type: 'text', label: 'طول', admin: { width: '25' } },
         { name: 'width', type: 'text', label: 'عرض', admin: { width: '25' } },
         { name: 'height', type: 'text', label: 'ارتفاع', admin: { width: '25' } },
       ],
+    },
+    {
+      name: 'weightGrams',
+      type: 'number',
+      label: 'وزن محصول برای نرخ پست (گرم)',
+      min: 1,
+      max: 30000,
+      admin: {
+        description:
+          'برای محاسبهٔ نرخ زندهٔ پست‌ریت. اگر خالی بماند، از فیلد «وزن» قدیمی یا وزن پیش‌فرض فروشگاه استفاده می‌شود.',
+      },
     },
     { name: 'metaTitle', type: 'text', label: 'عنوان سئو', localized: true },
     { name: 'metaDescription', type: 'textarea', label: 'توضیح سئو', localized: true },

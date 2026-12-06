@@ -1923,6 +1923,10 @@ export interface Product {
           | null;
         active?: boolean | null;
         weight?: string | null;
+        /**
+         * اگر خالی بماند وزن خود محصول یا وزن پیش‌فرض فروشگاه استفاده می‌شود.
+         */
+        weightGrams?: number | null;
         sourceId?: string | null;
         sourceStatus?: string | null;
         id?: string | null;
@@ -1976,6 +1980,10 @@ export interface Product {
   length?: string | null;
   width?: string | null;
   height?: string | null;
+  /**
+   * برای محاسبهٔ نرخ زندهٔ پست‌ریت. اگر خالی بماند، از فیلد «وزن» قدیمی یا وزن پیش‌فرض فروشگاه استفاده می‌شود.
+   */
+  weightGrams?: number | null;
   metaTitle?: string | null;
   metaDescription?: string | null;
   canonicalUrl?: string | null;
@@ -3186,6 +3194,8 @@ export interface Order {
             }[]
           | null;
         quantity: number;
+        weightGrams?: number | null;
+        weightTotalGrams?: number | null;
         unitPrice: number;
         subtotal: number;
         taxTotal?: number | null;
@@ -3240,6 +3250,16 @@ export interface Order {
     | {
         methodId?: string | null;
         methodTitle: string;
+        rateSource?: ('fixed' | 'postrate') | null;
+        carrier?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         total?: number | null;
         taxTotal?: number | null;
         packagingTotal?: number | null;
@@ -3424,6 +3444,29 @@ export interface Store {
      * برای فعال‌کردن باید حداقل یک روش ارسال فعال با واحد پول فعلی فروشگاه وجود داشته باشد. با فعال‌شدن، خرید بدون انتخاب روش ارسال معتبر پذیرفته نمی‌شود.
      */
     enabled?: boolean | null;
+  };
+  /**
+   * کلید API پست‌ریت مخصوص همین دامنه است؛ فقط برای روش‌هایی که «نرخ زنده پست» را انتخاب کرده‌اند استفاده می‌شود. کلید در پاسخ عمومی فروشگاه نمایش داده نمی‌شود.
+   */
+  postrate?: {
+    /**
+     * برای فعال‌کردن، کلید API و شهر مبدأ را وارد کنید. نرخ فقط برای شهرهای پشتیبانی‌شدهٔ پست‌ریت (تهران، اصفهان، مشهد، شیراز، تبریز، کرج، رشت، اهواز) قابل استعلام است.
+     */
+    enabled?: boolean | null;
+    /**
+     * کلید دامنهٔ همین فروشگاه از پنل پست‌ریت (postrate.ir/dashboard). مثال: pr_live_… — این کلید فقط در سرور استفاده می‌شود و به مرورگر خریدار نمی‌رود.
+     */
+    apiKey?: string | null;
+    originCity?: ('tehran' | 'isfahan' | 'mashhad' | 'shiraz' | 'tabriz' | 'karaj' | 'rasht' | 'ahvaz') | null;
+    service?: ('pishtaz' | 'sefareshi') | null;
+    /**
+     * برای محصولاتی که وزنشان ثبت نشده است. در صورت ثبت weightGrams روی محصول یا تنوع، همان اولویت دارد.
+     */
+    defaultWeightGrams?: number | null;
+    /**
+     * اختیاری؛ اگر خالی بماند پست‌ریت بر اساس وزن تخمین می‌زند.
+     */
+    defaultCartonSize?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9') | null;
   };
   /**
    * شمارهٔ کارت یا هر متنی که خریدار باید ببیند تا پول را بفرستد. در API عمومی و در جست‌وجو نمایش داده نمی‌شود.
@@ -4900,14 +4943,29 @@ export interface ShippingMethod {
       }[]
     | null;
   /**
+   * برای «پست پیشتاز/سفارشی» با نرخ روز، پست‌ریت را انتخاب کنید. نرخ از API پست‌ریت و بر اساس وزن و مقصد محاسبه می‌شود؛ مبلغ ثابت پایین نادیده گرفته می‌شود.
+   */
+  rateSource?: ('fixed' | 'postrate') | null;
+  /**
+   * خالی یعنی سرویس پیش‌فرض تنظیمات فروشگاه.
+   */
+  postrateService?: ('pishtaz' | 'sefareshi') | null;
+  /**
+   * خالی یعنی سایز پیش‌فرض تنظیمات فروشگاه.
+   */
+  postrateCartonSize?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9') | null;
+  /**
    * مبلغ ثابت برای هر سفارش، در واحد پول همین سایت. برای ۸۰٬۰۰۰ تومان، ۸۰۰۰۰.
    */
-  shippingFee: number;
+  shippingFee?: number | null;
   /**
    * مبلغ ثابت و مستقل برای هر سفارش؛ پیش‌فرض صفر.
    */
   packagingFee?: number | null;
-  freeShippingPolicy: 'fixed' | 'always' | 'threshold';
+  /**
+   * روش‌های نرخ زندهٔ پست همیشه با نرخ همان استعلام محاسبه می‌شوند.
+   */
+  freeShippingPolicy?: ('fixed' | 'always' | 'threshold') | null;
   /**
    * مبنای مقایسه، جمع کالاها پس از تخفیف است؛ نه مبلغ کل با ارسال و بسته‌بندی. برای ۲٬۰۰۰٬۰۰۰ تومان، ۲۰۰۰۰۰۰.
    */
@@ -8934,6 +8992,7 @@ export interface ProductsSelect<T extends boolean = true> {
         attributeValues?: T;
         active?: T;
         weight?: T;
+        weightGrams?: T;
         sourceId?: T;
         sourceStatus?: T;
         id?: T;
@@ -8971,6 +9030,7 @@ export interface ProductsSelect<T extends boolean = true> {
   length?: T;
   width?: T;
   height?: T;
+  weightGrams?: T;
   metaTitle?: T;
   metaDescription?: T;
   canonicalUrl?: T;
@@ -9065,6 +9125,8 @@ export interface OrdersSelect<T extends boolean = true> {
               id?: T;
             };
         quantity?: T;
+        weightGrams?: T;
+        weightTotalGrams?: T;
         unitPrice?: T;
         subtotal?: T;
         taxTotal?: T;
@@ -9123,6 +9185,8 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         methodId?: T;
         methodTitle?: T;
+        rateSource?: T;
+        carrier?: T;
         total?: T;
         taxTotal?: T;
         packagingTotal?: T;
@@ -9300,6 +9364,16 @@ export interface StoreSelect<T extends boolean = true> {
     | {
         enabled?: T;
       };
+  postrate?:
+    | T
+    | {
+        enabled?: T;
+        apiKey?: T;
+        originCity?: T;
+        service?: T;
+        defaultWeightGrams?: T;
+        defaultCartonSize?: T;
+      };
   paymentInstructions?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -9321,6 +9395,9 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
         cityId?: T;
         id?: T;
       };
+  rateSource?: T;
+  postrateService?: T;
+  postrateCartonSize?: T;
   shippingFee?: T;
   packagingFee?: T;
   freeShippingPolicy?: T;

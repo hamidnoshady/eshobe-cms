@@ -1,4 +1,4 @@
-import type { Endpoint, PayloadRequest } from 'payload'
+import type { Endpoint } from 'payload'
 
 import { addDataAndFileToRequest } from 'payload'
 
@@ -11,6 +11,7 @@ import { isLocale } from '@/lib/locales'
 import { clientKey, consume } from '@/lib/rate-limit'
 import { publicIranRegions } from '@/lib/iran-regions'
 import { buildShippingChoices } from '@/lib/shipping-service'
+import { postrateSettingsForSite } from '@/postrate/settings'
 import { siteFromRequestOrSiteKey } from '@/lib/site-request'
 import { storeSettingsForSite } from '@/lib/store'
 
@@ -180,6 +181,10 @@ export const shippingQuote: Endpoint['handler'] = async (req) => {
     })
   }
 
+  const postrate = await postrateSettingsForSite(req, String(site.id))
+  const weightGrams =
+    cart.cart.weightGrams + cart.cart.weightMissingUnits * postrate.defaultWeightGrams
+
   const quoted = await buildShippingChoices({
     couponCode,
     currency,
@@ -191,6 +196,11 @@ export const shippingQuote: Endpoint['handler'] = async (req) => {
     lines: cart.cart.lines,
     locale: requestedLocale,
     merchandiseSubtotal,
+    postrate: {
+      settings: postrate,
+      siteDomain: site.domain,
+      weightGrams,
+    },
     req,
     siteId: String(site.id),
     subtotal: cart.cart.subtotal,
@@ -250,17 +260,39 @@ export const shippingQuote: Endpoint['handler'] = async (req) => {
 
   const methods = quoted.choices
 
+  const carrierFailure = offer.rejected.find((row) =>
+    ['carrier_unavailable', 'carrier_destination_unsupported', 'carrier_unsupported_currency'].includes(
+      row.reason,
+    ),
+  )?.reason
+  const code = methods.length
+    ? 'ok'
+    : carrierFailure === 'carrier_destination_unsupported'
+      ? 'carrier_destination_unsupported'
+      : carrierFailure === 'carrier_unsupported_currency'
+        ? 'carrier_unsupported_currency'
+        : carrierFailure === 'carrier_unavailable'
+          ? 'shipping_carrier_unavailable'
+          : 'no_eligible_method'
+  const message = methods.length
+    ? undefined
+    : carrierFailure === 'carrier_destination_unsupported'
+      ? 'پست‌ریت برای این مقصد نرخ ندارد؛ روش ارسال دیگری انتخاب کنید.'
+      : carrierFailure === 'carrier_unsupported_currency'
+        ? 'نرخ زندهٔ پست برای واحد پول این فروشگاه پشتیبانی نمی‌شود.'
+        : carrierFailure === 'carrier_unavailable'
+          ? 'نرخ زندهٔ پست در حال حاضر در دسترس نیست؛ روش ارسال دیگری انتخاب کنید.'
+          : offer.destination.cityId
+            ? 'برای این مقصد روش ارسال فعالی تعریف نشده است.'
+            : 'برای مشاهدهٔ روش‌های ارسال، شهر مقصد را انتخاب کنید.'
+
   return json({
-    code: methods.length ? 'ok' : 'no_eligible_method',
+    code,
     currency,
     destination: offer.destination,
     discountTotal,
     merchandiseSubtotal,
-    message: methods.length
-      ? undefined
-      : offer.destination.cityId
-        ? 'برای این مقصد روش ارسال فعالی تعریف نشده است.'
-        : 'برای مشاهدهٔ روش‌های ارسال، شهر مقصد را انتخاب کنید.',
+    message,
     methods,
     ok: true,
     shippingEnabled: true,

@@ -7,6 +7,9 @@ import { idOf } from '@/lib/ids'
 import { resolveShippingDestination, methodServesDestination, priceShippingMethod } from '@/lib/shipping'
 
 import { canManageShippingForSite } from '@/collections/hooks/shippingMethods'
+import { postrateCityForIranCityId } from '@/postrate/cities'
+import { declaredValueToman, postrateQuote } from '@/postrate/client'
+import { postrateSettingsForSite } from '@/postrate/settings'
 
 /**
  * The small actions that are not a plain Create/Save, kept as Payload collection
@@ -147,7 +150,79 @@ export const previewShippingMethod: Endpoint['handler'] = async (req) => {
 
   const currencyMismatch = String(method.currency ?? '') !== siteCurrency
   const serves = methodServesDestination(method, destination.destination)
-  const quote = priceShippingMethod({ merchandiseSubtotal: subtotal, method })
+  const isPostrate = (method as { rateSource?: string }).rateSource === 'postrate'
+  const postrate = await postrateSettingsForSite(req, siteId)
+  const postrateCity = postrateCityForIranCityId(destination.destination.cityId)
+  const weightGrams = Math.max(
+    1,
+    Number.isSafeInteger(Number(sample.weightGrams))
+      ? Number(sample.weightGrams)
+      : postrate.defaultWeightGrams,
+  )
+  const declaredToman = declaredValueToman(subtotal, siteCurrency as never)
+
+  let carrier: null | Record<string, unknown> = null
+  let carrierReason: null | string = null
+  let quote: ReturnType<typeof priceShippingMethod> = null
+
+  if (isPostrate) {
+    if (currencyMismatch) {
+      carrierReason = 'واحد پول روش با واحد پول فروشگاه یکی نیست.'
+    } else if (!serves) {
+      carrierReason = 'این روش برای مقصد نمونه تعریف نشده است.'
+    } else if (!postrate.enabled || !postrate.apiKey) {
+      carrierReason = 'پست‌ریت در تنظیمات فروشگاه فعال یا کامل نشده است.'
+    } else if (!postrateCity) {
+      carrierReason = 'پست‌ریت برای این شهر نرخ ندارد؛ یکی از شهرهای پشتیبانی‌شده را انتخاب کنید.'
+    } else if (declaredToman === null) {
+      carrierReason = 'واحد پول فروشگاه برای پست‌ریت پشتیبانی نمی‌شود.'
+    } else {
+      const priced = await postrateQuote({
+        cartonSize:
+          typeof (method as { postrateCartonSize?: unknown }).postrateCartonSize === 'number'
+            ? Number((method as { postrateCartonSize?: number }).postrateCartonSize)
+            : typeof (method as { postrateCartonSize?: unknown }).postrateCartonSize === 'string'
+              ? Number((method as { postrateCartonSize?: string }).postrateCartonSize)
+              : postrate.defaultCartonSize,
+        declaredValueToman: declaredToman,
+        destination: postrateCity.code,
+        domain: String((await siteFor(req, siteId))?.domain ?? ''),
+        service:
+          (method as { postrateService?: string }).postrateService === 'sefareshi'
+            ? 'sefareshi'
+            : postrate.service,
+        settings: postrate,
+        weightGrams,
+      })
+      if (!priced.ok) carrierReason = 'نرخ پست‌ریت در دسترس نیست.'
+      else {
+        carrier = priced.quote as unknown as Record<string, unknown>
+        const shippingFee =
+          siteCurrency === 'IRR' ? priced.quote.totalPayableToman * 10 : priced.quote.totalPayableToman
+        const packagingFee = Number((method as { packagingFee?: number }).packagingFee ?? 0)
+        quote = {
+          carrier: priced.quote,
+          deliveryEstimate: null,
+          description: null,
+          displayOrder: 0,
+          freeShippingApplied: shippingFee === 0,
+          freeShippingPolicy: 'fixed',
+          freeShippingThreshold: null,
+          methodId: id || 'preview',
+          name: String(method.name ?? 'پیش‌نمایش'),
+          packagingFee,
+          packagingWaivable: false,
+          packagingWaived: false,
+          rateSource: 'postrate',
+          remainingToFree: null,
+          shippingFee,
+          total: shippingFee + packagingFee,
+        }
+      }
+    }
+  } else {
+    quote = priceShippingMethod({ merchandiseSubtotal: subtotal, method })
+  }
 
   const reasons: string[] = []
   if (method.archived === true) reasons.push('روش بایگانی شده است و در استعلام خرید نمی‌آید.')
@@ -158,8 +233,10 @@ export const previewShippingMethod: Endpoint['handler'] = async (req) => {
     )
   }
   if (!serves) reasons.push('این روش برای استان/شهر انتخاب‌شده در نمونه تعریف نشده است.')
+  if (carrierReason) reasons.push(carrierReason)
 
   return json({
+    carrier,
     currency: siteCurrency,
     currencyMismatch,
     destination: destination.destination,
@@ -173,6 +250,7 @@ export const previewShippingMethod: Endpoint['handler'] = async (req) => {
     siteCurrency,
     source: draft ? 'unsaved-form-values' : 'saved-configuration',
     subtotal,
+    weightGrams,
   })
 }
 
@@ -255,6 +333,9 @@ export const duplicateShippingMethod: Endpoint['handler'] = async (req) => {
     freeShippingPolicy: source.freeShippingPolicy ?? 'fixed',
     freeShippingThreshold: source.freeShippingThreshold ?? undefined,
     name: uniqueCopy(source.name, copySuffix),
+    postrateCartonSize: source.postrateCartonSize ?? undefined,
+    postrateService: source.postrateService ?? undefined,
+    rateSource: source.rateSource ?? 'fixed',
     packagingFee: source.packagingFee ?? 0,
     shippingFee: source.shippingFee ?? 0,
     site: siteId,

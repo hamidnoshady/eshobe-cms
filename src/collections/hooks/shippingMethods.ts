@@ -9,6 +9,8 @@ import {
   FREE_SHIPPING_POLICIES,
   SHIPPING_AVAILABILITY_MODES,
 } from '@/lib/shipping'
+import { isPostrateCityCode, isPostrateServiceCode } from '@/postrate/cities'
+import { postrateSettingsForSite } from '@/postrate/settings'
 
 import { failField, siteIdOfWrite } from './contentSameSite'
 
@@ -158,6 +160,24 @@ export const validateShippingMethod: CollectionBeforeValidateHook = async ({
     errors.push({ message: 'نوع دسترسی مقصد معتبر نیست.', path: 'availabilityMode' })
   }
 
+  const rateSource = row.rateSource ?? stored.rateSource ?? 'fixed'
+  if (rateSource !== 'fixed' && rateSource !== 'postrate') {
+    errors.push({ message: 'منبع نرخ ارسال معتبر نیست.', path: 'rateSource' })
+  }
+  if (rateSource === 'postrate') {
+    const service = row.postrateService ?? stored.postrateService
+    const carton = row.postrateCartonSize ?? stored.postrateCartonSize
+    if (service !== undefined && service !== null && !isPostrateServiceCode(service)) {
+      errors.push({ message: 'سرویس پست‌ریت معتبر نیست.', path: 'postrateService' })
+    }
+    if (carton !== undefined && carton !== null && carton !== '') {
+      const parsed = Number(carton)
+      if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 9) {
+        errors.push({ message: 'سایز کارتن باید بین ۱ تا ۹ باشد.', path: 'postrateCartonSize' })
+      }
+    }
+  }
+
   const shippingFee = row.shippingFee ?? stored.shippingFee ?? 0
   const packagingFee = row.packagingFee ?? stored.packagingFee ?? 0
   if (!integerAtLeastZero(shippingFee)) {
@@ -261,6 +281,15 @@ export const normalizeShippingMethod: CollectionBeforeChangeHook = async ({
 
   if (result.archived === true) result.active = false
 
+  if ((result.rateSource ?? stored.rateSource ?? 'fixed') === 'postrate') {
+    // A live carrier rate is not a fixed price and cannot also be "free above X":
+    // one source of truth for the shipping charge.
+    result.freeShippingPolicy = 'fixed'
+    result.freeShippingThreshold = null
+    result.waivePackagingWhenFree = false
+    result.shippingFee = 0
+  }
+
   const siteCurrency = await siteCurrencyFor(req, siteId)
   if (operation === 'create' || result.currencyReviewConfirmed === true) {
     result.currency = siteCurrency
@@ -272,6 +301,23 @@ export const normalizeShippingMethod: CollectionBeforeChangeHook = async ({
   const effectiveArchived =
     typeof result.archived === 'boolean' ? result.archived : stored.archived === true
   const willBeActive = effectiveActive === true && effectiveArchived !== true
+
+  if (willBeActive && (result.rateSource ?? stored.rateSource ?? 'fixed') === 'postrate') {
+    const postrate = await postrateSettingsForSite(req, siteId)
+    if (!postrate.enabled || !postrate.apiKey || !isPostrateCityCode(postrate.originCity)) {
+      throw new ValidationError({
+        collection: collection.slug,
+        errors: [
+          {
+            message:
+              'برای فعال‌کردن روش نرخ زندهٔ پست، ابتدا در تنظیمات فروشگاه کلید API پست‌ریت و شهر مبدأ را وارد و پست‌ریت را فعال کنید.',
+            path: 'active',
+          },
+        ],
+        req,
+      })
+    }
+  }
 
   if (hadActive && !willBeActive && (await shippingEnabledFor(req, siteId))) {
     const { totalDocs } = await otherActiveMethods(req, siteId, idOf(stored.id) ?? idOf(result.id))

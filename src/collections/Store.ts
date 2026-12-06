@@ -7,6 +7,8 @@ import { scopedPublicRead } from '../access/siteRead'
 import { hiddenFromOperators } from '@/admin/visibility'
 import { revalidateSiteGlobal, revalidateSiteGlobalDelete } from '@/hooks/revalidateSiteGlobal'
 import { guardStoreShipping } from './hooks/storeShipping'
+import { guardStorePostrate } from './hooks/storePostrate'
+import { postrateCityOptions, postrateServiceOptions } from '@/postrate/cities'
 
 /**
  * A store site's commerce settings — one document per site, edited like a global.
@@ -102,6 +104,86 @@ export const Store: CollectionConfig<'store'> = {
       ],
     },
     {
+      name: 'postrate',
+      type: 'group',
+      label: 'پست‌ریت (نرخ زنده پست)',
+      admin: {
+        description:
+          'کلید API پست‌ریت مخصوص همین دامنه است؛ فقط برای روش‌هایی که «نرخ زنده پست» را انتخاب کرده‌اند استفاده می‌شود. کلید در پاسخ عمومی فروشگاه نمایش داده نمی‌شود.',
+      },
+      fields: [
+        {
+          name: 'enabled',
+          type: 'checkbox',
+          label: 'محاسبهٔ نرخ پست با پست‌ریت فعال است',
+          defaultValue: false,
+          admin: {
+            description:
+              'برای فعال‌کردن، کلید API و شهر مبدأ را وارد کنید. نرخ فقط برای شهرهای پشتیبانی‌شدهٔ پست‌ریت (تهران، اصفهان، مشهد، شیراز، تبریز، کرج، رشت، اهواز) قابل استعلام است.',
+          },
+        },
+        {
+          name: 'apiKey',
+          type: 'text',
+          label: 'کلید API پست‌ریت',
+          access: {
+            // `store` is publicly readable for prices and currency. A carrier token has
+            // no business in that response; only a signed-in site member may read it.
+            read: ({ req: { user } }) => Boolean(user),
+          },
+          admin: {
+            description:
+              'کلید دامنهٔ همین فروشگاه از پنل پست‌ریت (postrate.ir/dashboard). مثال: pr_live_… — این کلید فقط در سرور استفاده می‌شود و به مرورگر خریدار نمی‌رود.',
+          },
+        },
+        {
+          name: 'originCity',
+          type: 'select',
+          label: 'شهر مبدأ',
+          defaultValue: 'tehran',
+          options: postrateCityOptions,
+        },
+        {
+          name: 'service',
+          type: 'select',
+          label: 'سرویس پیش‌فرض پست',
+          defaultValue: 'pishtaz',
+          options: postrateServiceOptions,
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'defaultWeightGrams',
+              type: 'number',
+              label: 'وزن پیش‌فرض هر قلم (گرم)',
+              defaultValue: 500,
+              min: 1,
+              max: 30000,
+              admin: {
+                description:
+                  'برای محصولاتی که وزنشان ثبت نشده است. در صورت ثبت weightGrams روی محصول یا تنوع، همان اولویت دارد.',
+                width: '50',
+              },
+            },
+            {
+              name: 'defaultCartonSize',
+              type: 'select',
+              label: 'سایز کارتن پیش‌فرض',
+              options: Array.from({ length: 9 }, (_, index) => ({
+                label: index === 8 ? 'نامتعارف یا بزرگ‌تر از ۹' : `سایز ${index + 1}`,
+                value: String(index + 1),
+              })),
+              admin: {
+                description: 'اختیاری؛ اگر خالی بماند پست‌ریت بر اساس وزن تخمین می‌زند.',
+                width: '50',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
       name: 'paymentInstructions',
       type: 'textarea',
       label: 'دستور پرداخت',
@@ -120,7 +202,7 @@ export const Store: CollectionConfig<'store'> = {
     },
   ],
   hooks: {
-    beforeChange: [guardStoreShipping],
+    beforeChange: [guardStoreShipping, guardStorePostrate],
     afterChange: [revalidateSiteGlobal('store')],
     afterDelete: [revalidateSiteGlobalDelete('store')],
   },

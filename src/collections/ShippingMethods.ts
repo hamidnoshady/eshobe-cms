@@ -147,6 +147,53 @@ export const ShippingMethods: CollectionConfig<'shipping-methods'> = {
       ],
     },
     {
+      name: 'rateSource',
+      type: 'select',
+      label: 'منبع نرخ ارسال',
+      defaultValue: 'fixed',
+      options: [
+        { label: 'مبلغ ثابت (همین صفحه)', value: 'fixed' },
+        { label: 'نرخ زندهٔ پست با پست‌ریت', value: 'postrate' },
+      ],
+      admin: {
+        description:
+          'برای «پست پیشتاز/سفارشی» با نرخ روز، پست‌ریت را انتخاب کنید. نرخ از API پست‌ریت و بر اساس وزن و مقصد محاسبه می‌شود؛ مبلغ ثابت پایین نادیده گرفته می‌شود.',
+      },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'postrateService',
+          type: 'select',
+          label: 'سرویس پست‌ریت',
+          options: [
+            { label: 'پست پیشتاز', value: 'pishtaz' },
+            { label: 'پست سفارشی', value: 'sefareshi' },
+          ],
+          admin: {
+            condition: (data) => data?.rateSource === 'postrate',
+            description: 'خالی یعنی سرویس پیش‌فرض تنظیمات فروشگاه.',
+            width: '50',
+          },
+        },
+        {
+          name: 'postrateCartonSize',
+          type: 'select',
+          label: 'سایز کارتن این روش',
+          options: Array.from({ length: 9 }, (_, index) => ({
+            label: index === 8 ? 'نامتعارف یا بزرگ‌تر از ۹' : `سایز ${index + 1}`,
+            value: String(index + 1),
+          })),
+          admin: {
+            condition: (data) => data?.rateSource === 'postrate',
+            description: 'خالی یعنی سایز پیش‌فرض تنظیمات فروشگاه.',
+            width: '50',
+          },
+        },
+      ],
+    },
+    {
       type: 'row',
       fields: [
         {
@@ -158,6 +205,7 @@ export const ShippingMethods: CollectionConfig<'shipping-methods'> = {
           required: true,
           validate: validatePriceMinor,
           admin: {
+            condition: (data) => data?.rateSource !== 'postrate',
             description: 'مبلغ ثابت برای هر سفارش، در واحد پول همین سایت. برای ۸۰٬۰۰۰ تومان، ۸۰۰۰۰.',
             width: '50',
           },
@@ -187,6 +235,10 @@ export const ShippingMethods: CollectionConfig<'shipping-methods'> = {
         { label: 'رایگان از مبلغ مشخصی از کالاها', value: 'threshold' },
       ],
       required: true,
+      admin: {
+        condition: (data) => data?.rateSource !== 'postrate',
+        description: 'روش‌های نرخ زندهٔ پست همیشه با نرخ همان استعلام محاسبه می‌شوند.',
+      },
     },
     {
       name: 'freeShippingThreshold',
@@ -195,7 +247,8 @@ export const ShippingMethods: CollectionConfig<'shipping-methods'> = {
       min: 0,
       validate: validatePriceMinor,
       admin: {
-        condition: (data) => data?.freeShippingPolicy === 'threshold',
+        condition: (data) =>
+          data?.rateSource !== 'postrate' && data?.freeShippingPolicy === 'threshold',
         description:
           'مبنای مقایسه، جمع کالاها پس از تخفیف است؛ نه مبلغ کل با ارسال و بسته‌بندی. برای ۲٬۰۰۰٬۰۰۰ تومان، ۲۰۰۰۰۰۰.',
       },
@@ -206,7 +259,8 @@ export const ShippingMethods: CollectionConfig<'shipping-methods'> = {
       label: 'وقتی ارسال رایگان شد، بسته‌بندی هم رایگان شود',
       defaultValue: false,
       admin: {
-        condition: (data) => data?.freeShippingPolicy !== 'fixed',
+        condition: (data) =>
+          data?.rateSource !== 'postrate' && data?.freeShippingPolicy !== 'fixed',
         description:
           'پیش‌فرض خاموش است: ارسال رایگان یعنی هزینهٔ ارسال صفر، نه بسته‌بندی. برای روش‌هایی که بسته‌بندی هدیه دارند، خاموش بگذارید.',
       },
