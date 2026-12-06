@@ -43,7 +43,8 @@ The web process uses the restricted `DATABASE_URL` role; only the migrator gets
 4. **Dump the database before the deploy.**
    ```bash
    ts=$(date -u +%Y%m%d-%H%M%S)
-   docker exec db-ltabipqxfaajai7jeuc3g5eb pg_dump -U eshobe -d eshobe -Fc \
+   docker exec db-ltabipqxfaajai7jeuc3g5eb sh -c \
+     'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' \
      > /srv/appdata/eshobe-cms/pre-deploy/eshobe-cms-pre-<sha>-$ts.dump
    ls -lh /srv/appdata/eshobe-cms/pre-deploy/ | tail -3
    ```
