@@ -131,7 +131,7 @@ test.describe('Retail shipping', () => {
       'http://localhost:3000/api/checkout/shipping-quote',
       {
         data: {
-          cityId: 'te-1',
+          cityId: 'te-10',
           items: [{ product: productId, quantity: 1 }],
           provinceId: 'te',
         },

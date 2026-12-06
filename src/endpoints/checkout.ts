@@ -38,7 +38,7 @@ import {
   retailFingerprint,
 } from '@/lib/shipping-service'
 import { resolveShippingDestination } from '@/lib/shipping'
-import { siteFromRequest } from '@/lib/site-query'
+import { siteFromRequestOrSiteKey } from '@/lib/site-request'
 import { storeSettingsForSite } from '@/lib/store'
 import { PaymentGatewayNotConfigured, resolvePaymentProvider } from '@/payments'
 
@@ -340,7 +340,7 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
     return Response.json({ message: 'ثبت شد.', ok: true })
   }
 
-  const site = await siteFromRequest(req)
+  const site = await siteFromRequestOrSiteKey(req)
 
   if (!site) return badRequest('unknown host')
 
@@ -1247,7 +1247,7 @@ export const completeCheckout: Endpoint['handler'] = async (req) => {
     return badRequest('order id missing or malformed')
   }
 
-  const site = await siteFromRequest(req)
+  const site = await siteFromRequestOrSiteKey(req)
 
   if (!site) return badRequest('unknown host')
 
