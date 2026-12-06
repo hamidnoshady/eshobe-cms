@@ -22,6 +22,15 @@ type PreviewQuote = {
 }
 
 type PreviewResult = {
+  carrier?: null | {
+    baseTariff?: number
+    insuranceFee?: number
+    service?: string
+    totalPayableToman?: number
+    vatTax?: number
+    weightGrams?: number
+    zonePersian?: null | string
+  }
   currency?: string
   currencyMismatch?: boolean
   destination?: { cityName?: null | string; provinceName?: string }
@@ -58,6 +67,7 @@ export const ShippingMethodPreview: React.FC = () => {
   const [provinceId, setProvinceId] = useState('te')
   const [cityId, setCityId] = useState('te-10')
   const [subtotal, setSubtotal] = useState('2000000')
+  const [weightGrams, setWeightGrams] = useState('500')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<null | PreviewResult>(null)
   const [error, setError] = useState<null | string>(null)
@@ -113,6 +123,9 @@ export const ShippingMethodPreview: React.FC = () => {
       freeShippingThreshold: valueOf('freeShippingThreshold') ?? undefined,
       name: valueOf('name') || 'روش ارسال',
       packagingFee: numberValue(valueOf('packagingFee')),
+      postrateCartonSize: valueOf('postrateCartonSize') || undefined,
+      postrateService: valueOf('postrateService') || undefined,
+      rateSource: valueOf('rateSource') || 'fixed',
       shippingFee: numberValue(valueOf('shippingFee')),
       site: valueOf('site') || undefined,
       waivePackagingWhenFree: valueOf('waivePackagingWhenFree') === true,
@@ -127,6 +140,7 @@ export const ShippingMethodPreview: React.FC = () => {
             cityId: effectiveCityId,
             merchandiseSubtotal: numberValue(subtotal),
             provinceId,
+            weightGrams: numberValue(weightGrams, 500),
           },
         }),
         credentials: 'include',
@@ -209,6 +223,15 @@ export const ShippingMethodPreview: React.FC = () => {
             onChange={(event) => setSubtotal(event.target.value)}
             style={fieldStyle}
             value={subtotal}
+          />
+        </label>
+        <label>
+          <div style={labelStyle}>وزن نمونه (گرم)</div>
+          <input
+            inputMode="numeric"
+            onChange={(event) => setWeightGrams(event.target.value)}
+            style={fieldStyle}
+            value={weightGrams}
           />
         </label>
       </div>
@@ -305,6 +328,26 @@ export const ShippingMethodPreview: React.FC = () => {
                 )}
               </tbody>
             </table>
+          )}
+
+          {result.carrier && (
+            <div
+              style={{
+                background: 'var(--theme-elevation-50)',
+                borderRadius: 8,
+                fontSize: 12,
+                lineHeight: 1.9,
+                marginBlockStart: 12,
+                padding: '10px 12px',
+              }}
+            >
+              <div style={{ fontWeight: 700, marginBlockEnd: 4 }}>ریز نرخ پست‌ریت</div>
+              <div>پهنه: {result.carrier.zonePersian || '—'} · سرویس: {result.carrier.service}</div>
+              <div>تعرفهٔ پایه: {formatPrice(result.carrier.baseTariff ?? 0, currency, 'fa')}</div>
+              <div>بیمه: {formatPrice(result.carrier.insuranceFee ?? 0, currency, 'fa')}</div>
+              <div>مالیات: {formatPrice(result.carrier.vatTax ?? 0, currency, 'fa')}</div>
+              <div>وزن محاسبه‌شده: {result.carrier.weightGrams ?? 0} گرم</div>
+            </div>
           )}
 
           {result.currencyMismatch && (

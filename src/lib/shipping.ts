@@ -1,4 +1,4 @@
-import { cityBelongsToProvince, cityLabel, provinceForId, provinceLabel } from './iran-regions'
+import { cityBelongsToProvince, cityLabel, provinceForId } from './iran-regions'
 
 /**
  * The one shipping price list.
@@ -47,6 +47,9 @@ export type ShippingMethodLike = {
   currency?: null | string
   destinations?: null | ShippingDestinationRule[]
   displayOrder?: null | number
+  rateSource?: 'fixed' | 'postrate' | null
+  postrateCartonSize?: null | number | string
+  postrateService?: null | string
   freeShippingPolicy?: null | FreeShippingPolicy
   freeShippingThreshold?: null | number
   packagingFee?: null | number
@@ -65,6 +68,20 @@ export type ShippingMethodQuote = {
   total: number
   freeShippingApplied: boolean
   freeShippingPolicy: FreeShippingPolicy
+  rateSource: 'fixed' | 'postrate'
+  carrier: null | {
+    baseTariff: number
+    cartonSize: null | number
+    cartonSizeEstimated: boolean
+    declaredValueToman: number
+    insuranceFee: number
+    service: string
+    totalPayableToman: number
+    vatTax: number
+    weightGrams: number
+    zone: null | string
+    zonePersian: null | string
+  }
   /** Only for `threshold`; otherwise null. */
   freeShippingThreshold: null | number
   /** Minor units still needed to reach a threshold; 0 once reached, null otherwise. */
@@ -81,6 +98,10 @@ export type RejectedShippingMethod = {
     | 'inactive'
     | 'archived'
     | 'currency_mismatch'
+    | 'carrier_required'
+    | 'carrier_unavailable'
+    | 'carrier_destination_unsupported'
+    | 'carrier_unsupported_currency'
     | 'destination_mismatch'
     | 'invalid_method'
 }
@@ -210,6 +231,8 @@ export const priceShippingMethod = ({
   merchandiseSubtotal: number
   method: ShippingMethodLike
 }): null | ShippingMethodQuote => {
+  if ((method.rateSource ?? 'fixed') === 'postrate') return null
+
   const normalized = normalizeMethod(method)
   if (normalized === null) return null
   if (!Number.isSafeInteger(merchandiseSubtotal) || merchandiseSubtotal < 0) return null
@@ -230,6 +253,7 @@ export const priceShippingMethod = ({
     deliveryEstimate: normalizedText(method.deliveryEstimate),
     description: normalizedText(method.description),
     displayOrder: Number.isSafeInteger(method.displayOrder) ? Number(method.displayOrder) : 0,
+    carrier: null,
     freeShippingApplied,
     freeShippingPolicy,
     freeShippingThreshold,
@@ -238,6 +262,7 @@ export const priceShippingMethod = ({
     packagingFee: packagingCharge,
     packagingWaivable: normalized.waivePackagingWhenFree && packagingFee > 0,
     packagingWaived,
+    rateSource: 'fixed',
     remainingToFree:
       freeShippingPolicy === 'threshold' && freeShippingThreshold !== null && !thresholdReached
         ? freeShippingThreshold - merchandiseSubtotal
@@ -283,6 +308,11 @@ export const quoteShippingMethods = ({
     }
     if (!methodServesDestination(method, destination)) {
       rejected.push({ methodId: String(method.id), reason: 'destination_mismatch' })
+      continue
+    }
+
+    if ((method.rateSource ?? 'fixed') === 'postrate') {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_required' })
       continue
     }
 

@@ -1,12 +1,18 @@
 import type { PayloadRequest } from 'payload'
 
-import type { Order, Site } from '@/payload-types'
+import type { Order } from '@/payload-types'
 
 import { cartFingerprint } from '@/lib/cafe-order'
+import { tomanToRial } from '@/lib/money'
 import { signShippingQuote } from '@/lib/shipping-quote'
+import { postrateCityForIranCityId } from '@/postrate/cities'
+import { declaredValueToman, postrateQuote, type PostrateSettings } from '@/postrate/client'
+import { postrateSettingsForSite } from '@/postrate/settings'
 import {
-  quoteShippingMethods,
+  methodServesDestination,
+  priceShippingMethod,
   resolveShippingDestination,
+  type RejectedShippingMethod,
   type ShippingDestinationInput,
   type ShippingDestination,
   type ShippingMethodQuote,
@@ -80,6 +86,16 @@ export type ShippingOffer = {
   eligible: ShippingMethodQuote[]
   methodsConfigured: number
   methodsInCurrency: number
+  rejected: RejectedShippingMethod[]
+}
+
+export type PostrateQuoteContext = {
+  /** Omit to load the site's Store settings through `postrateSettingsForSite`. */
+  settings?: PostrateSettings
+  siteDomain: string
+  weightGrams: number
+  fetchImpl?: typeof fetch
+  baseUrl?: string
 }
 
 export const quoteForSite = async ({
@@ -87,6 +103,7 @@ export const quoteForSite = async ({
   destinationInput,
   locale,
   merchandiseSubtotal,
+  postrate,
   req,
   siteId,
 }: {
@@ -94,6 +111,7 @@ export const quoteForSite = async ({
   destinationInput: ShippingDestinationInput
   locale?: 'en' | 'fa'
   merchandiseSubtotal: number
+  postrate?: PostrateQuoteContext
   req: PayloadRequest
   siteId: string
 }): Promise<
@@ -104,22 +122,136 @@ export const quoteForSite = async ({
   if (!destination.ok) return destination
 
   const methods = await loadShippingMethods({ locale, req, siteId })
-  const priced = quoteShippingMethods({
-    currency,
-    destination: destination.destination,
+  const eligible: ShippingMethodQuote[] = []
+  const rejected: RejectedShippingMethod[] = []
+  const hasPostrate = methods.all.some(
+    (method) => (method.rateSource ?? 'fixed') === 'postrate' && method.active === true,
+  )
+  const settings =
+    postrate?.settings ?? (hasPostrate ? await postrateSettingsForSite(req, siteId) : null)
+  const declaredToman = declaredValueToman(
     merchandiseSubtotal,
-    methods: methods.all,
-  })
+    currency as Parameters<typeof declaredValueToman>[1],
+  )
+
+  for (const method of methods.all) {
+    if (method.archived === true) {
+      rejected.push({ methodId: String(method.id), reason: 'archived' })
+      continue
+    }
+    if (method.active !== true) {
+      rejected.push({ methodId: String(method.id), reason: 'inactive' })
+      continue
+    }
+    if (method.currency !== currency) {
+      rejected.push({ methodId: String(method.id), reason: 'currency_mismatch' })
+      continue
+    }
+    if (!methodServesDestination(method, destination.destination) || !destination.destination.cityId) {
+      rejected.push({ methodId: String(method.id), reason: 'destination_mismatch' })
+      continue
+    }
+
+    if ((method.rateSource ?? 'fixed') !== 'postrate') {
+      const quote = priceShippingMethod({ merchandiseSubtotal, method })
+      if (quote) eligible.push(quote)
+      else rejected.push({ methodId: String(method.id), reason: 'invalid_method' })
+      continue
+    }
+
+    // Live carrier rate. Every failure is an explicit rejection rather than a silent
+    // omission: the owner's preview shows why, and the public quote can explain that
+    // this destination is not served by Post.
+    if (currency !== 'IRT' && currency !== 'IRR') {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_unsupported_currency' })
+      continue
+    }
+    if (!settings?.enabled || !settings.apiKey) {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_unavailable' })
+      continue
+    }
+    const destinationCity = postrateCityForIranCityId(destination.destination.cityId)
+    if (!destinationCity) {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_destination_unsupported' })
+      continue
+    }
+    if (declaredToman === null || !Number.isSafeInteger(postrate?.weightGrams) || (postrate?.weightGrams ?? 0) < 1) {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_unavailable' })
+      continue
+    }
+
+    const carrier = await postrateQuote({
+      baseUrl: postrate?.baseUrl,
+      cartonSize:
+        typeof method.postrateCartonSize === 'number'
+          ? method.postrateCartonSize
+          : typeof method.postrateCartonSize === 'string'
+            ? Number(method.postrateCartonSize)
+            : settings.defaultCartonSize,
+      declaredValueToman: declaredToman,
+      destination: destinationCity.code,
+      domain: postrate?.siteDomain ?? '',
+      fetchImpl: postrate?.fetchImpl,
+      service:
+        method.postrateService === 'pishtaz' || method.postrateService === 'sefareshi'
+          ? method.postrateService
+          : settings.service,
+      settings,
+      weightGrams: postrate?.weightGrams ?? 0,
+    })
+    if (!carrier.ok) {
+      rejected.push({ methodId: String(method.id), reason: 'carrier_unavailable' })
+      req.payload.logger.warn({
+        detail: carrier.reason,
+        methodId: String(method.id),
+        msg: `postrate: carrier unavailable for shipping method ${method.id}`,
+      })
+      continue
+    }
+
+    const packagingFee = Number.isSafeInteger(method.packagingFee) && (method.packagingFee ?? 0) >= 0
+      ? (method.packagingFee ?? 0)
+      : 0
+    const shippingFee =
+      currency === 'IRR' ? tomanToRial(carrier.quote.totalPayableToman) : carrier.quote.totalPayableToman
+
+    eligible.push({
+      carrier: carrier.quote,
+      deliveryEstimate: typeof method.deliveryEstimate === 'string' ? method.deliveryEstimate : null,
+      description: typeof method.description === 'string' ? method.description : null,
+      displayOrder: Number.isSafeInteger(method.displayOrder) ? Number(method.displayOrder) : 0,
+      freeShippingApplied: shippingFee === 0,
+      freeShippingPolicy: 'fixed',
+      freeShippingThreshold: null,
+      methodId: String(method.id),
+      name: typeof method.name === 'string' ? method.name : '',
+      packagingFee,
+      packagingWaivable: false,
+      packagingWaived: false,
+      rateSource: 'postrate',
+      remainingToFree: null,
+      shippingFee,
+      total: shippingFee + packagingFee,
+    })
+  }
+
+  eligible.sort(
+    (a, b) =>
+      a.displayOrder - b.displayOrder ||
+      a.name.localeCompare(b.name, 'fa') ||
+      a.methodId.localeCompare(b.methodId),
+  )
 
   return {
     offer: {
       currency,
       destination: destination.destination,
-      eligible: priced.eligible,
+      eligible,
       methodsConfigured: methods.active,
       methodsInCurrency: methods.all.filter(
         (method) => method.active === true && method.currency === currency,
       ).length,
+      rejected,
     },
     ok: true,
   }
@@ -180,6 +312,7 @@ export const buildShippingChoices = async ({
   lines,
   locale,
   merchandiseSubtotal,
+  postrate,
   req,
   siteId,
   subtotal,
@@ -191,6 +324,7 @@ export const buildShippingChoices = async ({
   lines: NonNullable<Order['items']>
   locale?: 'en' | 'fa'
   merchandiseSubtotal: number
+  postrate?: PostrateQuoteContext
   req: PayloadRequest
   siteId: string
   subtotal: number
@@ -203,6 +337,7 @@ export const buildShippingChoices = async ({
     destinationInput,
     locale,
     merchandiseSubtotal,
+    postrate,
     req,
     siteId,
   })

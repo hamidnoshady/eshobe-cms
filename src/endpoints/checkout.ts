@@ -27,6 +27,7 @@ import { resolveCheckoutCart } from '@/lib/checkout-cart'
 import { resolveCheckoutCoupon } from '@/lib/checkout-coupon'
 import { cityLabel, provinceLabel } from '@/lib/iran-regions'
 import { isUuid } from '@/lib/ids'
+import { postrateSettingsForSite } from '@/postrate/settings'
 import { isLocale, localeHref } from '@/lib/locales'
 import { CHECKOUT_BASE } from '@/lib/slug'
 import { readOrderDocs, signOrderReceipt } from '@/lib/order-receipt'
@@ -649,6 +650,9 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
   const merchandiseSubtotal = subtotal - discountTotal
   const locale = requestedLocale
   const retailShipping = !cafe && shippingEnabled
+  const postrate = await postrateSettingsForSite(req, String(site.id))
+  const weightGrams =
+    cart.weightGrams + cart.weightMissingUnits * postrate.defaultWeightGrams
 
   let destination: null | {
     cityId: null | string
@@ -664,6 +668,8 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
   let freeShippingApplied = false
   let freeShippingPolicy: null | string = null
   let freeShippingThreshold: null | number = null
+  let shippingRateSource: 'fixed' | 'postrate' = 'fixed'
+  let shippingCarrier: null | Record<string, unknown> = null
 
   const makeShippingRefusal = async ({
     code,
@@ -684,6 +690,7 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
       lines: resolvedLines,
       locale,
       merchandiseSubtotal,
+      postrate: { settings: postrate, siteDomain: site.domain, weightGrams },
       req,
       siteId: String(site.id),
       subtotal,
@@ -873,6 +880,7 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
       lines: resolvedLines,
       locale,
       merchandiseSubtotal,
+      postrate: { settings: postrate, siteDomain: site.domain, weightGrams },
       req,
       siteId: String(site.id),
       subtotal,
@@ -915,6 +923,8 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
     freeShippingApplied = choice.freeShippingApplied
     freeShippingPolicy = choice.freeShippingPolicy
     freeShippingThreshold = choice.freeShippingThreshold
+    shippingRateSource = choice.rateSource
+    shippingCarrier = choice.carrier as null | Record<string, unknown>
   }
 
   const shippingAddress = retailShipping
@@ -950,6 +960,8 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
           methodTitle: shippingMethodTitle,
           packagingTotal,
           packagingWaived,
+          rateSource: shippingRateSource,
+          ...(shippingCarrier ? { carrier: shippingCarrier } : {}),
           taxTotal: 0,
           total: shippingTotal,
         },

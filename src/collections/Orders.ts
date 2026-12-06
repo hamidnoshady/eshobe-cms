@@ -518,6 +518,8 @@ export const Orders: CollectionConfig<'orders'> = {
           ],
         },
         { name: 'quantity', type: 'number', label: 'تعداد', max: 1000000, min: 1, required: true },
+        { name: 'weightGrams', type: 'number', label: 'وزن واحد هنگام خرید (گرم)', min: 1, admin: { readOnly: true } },
+        { name: 'weightTotalGrams', type: 'number', label: 'وزن سطر هنگام خرید (گرم)', min: 1, admin: { readOnly: true } },
         { name: 'unitPrice', type: 'number', label: 'قیمت واحد', min: 0, required: true, validate: validatePriceMinor },
         { name: 'subtotal', type: 'number', label: 'جمع پیش از تخفیف', min: 0, required: true, validate: validatePriceMinor },
         { name: 'taxTotal', type: 'number', label: 'مالیات سطر', defaultValue: 0, min: 0, validate: validatePriceMinor },
@@ -598,6 +600,22 @@ export const Orders: CollectionConfig<'orders'> = {
       fields: [
         { name: 'methodId', type: 'text', label: 'شناسه روش' },
         { name: 'methodTitle', type: 'text', label: 'عنوان روش هنگام خرید', required: true },
+        {
+          name: 'rateSource',
+          type: 'select',
+          label: 'منبع نرخ هنگام خرید',
+          defaultValue: 'fixed',
+          options: [
+            { label: 'مبلغ ثابت', value: 'fixed' },
+            { label: 'نرخ زندهٔ پست', value: 'postrate' },
+          ],
+        },
+        {
+          name: 'carrier',
+          type: 'json',
+          label: 'جزئیات نرخ پست هنگام خرید',
+          admin: { readOnly: true },
+        },
         { name: 'total', type: 'number', label: 'هزینهٔ ارسال', defaultValue: 0, min: 0, validate: validatePriceMinor },
         { name: 'taxTotal', type: 'number', label: 'مالیات ارسال', defaultValue: 0, min: 0, validate: validatePriceMinor },
         { name: 'packagingTotal', type: 'number', label: 'هزینهٔ بسته‌بندی هنگام خرید', defaultValue: 0, min: 0, validate: validatePriceMinor },
