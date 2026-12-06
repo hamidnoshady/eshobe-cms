@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { parseThemeManifest } from '@/lib/deploy/manifest'
-import { showcaseHostForKey, showcaseCandidateHost } from '@/showcase/deploy'
+import { showcaseHostForKey, showcaseCandidateHost, domainsWithoutHost } from '@/showcase/deploy'
 import {
   datasetMatchesManifest,
   loadDatasetFile,
@@ -194,6 +194,20 @@ describe('the showcase identity', () => {
     expect(showcaseCandidateHost('coffee-poster.demo.bizamiz.ir')).toBe(
       'candidate-coffee-poster.demo.bizamiz.ir',
     )
+  })
+
+  it('releases only the candidate hostname from a previous slot', () => {
+    const domains = [
+      'https://cms-shop-theme1.demo.bizamiz.ir',
+      'https://candidate-cms-shop-theme1.demo.bizamiz.ir',
+      'https://example.com',
+    ]
+    expect(domainsWithoutHost(domains, 'candidate-cms-shop-theme1.demo.bizamiz.ir')).toEqual([
+      'https://cms-shop-theme1.demo.bizamiz.ir',
+      'https://example.com',
+    ])
+    // A hostname that is not present changes nothing.
+    expect(domainsWithoutHost(domains, 'other.demo.bizamiz.ir')).toEqual(domains)
   })
 
   it('signs a token and rejects tampering', () => {

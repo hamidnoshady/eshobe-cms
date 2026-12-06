@@ -4,6 +4,7 @@ import { readyArtifactForCommit } from '@/deploy/artifacts'
 import {
   CoolifyClient,
   boundedLabel,
+  hostOfDomain,
 } from '@/deploy/coolify'
 import { resolveCommitSha } from '@/deploy/github'
 import { resolveDeploymentPlan } from '@/deploy/plan'
@@ -33,6 +34,19 @@ export const showcaseCandidateHost = (hostname: string): string => {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Remove one hostname from a list of Coolify domains, preserving every other entry.
+ *
+ * A completed showcase cutover leaves the retired slot's application stopped but
+ * still configured with the candidate hostname. The next reconcile picks the idle
+ * slot, and `createApplication`/`repointApplication` then fails with Coolify's
+ * `Domain conflicts detected` because the other application still claims it.
+ */
+export const domainsWithoutHost = (domains: string[], hostname: string): string[] => {
+  const host = hostOfDomain(hostname)
+  return domains.filter((domain) => hostOfDomain(domain) !== host)
+}
 
 const text = (value: unknown): string => String(value ?? '').trim()
 
@@ -406,6 +420,18 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
 
   const source = deriveSource(planResult, manifest, pkg, repo)
   const candidateOrigin = deployOrigin(candidateHostname)
+
+  // Release the candidate hostname from every other application before we create or
+  // re-point ours. The retired slot keeps its domains after a cutover, so without
+  // this the next reconcile can never build a candidate.
+  const holders = await client.applicationsHoldingHost(candidateHostname)
+  if (!holders.ok) return fail(req, id, `بررسی دامنهٔ دمو ناموفق بود: ${holders.message}`)
+  for (const holder of holders.data) {
+    if (appUuid && holder.uuid === appUuid) continue
+    const moved = await client.setDomains(holder.uuid, domainsWithoutHost(holder.domains, candidateHostname))
+    if (!moved.ok) return fail(req, id, `آزادسازی دامنهٔ دمو ناموفق بود: ${moved.message}`)
+  }
+
   if (!appUuid) {
     const created = await client.createApplication({
       domains: [candidateOrigin],
