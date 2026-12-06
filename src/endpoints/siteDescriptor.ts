@@ -41,7 +41,7 @@ export const siteDescriptor: Endpoint = {
     let site = await siteFromRequest(req)
     let resolvedByApiKey = false
 
-    // WAVE-9 §9.4 — a headless client calling from its own server (not a
+    // docs/history/WAVE-9.md §9.4 — a headless client calling from its own server (not a
     // customer domain) has no `Host` to name the tenant with; its site API key
     // does instead. Host is tried first because it is what every real visitor
     // and same-origin renderer sends, and a key is only ever a fallback for the
@@ -405,7 +405,7 @@ export const siteDescriptor: Endpoint = {
           darkLogo: publicMedia(branding?.darkLogo),
           favicon: publicMedia(branding?.favicon),
           socialImage,
-          // The names deployed themes read (`docs/THEME_API.md` §branding). Aliases of the
+          // The names deployed themes read (`docs/themes/cms-api.md` §branding). Aliases of the
           // fields above, sent alongside them so neither generation of renderer goes blank.
           displayNameFa: displayName,
           logo: primaryLogo,

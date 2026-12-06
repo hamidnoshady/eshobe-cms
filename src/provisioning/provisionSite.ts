@@ -232,7 +232,7 @@ export const provisionSite = async ({
   payload: Payload
   req: PayloadRequest
 }): Promise<ProvisionResult> => {
-  // WAVE-9 §9.4 — a `role: "platform"` API key is the same operator action called
+  // docs/history/WAVE-9.md §9.4 — a `role: "platform"` API key is the same operator action called
   // by a headless client instead of the admin view's own form, so it satisfies this
   // boundary check exactly like a platform-admin session does.
   if (!(await isPlatformAdminOrPlatformKey(req, isPlatformAdmin(req.user)))) {

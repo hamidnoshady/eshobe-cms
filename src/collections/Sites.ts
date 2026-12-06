@@ -171,7 +171,7 @@ export const Sites: CollectionConfig = {
     create: platformAdmin,
     delete: platformAdmin,
     // The plugin narrows this to the user's own sites (`useTenantsCollectionAccess`).
-    // A platform API key (WAVE-9 §9.4) may also list every site — it is the
+    // A platform API key (docs/history/WAVE-9.md §9.4) may also list every site — it is the
     // provisioning console's own credential — but a site key gets nothing here: a
     // site descriptor is `GET /api/site`, never a `sites` document.
     read: platformApiKeyAware(authenticated),
@@ -434,7 +434,7 @@ export const Sites: CollectionConfig = {
      * which is what makes adopting a deployable theme a reversible decision.
      *
      * `deployment` — a theme application does, with Caddy in front of it
-     * (`docs/theme-deployments.md` §5). It is read by `/api/domain-check`: a site
+     * (`docs/operations/theme-deployments.md` §5). It is read by `/api/domain-check`: a site
      * whose traffic no longer arrives at Caddy must not sit there waiting to issue a
      * certificate nobody will ever request.
      *

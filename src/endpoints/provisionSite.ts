@@ -13,7 +13,7 @@ import { siteOrigin } from '@/lib/site-url'
  * Platform-admin only — this is an agency-operated internal action, not a
  * signup funnel. It mounts under `/api`, which the control-plane host serves
  * and customer hosts 404 (see the Caddyfile), so it is unreachable from a
- * client domain even before the role check. WAVE-9 §9.4 widens "platform-admin"
+ * client domain even before the role check. docs/history/WAVE-9.md §9.4 widens "platform-admin"
  * to also accept a `role: "platform"` API key — the same operator action, called
  * by a headless client instead of the admin view's own form.
  */

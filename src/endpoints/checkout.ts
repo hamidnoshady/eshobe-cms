@@ -92,7 +92,7 @@ const rateLimit = () => ({
  *
  * The rate limit above is per IP and an attacker rotates IPs; this one is keyed on the
  * only buyer identifier a store can rely on (Iranian storefronts rarely require an
- * account, see WAVE-9.md §4) and it is what actually stops a script from filling the
+ * account, see docs/history/WAVE-9.md §4) and it is what actually stops a script from filling the
  * orders table with `pending` rows. It is a duplicate *refusal*, not a duplicate
  * redirect: handing back the existing order's receipt URL would make this endpoint an
  * oracle for anyone who can guess a phone number, and a receipt link is the capability

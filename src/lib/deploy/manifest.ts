@@ -25,7 +25,7 @@ import {
 /**
  * `eshobe.theme.json` — how a theme repository describes itself.
  *
- * A theme built against `docs/THEME_API.md` lives in its own GitHub repository and
+ * A theme built against `docs/themes/cms-api.md` lives in its own GitHub repository and
  * is a *program*: a build, a port, a health path, a set of environment variables.
  * The operator must not have to retype any of that into a form, because a build
  * command typed twice is a build command that is wrong once. So the repo carries a

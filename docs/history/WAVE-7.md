@@ -1,5 +1,8 @@
 # Wave 7 — the store
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Issue #8. The plan said: spike `@payloadcms/plugin-ecommerce` before committing to
 it, and fall back to "a `products` collection plus checkout" if its collections
 resist tenant scoping.

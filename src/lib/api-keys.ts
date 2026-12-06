@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from 'crypto'
 
 /**
- * Per-site and platform API keys (WAVE-9 §9.4) — the credential a headless builder
+ * Per-site and platform API keys (docs/history/WAVE-9.md §9.4) — the credential a headless builder
  * (`cafe-restaurant-pos`, or any other client of this CMS) authenticates with from a
  * non-customer origin, where `Host` cannot name the tenant.
  *

@@ -6,7 +6,7 @@ import { issueApiKeyEndpoint, listApiKeysEndpoint, revokeApiKeyEndpoint } from '
 import { hiddenFromCustomers, PLATFORM_GROUPS } from '@/admin/visibility'
 
 /**
- * WAVE-9 §9.4 — a bearer credential a headless client authenticates with, from a
+ * docs/history/WAVE-9.md §9.4 — a bearer credential a headless client authenticates with, from a
  * non-customer origin where `Host` cannot name the tenant (`src/access/siteApiKey.ts`
  * is what a request resolves one against).
  *

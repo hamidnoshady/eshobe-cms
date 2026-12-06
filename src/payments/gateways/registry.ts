@@ -37,7 +37,7 @@ import type { GatewayDescriptor, GatewayId } from './types'
  *   shape every Iranian instalment gateway has (create → redirect → verify → cancel) and
  *   makes the base URL and the three endpoint paths per-row settings. When Torob's
  *   technical document arrives, its paths go into the row and nothing here changes.
- *   `docs/payment-gateways.md` §"Torob Pay" records exactly that, and the admin copy
+ *   `docs/operations/payment-gateways.md` §"Torob Pay" records exactly that, and the admin copy
  *   below says it to whoever is filling the form in.
  */
 

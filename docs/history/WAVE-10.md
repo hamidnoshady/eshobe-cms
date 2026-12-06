@@ -1,5 +1,8 @@
 # Wave 10 — Iranian payment gateways
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Wave 7 gave the store two ways to take money: `bank` (card to card, confirmed by a human)
 and `http` (POST to whatever settlement service a site runs itself). Both are honest about
 what they are, and neither is a payment service provider. This wave adds the four PSPs an

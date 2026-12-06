@@ -31,7 +31,7 @@ import { httpProvider } from './http'
  * opening a merchant account, and `IRR`/Toman are not Stripe presentment currencies — so
  * "pay in Stripe" would be a checkbox that only a site with a US entity could tick. It
  * comes back as another adapter the day a customer with a foreign entity wants USD.
- * See `WAVE-7.md`.
+ * See `docs/history/WAVE-7.md`.
  */
 export const paymentProviders: Record<PaymentProvider['name'], PaymentProvider> = {
   bank: bankProvider,

@@ -1,12 +1,11 @@
-# srv1.eshobe.com deployment -- the compose file Komodo deploys from.
-#
-# The Komodo stack `eshobe-cms` is a Git Repo stack pointed at this repo and
-# branch. It no longer builds on the host: the image is the one GitHub Actions
-# (.github/workflows/publish.yml) builds and pushes to GHCR on every push to
-# main. Pressing Deploy in the Komodo UI pulls the latest commit for this file,
-# pulls the current CI image and recreates the containers. Keep
-# `project_name: eshobe-cms` on the Komodo side -- the pgdata and
-# media_uploads volumes are named from it.
+# Portable srv1 compose reference. CI's `tests/deployment/compose-smoke.sh`
+# builds and exercises this file (migration gate, restricted runtime, failure
+# path), so keep it valid. The live production CMS is the Coolify service
+# `ltabipqxfaajai7jeuc3g5eb` (project `eshobe app`); see
+# docs/operations/deployment.md. It does not build on the host: the image is
+# the one GitHub Actions (.github/workflows/publish.yml) builds and pushes to
+# GHCR on every push to main. Keep `project_name: eshobe-cms` -- the pgdata and
+# media_uploads volume names derive from it.
 #
 # ghcr.io itself is DPI-blocked from srv1 (TLS handshake to any ghcr.io host
 # times out), so the image is pulled through the Liara GHCR pull-through cache
@@ -14,28 +13,25 @@
 # requires the GHCR package to be PUBLIC -- the mirror has no upstream
 # credentials, and a private package returns 404 through it.
 #
-# The tag is written out literally on purpose. Komodo's "update available"
-# check resolves the image reference straight out of this file WITHOUT compose
-# variable interpolation, so a `${TAG:-latest}` here makes the registry lookup
-# fail and the Update button never appears in the UI.
+# The tag is written out literally on purpose: a deploy target resolves the
+# image reference straight out of the compose without variable interpolation,
+# and a `${TAG:-latest}` here makes registry lookup/deploy traceability fail.
 #
 # NEXT_PUBLIC_* values are baked into the client bundle at BUILD time, so the
 # real origin comes from the repository variable NEXT_PUBLIC_SERVER_URL
 # (https://cms.eshobe.com), read by the publish workflow. Changing the runtime
 # env below is not enough -- the variable has to be right when CI builds.
 #
-# No secrets here: all environment values are ${VAR} references, and Komodo
-# writes the real values into a .env beside this file at deploy time. Never
-# use env_file on web: MIGRATE_DATABASE_URL must only reach the one-shot job.
-# Komodo logs resolved compose config in plaintext; rotate that credential too.
+# No secrets here: all environment values are ${VAR} references, and the
+# deployer writes the real values into a .env beside this file at deploy time.
+# Never use env_file on web: MIGRATE_DATABASE_URL must only reach the one-shot
+# job. Coolify stores the rendered compose in its database and a deploy can
+# print expanded values; treat those logs as secret-bearing and rotate them.
 #
-# Do NOT use docker-compose.prod.yml's bundled
-# `caddy` service here -- it binds host 80/443, which belongs to
-# OpenLiteSpeed/DirectAdmin on this box and must never be taken by a
-# container (see /root/CLAUDE.md). Real customer-domain on-demand TLS (the
-# app's own Caddyfile) is out of scope for this deployment: only the
-# control-plane host is exposed, reverse-proxied by DirectAdmin -> the shared
-# host Caddy at /opt/caddy -> web on 127.0.0.1:3001.
+# Do NOT use docker-compose.prod.yml's bundled `caddy` service here -- it binds
+# host 80/443, which belongs to coolify-proxy on srv1 and must never be taken
+# by another container (see /root/CLAUDE.md). Only the control-plane host is
+# exposed, through the Coolify proxy to web on 127.0.0.1:3001.
 name: eshobe-cms
 
 services:
@@ -62,7 +58,7 @@ services:
       # e.g. https://admin.app.eshobe.com. Read per request by src/proxy.ts; empty
       # means 'self' only and the modal shows a broken frame.
       ADMIN_EMBED_ORIGINS: ${ADMIN_EMBED_ORIGINS:-}
-      # Deployable themes (docs/theme-deployments.md §11b). Optional: blank keeps
+      # Deployable themes (docs/operations/theme-deployments.md §11b). Optional: blank keeps
       # the feature it gates off (503 on the CI callback / GitHub webhook, no
       # private-repo sync) and DEPLOY_SECRET_KEY falls back to PAYLOAD_SECRET.
       ESHOBE_THEME_ARTIFACT_SECRET: ${ESHOBE_THEME_ARTIFACT_SECRET:-}

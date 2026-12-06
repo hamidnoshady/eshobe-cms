@@ -128,8 +128,8 @@ RUN adduser --system --uid 1001 nextjs
 # Remove this line if you do not have this folder
 COPY --from=builder /app/public ./public
 
-# Demo content packs (pack.json + images) read at runtime by the operator import.
-COPY --from=builder --chown=nextjs:nodejs /app/demo-packs ./demo-packs
+# Versioned showcase datasets are read at runtime by the showcase seeder/runtime.
+# `demo-packs/` is an authoring source for that builder, not a runtime input.
 COPY --from=builder --chown=nextjs:nodejs /app/showcase-datasets ./showcase-datasets
 
 # Upload target for the media collection; compose mounts a volume here so
@@ -138,7 +138,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/showcase-datasets ./showcase-data
 RUN mkdir -p /app/media && chown nextjs:nodejs /app/media
 ENV MEDIA_DIR=/app/media
 
-# WAVE-11 — the Caddy host → theme-upstream map. The app rewrites it (atomically) when
+# Legacy Caddy edge — the host → theme-upstream map (normal deploys use Coolify). The app rewrites it (atomically) when
 # THEME_ROUTES_FILE points here; docker-compose.prod.yml mounts a named volume on this
 # directory, shared read-only with Caddy. A fresh named volume is seeded from the
 # image, so the committed empty map is what a new deployment starts from — and it is

@@ -31,7 +31,7 @@ import type { PayloadRequest } from 'payload'
  * to connect, so a hostile resolver with a short TTL can still answer differently the
  * second time. Closing that needs a custom undici `Dispatcher` that connects to the
  * address already vetted; the allowlist above is what makes that a hardening exercise
- * rather than the only defence. `docs/payment-gateways.md` says so plainly.
+ * rather than the only defence. `docs/operations/payment-gateways.md` says so plainly.
  */
 
 /** A PSP response is a small JSON object. Anything bigger is a mistake or an attack. */

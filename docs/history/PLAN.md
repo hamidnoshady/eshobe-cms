@@ -1,5 +1,8 @@
 # bizamiz-cms — Plan
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Multi-tenant website platform on Payload 3: one deployment hosting many customer
 sites (business, portfolio, store), each with its own domain, languages, content
 and theme.
@@ -77,7 +80,7 @@ Because we operate the sites, the admin panel is the product surface for clients
 That raises the value of per-site roles and lowers the value of self-serve
 onboarding polish — the plan is weighted accordingly.
 
-These decisions are restated as enforceable rules in [`CLAUDE.md`](./CLAUDE.md),
+These decisions are restated as enforceable rules in [`CLAUDE.md`](../../CLAUDE.md),
 which is the working contract: Persian-first content, `formatDate`/`formatNumber`
 for every date and number, Vazirmatn only, logical Tailwind utilities only, and
 the multi-tenancy leak rules. This plan carries the reasoning; `CLAUDE.md` carries

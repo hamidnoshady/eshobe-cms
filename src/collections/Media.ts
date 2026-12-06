@@ -36,7 +36,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
   access: {
-    // A site API key (WAVE-9 §9.4) is that site's own headless client — the POS
+    // A site API key (docs/history/WAVE-9.md §9.4) is that site's own headless client — the POS
     // uploads a featured image through `/api/media`, and without this it was
     // refused with the same 403 an anonymous caller gets, because a bearer key is
     // not a `users` session. `forceApiKeySite` (below) is what stops the key from

@@ -12,7 +12,7 @@ import {
 } from '@/lib/theme-design'
 
 /**
- * A **deployable** theme: a GitHub repository built against `docs/THEME_API.md`,
+ * A **deployable** theme: a GitHub repository built against `docs/themes/cms-api.md`,
  * registered here so a site can be pointed at it.
  *
  * It is the canonical Theme catalogue: a repo, a ref, a build pack, a port, an env

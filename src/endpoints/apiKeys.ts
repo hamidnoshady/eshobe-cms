@@ -5,7 +5,7 @@ import { isPlatformAdminOrPlatformKey } from '@/access/siteApiKey'
 import { idOf } from '@/lib/ids'
 
 /**
- * WAVE-9 §9.4 — key lifecycle. Platform-admin session or a `role: "platform"` key
+ * docs/history/WAVE-9.md §9.4 — key lifecycle. Platform-admin session or a `role: "platform"` key
  * only, the same boundary `provisionSiteEndpoint` draws: issuing or revoking a
  * credential is an operator action, never something a site's own key can do to
  * itself or to another site's key.

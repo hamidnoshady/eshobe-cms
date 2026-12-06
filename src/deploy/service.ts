@@ -616,7 +616,7 @@ const resolveTargetId = async (
  * Mint the credential this deployment authenticates with.
  *
  * A `role: "site"` key, scoped to exactly this site, one per deployment. Never a
- * platform key: `docs/platform-control-api.md` §1 is explicit that a platform key is
+ * platform key: `docs/operations/platform-control-api.md` §1 is explicit that a platform key is
  * the deployment's root credential, and a theme running on a customer's domain is the
  * last process that should hold one.
  *

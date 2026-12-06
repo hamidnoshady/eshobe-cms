@@ -2,7 +2,7 @@
 
 Multi-tenant website platform on Payload 3 + Next.js. One deployment hosts many
 customer sites (business / portfolio / store), each with its own domain, locales,
-content and theme. Architecture and phasing: [`PLAN.md`](./PLAN.md).
+content and theme. Architecture and phasing: [`docs/history/PLAN.md`](./docs/history/PLAN.md).
 
 Stack: Next 16, React 19, Payload 3, Postgres, Tailwind v4, pnpm.
 
@@ -64,7 +64,7 @@ that only this CMS reads says `bizamiz`.
 - `Users.beforeChange` promotes an account to `platformAdmin` when the database has none. Create the admin before any tenant user, or the first customer owner gets the platform.
 - `revalidatePath` calls include domain and locale: `/{domain}/{locale}/{slug}`.
 - Media in object storage is namespaced per site (`sites/<id>/media/<filename>`, set by `src/hooks/mediaPrefix.ts`). Filenames are unique per collection, not per tenant, so without it two customers' `logo.png` are one object. The prefix is stamped once at create and never re-derived — the file already sits at the old key.
-- `@payloadcms/plugin-ecommerce` is not used, and `customers`-as-`users` cannot work here at all: an account with no tenant is denied its own cart, and a tenant member reads the site's drafts. The reasoning and the measurements are in `WAVE-7.md` — re-read it before re-proposing the plugin.
+- `@payloadcms/plugin-ecommerce` is not used, and `customers`-as-`users` cannot work here at all: an account with no tenant is denied its own cart, and a tenant member reads the site's drafts. The reasoning and the measurements are in `docs/history/WAVE-7.md` — re-read it before re-proposing the plugin.
 
 ## Payload
 
@@ -82,7 +82,7 @@ that only this CMS reads says `bizamiz`.
 - An API key is **issued, never created**: `ApiKeys.access.create` is `false` because a row made through the collection's create route is a credential nobody can ever read back (the mint runs in `mintOnCreate`; only `POST /api/api-keys/issue` and its admin view `/admin/collections/api-keys/issue` hand the raw value out, once). The raw key exists in exactly one response and nowhere else — no cookie, no sessionStorage, no afterRead handoff across the admin's create redirect.
 - `admin.style` is a CSS properties object, not a widget name. There is no password input for a `text` field, so a secret renders in cleartext _while being typed_; the protection is at rest and on read, and the collection says so in its help text rather than implying a mask that does not exist.
 - Payload validates `required` fields even when `admin.condition` hides them. A required field on one variant of a conditional group makes every other variant unsavable — which is why no `payment-gateways` credential column is `required` and `assertGatewayUsable` enforces "complete" per gateway instead.
-- Runtime env var is `DATABASE_URL`, not `DATABASE_URI`: in production it belongs to the restricted `eshobe_app` role. **Never give web `MIGRATE_DATABASE_URL`, use a privileged runtime URL, or restore `prodMigrations`.** The one-shot `pnpm migrate` command uses `MIGRATE_DATABASE_URL` (owner role `eshobe`) exclusively, with no fallback; dev push behaviour is unchanged. See [srv1 deployment in README](./README.md#production-deployment-srv1--komodo).
+- Runtime env var is `DATABASE_URL`, not `DATABASE_URI`: in production it belongs to the restricted `eshobe_app` role. **Never give web `MIGRATE_DATABASE_URL`, use a privileged runtime URL, or restore `prodMigrations`.** The one-shot `pnpm migrate` command uses `MIGRATE_DATABASE_URL` (owner role `eshobe`) exclusively, with no fallback; dev push behaviour is unchanged. See [CMS deployment on srv1](./docs/operations/deployment.md).
 - Keep `i18n.supportedLanguages` to `fa` and `en`. Each one adds to the admin bundle.
 - There is no publish permission. `getDocumentPermissions` probes `update` access twice — once with `data._status: 'draft'`, once with `'published'` — and hides the Publish button on the second answer. So `writeUnlessPublishing()` in `src/access/publish.ts` gates the button _and_ the REST/Local API in one function; a custom admin component would be dead code.
 - The block library and its per-site-type gating live in `src/blocks/index.ts`: a typed registry table (`{ block, siteTypes }[]`), not a `custom` key per block — a misspelt site type in `custom` silently hides a block from every site, the table does not compile. `allowedBlocks` (a `blocks` field `filterOptions`) reads the site's `type` and returns the allowed slugs; Payload re-checks it on save, so it gates the Local/REST API, not just the picker. A block added here with no entry in `RenderBlocks.tsx` saves fine and renders nothing — `tests/int/blocks.int.spec.ts` checks the two lists against each other.
@@ -121,12 +121,12 @@ that only this CMS reads says `bizamiz`.
   content and WooCommerce commerce are option groups inside one job of the #166
   engine — do not add a second center, a per-collection import button, or a
   second importer. Keep unsupported Woo/WP capabilities blocking or archived
-  per `docs/wordpress-woocommerce-migration-matrix.md`; the hidden editor group
+  per `docs/migrations/wordpress-woocommerce-migration-matrix.md`; the hidden editor group
   is a UX change, never a licence to widen what the engine imports.
 
 ## Embedded editing (the POS modal)
 
-`POST /api/platform/sites/:id/embed-session` + `GET /api/embed/enter` + `src/admin/EmbedChrome.tsx`; contract in the last section of [`docs/platform-control-api.md`](./docs/platform-control-api.md).
+`POST /api/platform/sites/:id/embed-session` + `GET /api/embed/enter` + `src/admin/EmbedChrome.tsx`; contract in the last section of [`docs/operations/platform-control-api.md`](./docs/operations/platform-control-api.md).
 
 - **The embed principal is a real tenant user, and its role is the whole permission.** `embed-editor+<siteId>@embed.invalid` / `embed-owner+…`, one `tenants` row each. Do not add an "is embed" branch to access functions; if embedded editing needs less power, give the user less role. Never create it with a role other than `user` — `Users.beforeChange` promotes the first account in a database with no platform admin.
 - **A code is spent before it is judged** (`kv.delete` precedes the expiry check), and the landing path comes from the stored grant. Do not take a `redirect` from the request.
@@ -136,7 +136,7 @@ that only this CMS reads says `bizamiz`.
 ## MCP (`/api/mcp`)
 
 Inbound Streamable HTTP MCP server on `@payloadcms/plugin-mcp`; contract, tool list and
-client configuration in [`docs/mcp.md`](./docs/mcp.md). The rules that are easy to break:
+client configuration in [`docs/operations/mcp.md`](./docs/operations/mcp.md). The rules that are easy to break:
 
 - **`src/mcp/capabilities.ts` is the one surface.** The plugin config, the discovery tool
   and the tests read it; adding a collection in one place and not the others is how a
@@ -186,7 +186,7 @@ client configuration in [`docs/mcp.md`](./docs/mcp.md). The rules that are easy 
 
 ## Payment gateways (Wave 10)
 
-ZarinPal, Digipay, Snapp!Pay, Torob Pay. Design decisions in `WAVE-10.md`, operator and headless documentation in `docs/payment-gateways.md`. The rules that are easy to break:
+ZarinPal, Digipay, Snapp!Pay, Torob Pay. Design decisions in `docs/history/WAVE-10.md`, operator and headless documentation in `docs/operations/payment-gateways.md`. The rules that are easy to break:
 
 - **A credential is never returned by anything.** Three layers, and all three are needed: AES-256-GCM at rest (`enc:v1:…`, `src/payments/gateways/crypto.ts`), field access locked to `platformAdmin`, _and_ an `afterRead` hook that blanks the value unless `req.context[SECRET_READ_CONTEXT_KEY]` is set. The hook is not redundant with field access — `overrideAccess: true` is used all over this codebase for legitimate reasons and bypasses field access entirely, and a context flag only `resolve.ts` sets cannot be widened by a future change to it.
 - **Never add a credential column by hand.** Every key in `credentialFieldCatalogue` (`src/payments/gateways/registry.ts`) becomes a column in `PaymentGateways` automatically, platform-admin-locked and masked. A column added outside that path is a column nothing encrypts, so it stores plaintext. `tests/int/gateways.int.spec.ts` walks both tables and fails on a mismatch in either direction.
@@ -194,7 +194,7 @@ ZarinPal, Digipay, Snapp!Pay, Torob Pay. Design decisions in `WAVE-10.md`, opera
 - The re-read is `findByID` with `overrideAccess` + the secret flag, **not** `originalDoc` — the update operation's copy has already been through field access and the masking hook.
 - **A callback value is never why an order becomes `paid`.** `confirm` asks the PSP server to server. `callback.query`/`callback.body` are for lookups (which attempt is this?) and cross-checks (does the echoed amount match the order?) only. The `st` HMAC on the callback URL stops an order id being driven by a stranger; it does not decide anything.
 - **Money conversion lives in `src/lib/money.ts` and nowhere else.** Adapters use `amountIn` and `amountMatches`; an order carries a snapshot of its site's currency, and a gateway's window is verified against _that_, not against the site's current setting — a site switched from Toman to Rial must not invalidate its pending orders by a factor of ten.
-- **`gatewayAdapters` is typed `Record<GatewayId, GatewayAdapter>`** so a descriptor with no adapter is a compile error rather than a runtime `undefined` on somebody's checkout. Adding a gateway is four files (`WAVE-10.md` §8) plus a migration for the enum value.
+- **`gatewayAdapters` is typed `Record<GatewayId, GatewayAdapter>`** so a descriptor with no adapter is a compile error rather than a runtime `undefined` on somebody's checkout. Adding a gateway is four files (`docs/history/WAVE-10.md` §8) plus a migration for the enum value.
 - Refusal reasons shown to a buyer are deliberately coarse Persian; the specific detail goes to the log. A public checkout that explains _how_ a gateway is misconfigured is a free probe into which customers hold which PSP accounts.
 - A row's `gateway` is immutable after create: it decides which adapter runs and which columns its ciphertext lives in, so changing it would attribute one provider's encrypted secret to another's field.
 - `payment-gateways` **is** in the multi-tenant plugin's `collections` map. This is the one collection where an unregistered entry would not merely leak content — it would hand every tenant a form for every other tenant's PSP account.
@@ -207,7 +207,7 @@ over the API, because the operator's console is not here: it is the «سایت�
 of the sibling `cafe-restaurant-pos` super-admin console, holding a CMS address and one
 `role: "platform"` key. Code in `src/endpoints/platformControl.ts` +
 `src/platform/{report,events,snapshot}.ts` + `src/lib/platform-control.ts`; the full
-contract is [`docs/platform-control-api.md`](./docs/platform-control-api.md).
+contract is [`docs/operations/platform-control-api.md`](./docs/operations/platform-control-api.md).
 
 - **Platform-admin session or a `role: "platform"` key, never a site key.** Same
   boundary as `provision-site` and `api-keys/issue`. A platform key's reach now includes
@@ -243,7 +243,7 @@ contract is [`docs/platform-control-api.md`](./docs/platform-control-api.md).
 cafe-restaurant-pos is the commercial authority: plans, prices, subscriptions,
 invoices, wallets and credits. This CMS enforces a cached entitlement projection
 and reports meter quantities. It does not price a customer. The contract is
-[`docs/billing-integration.md`](./docs/billing-integration.md). Operator routes
+[`docs/integrations/billing-integration.md`](./docs/integrations/billing-integration.md). Operator routes
 that used to manage plans, subscriptions and invoices answer **410**. The
 collections remain as a hidden read-only archive; `freezeCommercialWrites`
 refuses every writer, including `overrideAccess`.
@@ -309,7 +309,7 @@ Code: `src/billing/*`, `src/endpoints/platformBilling.ts`,
 ## Object storage (ArvanCloud)
 
 Media is written to ArvanCloud Object Storage, configured by a superadmin — not by
-environment variables. Design in `WAVE-6.md`, adapter in `src/storage/adapter.ts`,
+environment variables. Design in `docs/history/WAVE-6.md`, adapter in `src/storage/adapter.ts`,
 plugin glue in `src/plugins/storage.ts`.
 
 - **The connection lives in `storage-connections`, a platform-admin-only collection, and is
@@ -337,7 +337,7 @@ plugin glue in `src/plugins/storage.ts`.
 
 ## Shared CDN account and tenant self-service
 
-`cdn-accounts` (platform-wide, platform-admin only) holds the operator's ArvanCloud/Cloudflare token once; a `cdn-zones` row names it instead of carrying its own. Tenant routes `POST|DELETE /api/site/cdn/zone`, `PUT /api/site/cdn/records`, `POST /api/site/cdn/sync` (site key only). Operator guide: `docs/domains.md`.
+`cdn-accounts` (platform-wide, platform-admin only) holds the operator's ArvanCloud/Cloudflare token once; a `cdn-zones` row names it instead of carrying its own. Tenant routes `POST|DELETE /api/site/cdn/zone`, `PUT /api/site/cdn/records`, `POST /api/site/cdn/sync` (site key only). Operator guide: `docs/operations/domains.md`.
 
 - **Credentials resolve in one place**, `withCdnCredentials` in `src/cdn/resolve.ts`: the zone's own token, else its account — enabled and the *same provider*, or refused. Never read `cdn-accounts.credentials` anywhere else.
 - **A tenant route never takes a zone id.** It finds the zone by the key's site. A Cloudflare account token reaches every tenant's zone, so this lookup is the whole boundary.
@@ -346,15 +346,16 @@ plugin glue in `src/plugins/storage.ts`.
 - **Provider calls run in the `cdnZoneSync` task**, never in the request; the task writes onto the *current* row and clears `syncRequestedAt` only if it is unchanged, so a save made during a sync is not lost. A failure is recorded and not retried until asked.
 - Detaching a tenant zone changes nothing at the provider, and sync never deletes a remote record except the ones in `pendingRecordDeletes` that the CMS itself created.
 
-## srv1 / Komodo deployment invariants
+## srv1 / Coolify deployment invariants
 
-- Deploy only `docker-compose.srv1.yml`, never the generic `docker-compose.prod.yml`/Caddy stack on this shared host. OpenLiteSpeed owns 80/443; web publishes **127.0.0.1:3001 only**.
+- **Production is the Coolify service** `ltabipqxfaajai7jeuc3g5eb` (`eshobe app` / `production`), not a compose file on disk. The service definition lives in the Coolify DB and `/data/coolify/services/<uuid>/docker-compose.yml`. `docker-compose.srv1.yml` is the portable reference that CI's `tests/deployment/compose-smoke.sh` exercises; it is not what the live service runs. Only `coolify-proxy` may listen on 80/443; web publishes **127.0.0.1:3001 only**.
+- Keep the service identity (`eshobe-cms`), the two `pgdata`/`media_uploads` data locations and the pinned image tag unchanged unless you are deliberately deploying. No `down -v` in production. Keep memory, swap, PID and `no-new-privileges` limits on every service, including the one-shot migrator.
 - Keep project **eshobe-cms**, shared image **eshobe-cms-web**, and volume keys **pgdata / media_uploads** unchanged. No `down -v` in production. Keep memory, swap, PID and `no-new-privileges` limits on every service, including the one-shot migrator.
 - `web.depends_on.migrate.condition` must remain **service_completed_successfully**. `migrate` has `restart: 'no'`; failure must block a new web start. This is not a supervisor for already-running web containers: stop the old web process first for crash-loop recovery/maintenance.
 - All Compose environment values are `${VAR}` references and each service has an explicit allowlist. No `env_file` on web: it would leak the privileged migration credential. No database credentials in Docker build args, image layers, or source.
 - The shared image keeps a production-dependencies-only tool tree under `/app/migrator` (dev deps and next's optional `@next/swc`/`@playwright/test` are pruned; sharp's platform binaries must stay — it resolves them at import time). Standalone `node server.js` does not contain the CLI by itself. This costs image size but guarantees one app/migrator build. `scripts/migrate.ts` uses Payload's transactional runner, rejects push-created databases and destructive drop flags, never starts jobs, and exits non-zero on failure.
 - The database runs the **owner-only** model: `eshobe_app` owns everything in schema `public`, there are no grants and no default ACLs. Never introduce a GRANT-based model next to it. After migrations, the one-shot reassigns all public tables/sequences/views/types to `APP_DATABASE_ROLE` (never hardcoded or guessed — derived from `DATABASE_URL` only when that env is present) and then a verification gate fails the step (so `web` never starts) if anything in `public` is not owned by / accessible to the runtime role. This also reassigns the pre-existing enums, removing the original `ALTER TYPE` root cause. Never solve ownership errors by elevating the runtime role.
-- Komodo logs expanded Compose config **in plaintext**, including `MIGRATE_DATABASE_URL`. Include it in the credential rotation list; restrict log access and do not paste config/env dumps into tickets. Changing `POSTGRES_PASSWORD` does not rotate an existing database role automatically.
+- Coolify stores the rendered compose and environment in its database, and a compose deploy can print expanded values including `MIGRATE_DATABASE_URL`. Treat the Coolify DB, its logs and any `docker compose config` output as secret-bearing; restrict access, do not paste dumps into tickets, and include them in the rotation list. Changing `POSTGRES_PASSWORD` does not rotate an existing database role automatically.
 
 ## CI and publishing are both automatic
 
@@ -378,21 +379,21 @@ asserts its `needs` list equals every other job in the file — add a job and th
 test fails until you add it to the gate too.
 
 `.github/workflows/publish.yml` still runs on every push to `main`, and must:
-**that is what deployment consumes.** It pushes `ghcr.io/<owner>/<repo>:latest`
-(plus the long sha tag), and the srv1 Komodo stack pulls exactly that image
-through the `ghcr-mirror.liara.ir` cache (`docker-compose.srv1.yml` — the tag is
-literal because Komodo resolves the reference without variable interpolation).
-Making it manual would mean a merge produces no image and Komodo silently keeps
-deploying a stale `latest`. Its gate is now `uses: ./.github/workflows/ci.yml`
-rather than a copied-out `gates` job: one definition of "the tests pass", shared
-by the PR check and the deploy.
+**it is the only producer of a deployable image.** It pushes
+`ghcr.io/<owner>/<repo>:latest` plus the long sha tag and semver tags, and srv1
+pulls through the `ghcr-mirror.liara.ir` cache. The live Coolify service pins a
+**tested sha tag**; `latest` is a convenience/traceability tag and the portable
+compose's reference, not the production deploy trigger. Its gate is
+`uses: ./.github/workflows/ci.yml`: one definition of "the tests pass", shared
+by the PR check and the publish.
 
-### Publishing is deploying: Coolify pulls by itself
+### Publishing does not deploy: the service is pinned explicitly
 
-`publish.yml` ends at the registry. Coolify watches
-`ghcr.io/<owner>/<repo>:latest` and rolls the service on its own schedule —
-**there is no deploy job, no Coolify API token and no webhook in this repo**, and
-an earlier attempt to add one (a `curl` to a hardcoded service UUID) has been
+`publish.yml` ends at the registry. The srv1 Coolify service pins an image tag
+and is recreated by the operator after the pre-deploy dump — see
+[`docs/operations/deployment.md`](./docs/operations/deployment.md). There is
+**no deploy job, no Coolify API token and no webhook in this repo**, and an
+earlier attempt to add one (a `curl` to a hardcoded service UUID) has been
 removed. `tests/int/ci-workflows.int.spec.ts` asserts `publish.yml` has exactly
 the two jobs `ci` and `docker-publish`, so a deploy job reappearing is a visible
 decision rather than a quiet one.
@@ -434,7 +435,7 @@ docker compose up -d db      # local Postgres
 - Host rewriting and `x-locale` live in `src/proxy.ts`, not `middleware.ts`: Next 16 deprecated that filename and warns on every boot. Same contract, same `config.matcher`, exported as `proxy`.
 - Side effects that hang off a save (renderer webhook, buyer email) are best-effort: `void` + log, never awaited-fatal. A paid order must not be lost because a third-party cache endpoint or an SMTP relay was down. The cost — at-most-once — is stated in the file.
 - Env-tunable limits (`CHECKOUT_RATE_LIMIT`, duplicate window, webhook URL) are read **per call**, not at module load; a constant captured at import time is silently frozen and untestable.
-- Live preview iframe stays blank unless `frame-ancestors` allows the admin origin. A second renderer needs the same three pieces as this app: the `/next/preview` secret check, `draftMode` + `payload-token` as `SameSite=None`, and `RefreshRouteOnSave` (WAVE-9.md §3.6).
+- Live preview iframe stays blank unless `frame-ancestors` allows the admin origin. A second renderer needs the same three pieces as this app: the `/next/preview` secret check, `draftMode` + `payload-token` as `SameSite=None`, and `RefreshRouteOnSave` (docs/history/WAVE-9.md §3.6).
 - Payload's own date picker is Gregorian. `src/fields/JalaliDateField.tsx` replaces it (a calendar popover, `src/lib/jalali.ts`) when the admin language is `fa`, and renders Payload's `DateTimeField` in English. The `jalaliDates` plugin (`src/plugins/jalaliDates.ts`, last in the list) points every `date` field at it, so a new date field needs nothing. The status bar and list cells are Jalali through `patches/@payloadcms__ui.patch`, which patches `formatDate` in *three* places (the source file and the minified copies in `exports/client` and `exports/shared`); re-create it on a `@payloadcms/ui` upgrade, and `Dockerfile` must keep copying `patches/` before install.
 - `filterAvailableLocales` resolves once at the app root and goes stale on tenant switch; `router.refresh()` on change.
 - A collection field named `locales` creates `<collection>_locales` — the table Payload reserves for that collection's localized fields. The clash breaks drizzle's relation builder with `Cannot read properties of undefined (reading 'referencedTable')`. `sites.availableLocales` is named that way for this reason.
@@ -463,7 +464,7 @@ docker compose up -d db      # local Postgres
 
 ## Deployable themes (Wave 11)
 
-Externally developed themes, hosted on GitHub, built against `docs/THEME_API.md` and deployed to the operator's own Coolify. How it works: `docs/theme-deployments.md`; wire contract: `docs/platform-control-api.md` §9–12.
+Externally developed themes, hosted on GitHub, built against `docs/themes/cms-api.md` and deployed to the operator's own Coolify. How it works: `docs/operations/theme-deployments.md`; wire contract: `docs/operations/platform-control-api.md` §9–12.
 
 - Deployment collections split by who owns the row. **Operator catalogue/infrastructure, platform-wide:** `theme-packages` (the canonical Theme), immutable `theme-artifacts`, and `deploy-targets`. Targets carry independent preview/production server/project/environment placement and concurrent Git/registry capabilities. **Per-site, multi-tenant plugin:** `theme-bindings` (stable Coolify app identity per site × package × lane), `site-deployments` (audit trail per attempt), and `site-theme-settings`. `sites.assignedThemePackage` records operator intent before any container exists. The platform-owned collections are in the `platformWide` allowlist in `tests/int/store.int.spec.ts`; the tenant rows must never be.
 - **The manifest is the contract.** `eshobe.theme.json` in the repo, parsed by `parseThemeManifest` in `src/lib/deploy/manifest.ts`, which refuses rather than coerces. `siteTypes` is checked twice (manifest vs catalogue row). Normal flow uses `lane: preview | production` (API/UI). Preview runs on the preview Coolify project and wildcard hostname; production runs on the production project with the verified primary domain on Coolify/Traefik. Legacy `edge` (Caddy theme routing) remains only when `ESHOBE_LEGACY_CADDY_EDGE=1`; historical `domainMode` values stay readable on old rows. Production requires `domainVerified` and `proxiesApi` for Coolify-first (`direct`) publish.
@@ -476,17 +477,17 @@ Externally developed themes, hosted on GitHub, built against `docs/THEME_API.md`
 - The health check and the revalidate URL use `applicationHostOf` (the preview hostname) — the customer domain may still point at Caddy, whose built-in renderer answers 200. `ESHOBE_PUBLIC_ORIGIN` is the row's `domain`: the customer domain in `edge`/`direct`.
 - **Site lifecycle is a hook on `sites`** (`src/deploy/lifecycle.ts`), so every write path gets it: suspended/archived stops every application-holding row through `stopDeployment` (never delete, keep history, revoke keys; best-effort, failures written onto the row); reactivation restarts **nothing**. A primary-domain change leaves live `edge`/`direct` rows running but `needsRedeploy` (derived on read, never stored), dropped from routing, and unpromotable (`promotionBlocker`). `sites.renderedBy`/`activeDeployment` have `access: () => false` for every caller — the service writes them with `overrideAccess`, and a stale admin form must not put old values back.
 - **Deployable themes are operator-managed.** There is no customer theme picker. The customer's surface is «تنظیمات پوسته»: `GET|POST /api/site-theme-settings/current` (collection endpoints; session of a site member, owner writes; package from the site's deployments; only tenant-declared keys; secrets write-only, blank = unchanged, explicit `clear`). The raw collection's create/update are platform-only, and `secretValues` is masked by an `afterRead` hook that only the deploy job's context flag bypasses — `encryptThemeSettings` re-reads the stored blob when the incoming value is blank or the mask.
-- **Universal theme settings authoring standard (responsive px supported).** Before building a theme or adding any theme setting, read [`docs/THEME_SETTINGS_STANDARD.md`](./docs/THEME_SETTINGS_STANDARD.md): the CMS owns Payload-native categorized settings UI, validation, preview, migrations, and tenancy; themes declare typed settings and consume semantic CSS tokens. Responsive typography is a supported manifest type (`type: "responsiveFontSize"`, one setting per role, px per desktop/tablet/mobile, optional declared `fa`/`en` overrides) under `contractVersion: 1`; see [`docs/THEME_API.md`](./docs/THEME_API.md#responsive-typography-type-responsivefontsize). Never reinterpret a legacy percent `number` as px — the save path preserves it in `legacyRuntimeSettings` (see #212).
-- **Building a menu/café storefront?** Read [`docs/theme-cafe-menu.md`](./docs/theme-cafe-menu.md) first. It is the theme-side wire (POS-owned menu order and availability, add-on pricing, the cart request, table-QR dine-in at `/menu`, the receipt's payment *and* fulfilment axes) plus the incidents that document each rule — including the two that fail silently in production: `fetch()` drops a `Host` header on visitor writes, and an unversioned static asset pairs old JS with new HTML for an hour.
+- **Universal theme settings authoring standard (responsive px supported).** Before building a theme or adding any theme setting, read [`docs/themes/manifest-and-settings.md`](./docs/themes/manifest-and-settings.md): the CMS owns Payload-native categorized settings UI, validation, preview, migrations, and tenancy; themes declare typed settings and consume semantic CSS tokens. Responsive typography is a supported manifest type (`type: "responsiveFontSize"`, one setting per role, px per desktop/tablet/mobile, optional declared `fa`/`en` overrides) under `contractVersion: 1`; see [`docs/themes/cms-api.md`](./docs/themes/manifest-and-settings.md#responsive-typography-type-responsivefontsize). Never reinterpret a legacy percent `number` as px — the save path preserves it in `legacyRuntimeSettings` (see #212).
+- **Building a menu/café storefront?** Read [`docs/themes/cafe-menu.md`](./docs/themes/cafe-menu.md) first. It is the theme-side wire (POS-owned menu order and availability, add-on pricing, the cart request, table-QR dine-in at `/menu`, the receipt's payment *and* fulfilment axes) plus the incidents that document each rule — including the two that fail silently in production: `fetch()` drops a `Host` header on visitor writes, and an unversioned static asset pairs old JS with new HTML for an hour.
 - **Settings placement (a rule every theme follows).** A customer must find a setting from the sidebar in one click. Never behind a document tab, a menu or a hidden page. Design options (typography, layout, motion, colours) go in **طراحی سایت** (the `theme` document, via `ThemeDesignSettingsField`); everything else a theme asks for goes on the top-level **تنظیمات پوسته** route (`/admin/theme-settings`, listed in the sidebar). A theme picks the place per setting with the manifest's `group` (`design` | `general`, default `general`). Each page saves only its own group and the save merges over stored values, so one page never resets the other's.
 - Update-available is a **commit comparison** (`updateInfoFor`): the running `commitSha` against the pin, else `theme-packages.syncedCommitSha` (written by sync, cleared when `defaultRef` is edited). No GitHub call on read. `effectiveRefFor` is the one place ref precedence lives (explicit › pin › default ref).
 - `sites.renderedBy` (`platform` | `deployment`) is the switch, and reverting it to `platform` is the escape hatch that makes the feature safe to try on a live customer. `is_auto_deploy_enabled` is **false** on every Coolify app: redeploys are driven from the CMS, partly because Coolify's API-created webhooks are unreliable (coollabsio/coolify#4435).
 - **Admin surface.** `theme-packages` and `deploy-targets` each carry a `ui` field as their _first_ field (sync/publish, self-test) — the button belongs above the read-only fields it rewrites. The per-site console is a document view on `sites` at `/deployment`. A document tab's `href` is **not** derived from the view's `path`: `DefaultDocumentTab` reads `tab.href` and nothing else, so omitting it yields a tab pointing at the document root while the view still renders fine at its own URL — silent, and only visible by reading the emitted anchor. `DocumentTabLink` joins them as `docPath + href`, so the value is a bare suffix (`/deployment`), never absolute. Pinned in `tests/int/deploy-admin.int.spec.ts`.
-- The renderer webhook signs the **raw body only**, not `<timestamp>.<body>` like the platform webhooks — `docs/THEME_API.md` §17 is already published and deployed themes verify it that way. `x-eshobe-timestamp` is sent unsigned. Changing it would fail silently: renderers would reject every notice and serve stale pages. That is a v2 change, made in the doc first; `signRendererBody` is pinned against independently computed bytes in `tests/int/renderer-webhook.int.spec.ts`.
+- The renderer webhook signs the **raw body only**, not `<timestamp>.<body>` like the platform webhooks — `docs/themes/cms-api.md` §17 is already published and deployed themes verify it that way. `x-eshobe-timestamp` is sent unsigned. Changing it would fail silently: renderers would reject every notice and serve stale pages. That is a v2 change, made in the doc first; `signRendererBody` is pinned against independently computed bytes in `tests/int/renderer-webhook.int.spec.ts`.
 
 ## Working style
 
-- Read `PLAN.md` before starting a wave; deployment specifics live in `WAVE-4.md` (domains, TLS), `WAVE-6.md` (object storage, SEO, jobs, backups), `WAVE-7.md` (the store and why `@payloadcms/plugin-ecommerce` is not used), `WAVE-9.md` (the headless contract), `WAVE-10.md` (Iranian payment gateways) and `docs/theme-deployments.md` (externally hosted themes on Coolify). Waves are tracked as GitHub issues #1–#9 under #10.
+- Read `docs/history/PLAN.md` before starting a wave; deployment specifics live in `docs/history/WAVE-4.md` (domains, TLS), `docs/history/WAVE-6.md` (object storage, SEO, jobs, backups), `docs/history/WAVE-7.md` (the store and why `@payloadcms/plugin-ecommerce` is not used), `docs/history/WAVE-9.md` (the headless contract), `docs/history/WAVE-10.md` (Iranian payment gateways) and `docs/operations/theme-deployments.md` (externally hosted themes on Coolify). Waves are tracked as GitHub issues #1–#9 under #10.
 - Wave 1 gates everything: do not start Wave 2 until its cross-tenant and draft-leak tests pass.
 - When adding a collection, add its cross-tenant leak test in the same change.
 

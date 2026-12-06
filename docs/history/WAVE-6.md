@@ -1,5 +1,8 @@
 # Wave 6 — production hardening
 
+> **Archived — historical record, not current guidance.** See [`docs/history/README.md`](./README.md) for the canonical replacement.
+
+
 Wave 4 put the stack on a VPS behind Caddy ([`WAVE-4.md`](./WAVE-4.md)). Wave 6 makes
 it deployable, observable and correct across a restart: media on object storage,
 per-site SEO documents, the jobs queue actually running, and a boot that refuses to
@@ -8,8 +11,8 @@ serve traffic with a placeholder secret.
 ## Media on ArvanCloud Object Storage
 
 Media is written to ArvanCloud Object Storage by the adapter in
-[`src/storage/adapter.ts`](./src/storage/adapter.ts), wired through
-`@payloadcms/plugin-cloud-storage` in [`src/plugins/storage.ts`](./src/plugins/storage.ts).
+[`src/storage/adapter.ts`](../../src/storage/adapter.ts), wired through
+`@payloadcms/plugin-cloud-storage` in [`src/plugins/storage.ts`](../../src/plugins/storage.ts).
 Originally this was Cloudflare R2 driven by `R2_*` environment variables; it is now a
 **superadmin connection system**: a platform admin creates the connection once in the
 admin UI («زیرساخت → اتصالات ذخیره‌سازی» — endpoint, bucket, region, access key and an
@@ -31,7 +34,7 @@ rather than at boot:
 ### Files are namespaced per site
 
 Every media document gets `prefix = sites/<site-id>/media`, stamped by a
-`beforeChange` hook ([`src/hooks/mediaPrefix.ts`](./src/hooks/mediaPrefix.ts)), so the
+`beforeChange` hook ([`src/hooks/mediaPrefix.ts`](../../src/hooks/mediaPrefix.ts)), so the
 object key is `sites/<site-id>/media/<filename>`. Without it, two tenants uploading
 `logo.png` are one object in one bucket — filenames are unique per collection, not
 per site. The prefix also makes per-customer operations possible at all: backup,
@@ -59,9 +62,9 @@ deploy, every line of it was wrong for every tenant but one.
 
 | URL                                            | Source                                                                              |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `https://acme.com/robots.txt`                  | [`[domain]/robots.txt/route.ts`](<./src/app/(site)/[domain]/robots.txt/route.ts>)   |
-| `https://acme.com/sitemap.xml`                 | [`[domain]/sitemap.xml/route.ts`](<./src/app/(site)/[domain]/sitemap.xml/route.ts>) |
-| `https://acme.com/og?slug=about&locale=en&v=…` | [`[domain]/og/route.tsx`](<./src/app/(site)/[domain]/og/route.tsx>)                 |
+| `https://acme.com/robots.txt`                  | [`[domain]/robots.txt/route.ts`](<../../src/app/(site)/[domain]/robots.txt/route.ts>)   |
+| `https://acme.com/sitemap.xml`                 | [`[domain]/sitemap.xml/route.ts`](<../../src/app/(site)/[domain]/sitemap.xml/route.ts>) |
+| `https://acme.com/og?slug=about&locale=en&v=…` | [`[domain]/og/route.tsx`](<../../src/app/(site)/[domain]/og/route.tsx>)                 |
 
 All three resolve the site from the `Host` header, exactly as a page render does, and
 all three 404 (or, for `robots.txt`, `Disallow: /`) on a host that belongs to no
@@ -75,7 +78,7 @@ _actually translated into_, and every entry lists the whole group as
 assumed: `slug` is localized and locale fallback is on, so an untranslated page still
 reports the Persian slug for `en` — while `where: { slug }` does not fall back, so
 `/en/<persian-slug>` 404s. Everything that enumerates locales reads with
-`fallbackLocale: false` (see [`src/lib/alternates.ts`](./src/lib/alternates.ts)).
+`fallbackLocale: false` (see [`src/lib/alternates.ts`](../../src/lib/alternates.ts)).
 
 A single-locale site emits no `hreflang` at all: one self-referencing alternate says
 nothing the canonical has not said.
@@ -93,7 +96,7 @@ anyone render arbitrary text on the customer's branded card. `generateMeta` adds
 social network's image cache. An uploaded `meta.image` still wins.
 
 Vazirmatn is vendored as four `.woff` files next to the route
-([`og/fonts`](<./src/app/(site)/[domain]/og/fonts>), SIL OFL). Satori cannot read the
+([`og/fonts`](<../../src/app/(site)/[domain]/og/fonts>), SIL OFL). Satori cannot read the
 `woff2` that `next/font` downloads and has no system fonts, so a missing face is not a
 fallback — it is a card full of blank boxes, which on a Persian-first platform is
 every card. Three details there are load-bearing and each was a bug first: the arabic
@@ -115,12 +118,12 @@ errors when missing:
 1. **`getPayload({ cron: true })` at startup.** Payload only schedules the cron there,
    and every other `getPayload` call in the codebase is a page render. With `autoRun`
    configured and no `cron: true`, a due `schedulePublish` job sits in `payload_jobs`
-   with `total_tried: 0` forever. [`src/instrumentation.ts`](./src/instrumentation.ts)
+   with `total_tried: 0` forever. [`src/instrumentation.ts`](../../src/instrumentation.ts)
    is the one hook that runs once per server process, before traffic.
 2. **Revalidation that tolerates having no request.** The cron fires from a timer, so
    `revalidatePath` throws `Invariant: static generation store missing`, the task
    fails, Payload retries it to its limit, and the document stays a draft. The hooks
-   now route through [`tryRevalidate`](./src/hooks/revalidate.ts), which logs and
+   now route through [`tryRevalidate`](../../src/hooks/revalidate.ts), which logs and
    carries on — a cache hint is best-effort, a publish is not.
 
 ```dotenv
@@ -139,7 +142,7 @@ The admin session cookie is `Secure` in production and stays `SameSite=Lax`
 plain http, and hardcoding it makes dev logins silently fail to stick.
 
 Payload's `onInit` now refuses to start a production process with an unsafe
-environment ([`src/lib/env.ts`](./src/lib/env.ts)): a missing, placeholder, or short
+environment ([`src/lib/env.ts`](../../src/lib/env.ts)): a missing, placeholder, or short
 `PAYLOAD_SECRET` / `CRON_SECRET` / `PREVIEW_SECRET`, or a non-https
 `NEXT_PUBLIC_SERVER_URL`. A container that refuses to start is a deploy that fails
 loudly; the alternative is a platform signing every tenant's sessions with
@@ -157,8 +160,8 @@ editor and makes every encrypted field unreadable.
 
 | What              | Script                                                       | Where it lives         |
 | ----------------- | ------------------------------------------------------------ | ---------------------- |
-| Postgres                 | [`scripts/backup-postgres.sh`](./scripts/backup-postgres.sh) | `pgdata` volume        |
-| Object-storage media     | [`scripts/backup-object-storage.sh`](./scripts/backup-object-storage.sh) | ArvanCloud bucket |
+| Postgres                 | [`scripts/backup-postgres.sh`](../../scripts/backup-postgres.sh) | `pgdata` volume        |
+| Object-storage media     | [`scripts/backup-object-storage.sh`](../../scripts/backup-object-storage.sh) | ArvanCloud bucket |
 | Uploads before storage   | in the Postgres backup's sibling volume                      | `media_uploads` volume |
 | TLS certificates         | Caddy re-issues them; nothing to restore                     | `caddy_data` volume    |
 

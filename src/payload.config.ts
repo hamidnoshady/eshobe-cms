@@ -345,7 +345,7 @@ export default buildConfig({
     Comments,
     Users,
     Sites,
-    // WAVE-9 §9.4 — platform-admin only, deliberately not in the multi-tenant
+    // docs/history/WAVE-9.md §9.4 — platform-admin only, deliberately not in the multi-tenant
     // plugin's `collections` map (src/plugins/index.ts): a key is credential
     // material, the same shape as `Users`, not a site's own content.
     ApiKeys,
@@ -428,7 +428,7 @@ export default buildConfig({
      * Wave 11 — deployable themes.
      *
      * `theme-packages` (the canonical Theme, a GitHub repo built against
-     * docs/THEME_API.md), immutable `theme-artifacts`, and `deploy-targets` (a Coolify
+     * docs/themes/cms-api.md), immutable `theme-artifacts`, and `deploy-targets` (a Coolify
      * connection) are the operator's catalogue/build output/infrastructure, so they
      * take the documented multi-tenant exception. `site-deployments`,
      * `theme-bindings`, and `site-theme-settings` each carry exactly one site and are
@@ -526,7 +526,7 @@ export default buildConfig({
   },
   plugins,
   /**
-   * The GraphQL API stays on — `WAVE-9.md` names REST *and* GraphQL as the
+   * The GraphQL API stays on — `docs/history/WAVE-9.md` names REST *and* GraphQL as the
    * surface a second renderer attaches to, so disabling it would retract a
    * documented contract — but it stops being unbounded in shape.
    *

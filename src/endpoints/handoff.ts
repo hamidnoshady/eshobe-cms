@@ -6,7 +6,7 @@ import type { Endpoint, PayloadRequest } from 'payload'
  *
  * The builder (separate app, separate origin) holds the human's session and
  * needs to land them in the CMS admin without the human typing a second
- * password. This is the redirect-handoff shape recommended in `WAVE-9.md` §4.2:
+ * password. This is the redirect-handoff shape recommended in `docs/history/WAVE-9.md` §4.2:
  *
  *   1. The builder authenticates the human itself (it owns accounts).
  *   2. It obtains a short-lived assertion — here the user's `payload-token`
@@ -101,7 +101,7 @@ const handler: Endpoint['handler'] = async (req: PayloadRequest) => {
   }
 
   // Set the cookie on the CMS origin and redirect. `SameSite=None` because the
-  // builder is a different origin and the admin may be embedded (WAVE-9 §4.2).
+  // builder is a different origin and the admin may be embedded (docs/history/WAVE-9.md §4.2).
   const headers = new Headers()
   // Use `Response.redirect` semantics manually so we can append Set-Cookie
   headers.set('location', target)
