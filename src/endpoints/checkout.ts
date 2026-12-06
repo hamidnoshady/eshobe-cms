@@ -1197,7 +1197,12 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
    * account of what the PSP said rather than a tenant's opinion of it.
    */
   if (paymentReference || initiation?.data || initiation?.mode) {
-    await req.payload.update({
+    // The same internal window as the create above. A site-key request would
+    // otherwise hit `restrictApiKeyOrderWrite` (which keeps only `status` for a POS
+    // payment update) and the partial write would be validated without the order's
+    // required snapshot fields. This update is the adapter's own account of the PSP
+    // response, not a tenant edit.
+    await withDerivedSiteWrite(req, () => req.payload.update({
       id: order.id,
       collection: 'orders',
       data: {
@@ -1211,7 +1216,7 @@ export const startCheckout: Endpoint['handler'] = async (req) => {
       depth: 0,
       overrideAccess: true,
       req,
-    })
+    }))
   }
 
   return Response.json(
