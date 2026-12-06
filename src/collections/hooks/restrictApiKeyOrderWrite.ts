@@ -14,6 +14,12 @@ export const restrictApiKeyOrderWrite: CollectionBeforeValidateHook<Order> = asy
 }) => {
   if (operation !== 'update' || !data || !originalDoc) return data
 
+  // A server-side Local API write (checkout's own PSP-reference update, a seed or a
+  // job) is not a site key editing an order, even if the inbound request still carries
+  // an Authorization header. Treating it as one would discard the adapter's payment
+  // data and leave only `status`.
+  if (req.payloadAPI === 'local') return data
+
   const key = await requestApiKey(req)
   if (key?.role !== 'site') return data
 
