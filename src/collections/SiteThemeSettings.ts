@@ -7,6 +7,7 @@ import { themeSettingsGetEndpoint, themeSettingsSaveEndpoint } from '@/endpoints
 
 import { encryptThemeSettings, maskDeploySecret } from './hooks/deploySecrets'
 import { revalidateSiteGlobal, revalidateSiteGlobalDelete } from '@/hooks/revalidateSiteGlobal'
+import { siteScopeField } from '@/collections/fields/siteScope'
 
 /**
  * The tenant's answers to the variables a theme manifest declares
@@ -47,6 +48,7 @@ import { revalidateSiteGlobal, revalidateSiteGlobalDelete } from '@/hooks/revali
  */
 export const SiteThemeSettings: CollectionConfig<'site-theme-settings'> = {
   slug: 'site-theme-settings',
+  disableDuplicate: true,
   access: {
     create: platformAdmin,
     delete: platformAdmin,
@@ -59,11 +61,14 @@ export const SiteThemeSettings: CollectionConfig<'site-theme-settings'> = {
       'مقادیری که هر پوسته از سایت می‌خواهد — مثل کلید نقشه. مشتری آن‌ها را از زبانهٔ «تنظیمات پوسته» روی سایت خودش وارد می‌کند؛ مقدار محرمانه رمزنگاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود.',
     group: PLATFORM_GROUPS.product,
     hidden: hiddenFromCustomers,
-    useAsTitle: 'id',
+    useAsTitle: 'site',
   },
   endpoints: [themeSettingsGetEndpoint, themeSettingsSaveEndpoint],
   labels: { plural: 'تنظیمات پوسته', singular: 'تنظیمات پوسته' },
   fields: [
+    siteScopeField(
+      'سایت صاحب این مقادیر. هر سایت و پوسته یک سند دارد؛ مشتری آن را از «تنظیمات پوسته» ویرایش می‌کند.',
+    ),
     {
       name: 'themePackage',
       type: 'relationship',

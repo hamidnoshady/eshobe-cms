@@ -65,17 +65,29 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
         },
         storageOverview: {
           Component: '@/storage/admin/StorageOverviewView',
-          meta: { title: 'ذخیره‌سازی اشیا' },
+          meta: {
+            description: 'وضعیت اتصال S3-compatible فعال، آخرین خودآزمایی و مسیرهای سلامت و مصرف.',
+            title: 'ذخیره‌سازی اشیا',
+          },
+          exact: true,
           path: '/infrastructure/storage',
         },
         storageHealth: {
           Component: '@/storage/admin/StorageHealthView',
-          meta: { title: 'سلامت ذخیره‌سازی' },
+          meta: {
+            description: 'نتیجهٔ آخرین بررسی اتصال و مسیر اجرای خودآزمایی کامل نوشتن، خواندن و حذف.',
+            title: 'سلامت ذخیره‌سازی',
+          },
+          exact: true,
           path: '/infrastructure/storage/health',
         },
         storageUsage: {
           Component: '@/storage/admin/StorageUsageView',
-          meta: { title: 'مصرف ذخیره‌سازی' },
+          meta: {
+            description: 'حجم رسانهٔ ثبت‌شده در پایگاه داده و تفکیک آن بر اساس سایت.',
+            title: 'مصرف ذخیره‌سازی',
+          },
+          exact: true,
           path: '/infrastructure/storage/usage',
         },
       },

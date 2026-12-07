@@ -358,24 +358,34 @@ export const plugins: Plugin[] = [
       //     the `site` field `audit-log` already declares.
       subscriptions: {},
       invoices: {},
-      'site-entitlements': { isGlobal: true },
+      // These four carry exactly one row per site, but they are **not** edited as a
+      // Payload global: the plugin's `isGlobal` also installs `GlobalViewRedirect`,
+      // which replaces the list route with the first site's document — or with
+      // `/create` when that site has no row. For a read-only projection that is a
+      // one-way trip to an access-denied create form, and for a support table it
+      // hides every other site. `customTenantField` keeps the required, unique
+      // `site` relation and the tenant access filter (declared in each collection)
+      // while leaving list/detail navigation native and permission-checked.
+      'site-entitlements': { customTenantField: true },
       'usage-records': {},
       // Execution-plane billing. One projection and one storage clock per site.
       // Outbox and samples are per-site measurements. Credentials and replay
       // nonces are platform-wide and stay out of this map.
-      'central-entitlement-projections': { isGlobal: true },
-      'billing-storage-accounts': { isGlobal: true },
+      'central-entitlement-projections': { customTenantField: true },
+      'billing-storage-accounts': { customTenantField: true },
       'billing-usage-outbox': {},
       'billing-usage-samples': {},
-      // The deployment surface splits the same way. `site-deployments`,
-      // `theme-bindings`, and `site-theme-settings` each carry exactly one site, so
-      // they are registered; `theme-packages`, `theme-artifacts`, and `deploy-targets`
-      // are the operator's Theme catalogue, immutable build outputs, and server list,
-      // so they take the documented exception. "Which customer owns the Tehran
-      // server?" has no answer, and a required `site` column would make the row unsavable.
+      // The deployment surface splits the same way. `site-deployments` and
+      // `theme-bindings` carry one site; `site-theme-settings` is one document per
+      // site but uses `customTenantField` for the same reason as the billing rows
+      // above (native list, no first-site redirect). `theme-packages`,
+      // `theme-artifacts`, and `deploy-targets` are the operator's Theme catalogue,
+      // immutable build outputs, and server list, so they take the documented
+      // exception. "Which customer owns the Tehran server?" has no answer, and a
+      // required `site` column would make the row unsavable.
       'site-deployments': {},
       'theme-bindings': {},
-      'site-theme-settings': { isGlobal: true },
+      'site-theme-settings': { customTenantField: true },
       'site-branding': { isGlobal: true },
       pages: {},
       posts: {},

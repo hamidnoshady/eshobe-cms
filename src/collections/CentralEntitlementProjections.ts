@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { platformAdmin } from '@/access/platformAdmin'
 import { hiddenFromCustomers, PLATFORM_GROUPS } from '@/admin/visibility'
+import { siteScopeField } from '@/collections/fields/siteScope'
 
 /**
  * Read-only operational cache of central Billing's decision for one site.
@@ -12,6 +13,7 @@ import { hiddenFromCustomers, PLATFORM_GROUPS } from '@/admin/visibility'
  */
 export const CentralEntitlementProjections: CollectionConfig = {
   slug: 'central-entitlement-projections',
+  disableDuplicate: true,
   access: {
     create: () => false,
     delete: platformAdmin,
@@ -24,10 +26,13 @@ export const CentralEntitlementProjections: CollectionConfig = {
       'تصویر فقط‌خواندنیِ تصمیم پلتفرم بیزامیز برای این سایت. طرح و قیمت اینجا ویرایش نمی‌شوند.',
     group: PLATFORM_GROUPS.operations,
     hidden: hiddenFromCustomers,
-    useAsTitle: 'planCode',
+    useAsTitle: 'site',
   },
   labels: { plural: 'وضعیت تجاری', singular: 'وضعیت تجاری' },
   fields: [
+    siteScopeField(
+      'سایت صاحب این تصویر تجاری. هر سایت فقط یک ردیف دارد؛ ردیف تازه از پلتفرم بیزامیز می‌آید.',
+    ),
     { name: 'version', type: 'number', required: true, min: 1, label: 'نسخه' },
     { name: 'serving', type: 'checkbox', required: true, defaultValue: false, label: 'در حال سرویس' },
     { name: 'planCode', type: 'text', label: 'کد طرح (اطلاعاتی)' },

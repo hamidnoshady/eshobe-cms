@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { platformAdmin } from '@/access/platformAdmin'
 import { hiddenFromCustomers, PLATFORM_GROUPS } from '@/admin/visibility'
 import { QUOTA_LABELS, QUOTA_METRICS } from '@/lib/saas/plans'
+import { siteScopeField } from '@/collections/fields/siteScope'
 import { stripCommercialGrants } from '@/collections/hooks/stripCommercialGrants'
 
 /**
@@ -30,6 +31,7 @@ import { stripCommercialGrants } from '@/collections/hooks/stripCommercialGrants
  */
 export const SiteEntitlements: CollectionConfig<'site-entitlements'> = {
   slug: 'site-entitlements',
+  disableDuplicate: true,
   access: {
     create: platformAdmin,
     delete: platformAdmin,
@@ -49,6 +51,9 @@ export const SiteEntitlements: CollectionConfig<'site-entitlements'> = {
     beforeChange: [stripCommercialGrants],
   },
   fields: [
+    siteScopeField(
+      'سایت صاحب این استثنا. هر سایت یک برگهٔ استثنا دارد؛ نگه‌داشت فنی اینجا نوشته می‌شود.',
+    ),
     {
       name: 'technicalHolds',
       type: 'json',
