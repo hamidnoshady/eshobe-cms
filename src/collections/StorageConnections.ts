@@ -69,6 +69,7 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
             description: 'وضعیت اتصال S3-compatible فعال، آخرین خودآزمایی و مسیرهای سلامت و مصرف.',
             title: 'ذخیره‌سازی اشیا',
           },
+          exact: true,
           path: '/infrastructure/storage',
         },
         storageHealth: {
@@ -77,6 +78,7 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
             description: 'نتیجهٔ آخرین بررسی اتصال و مسیر اجرای خودآزمایی کامل نوشتن، خواندن و حذف.',
             title: 'سلامت ذخیره‌سازی',
           },
+          exact: true,
           path: '/infrastructure/storage/health',
         },
         storageUsage: {
@@ -85,6 +87,7 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
             description: 'حجم رسانهٔ ثبت‌شده در پایگاه داده و تفکیک آن بر اساس سایت.',
             title: 'مصرف ذخیره‌سازی',
           },
+          exact: true,
           path: '/infrastructure/storage/usage',
         },
       },

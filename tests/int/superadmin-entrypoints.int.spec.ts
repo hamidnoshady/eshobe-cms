@@ -80,6 +80,27 @@ describe('MCP keys keep the own-keys access rule', () => {
   })
 })
 
+describe('storage custom collection views are exact routes', () => {
+  it('does not let the prefix of the overview route swallow health and usage', async () => {
+    const config = await configPromise
+    const collection = config.collections.find(
+      (candidate) => candidate.slug === 'storage-connections',
+    )
+    const views = collection?.admin?.components?.views as Record<
+      string,
+      { exact?: boolean; path?: string }
+    >
+    for (const [key, path] of [
+      ['storageOverview', '/infrastructure/storage'],
+      ['storageHealth', '/infrastructure/storage/health'],
+      ['storageUsage', '/infrastructure/storage/usage'],
+    ] as const) {
+      expect(views[key]?.path, key).toBe(path)
+      expect(views[key]?.exact, `${key} must not prefix-match a deeper route`).toBe(true)
+    }
+  })
+})
+
 describe('storage custom collection views get their own metadata', () => {
   it.each([
     ['infrastructure/storage', 'ذخیره‌سازی اشیا'],
