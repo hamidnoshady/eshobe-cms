@@ -59,45 +59,63 @@ export const StorageOverviewPanel: React.FC<{
     })()
   }, [])
 
-  if (error) return <div className="banner banner--type-error">{error}</div>
-  if (!overview) return <p role="status">در حال بارگذاری…</p>
-
-  const conn = overview.connection
-  const status = conn?.healthStatus ?? (overview.enabled ? 'unknown' : 'disabled')
+  const conn = overview?.connection
+  const status = conn?.healthStatus ?? (overview?.enabled ? 'unknown' : 'disabled')
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '48rem' }}>
+      {/*
+        The heading is deliberately outside the fetch state. It is the page's H1
+        and the browser title's visible counterpart; hiding it while the overview
+        request is in flight (or after it fails) makes a working page look like a
+        404 and leaves a screen reader with nothing to announce.
+      */}
       <header>
         <h1 style={{ marginBottom: '0.25rem' }}>{heading}</h1>
         <p style={{ margin: 0 }}>{description}</p>
       </header>
 
-      <dl style={{ display: 'grid', gap: '0.5rem 1.5rem', gridTemplateColumns: 'max-content 1fr', margin: 0 }}>
-        <dt>وضعیت</dt>
-        <dd>{healthLabel[status] ?? status}</dd>
-        <dt>پیکربندی شده</dt>
-        <dd>{overview.configured ? 'بله' : 'خیر'}</dd>
-        <dt>اتصال فعال</dt>
-        <dd>{overview.enabled ? 'بله' : 'خیر — فایل‌ها روی دیسک محلی'}</dd>
-        <dt>قابل استفاده</dt>
-        <dd>{overview.usable ? 'بله' : 'خیر'}</dd>
-        {conn && (
-          <>
-            <dt>ارائه‌دهنده</dt>
-            <dd>{conn.provider ?? '—'}</dd>
-            <dt>باکت</dt>
-            <dd>{conn.bucket ?? '—'}</dd>
-            <dt>نشانی سرویس (Endpoint)</dt>
-            <dd style={{ direction: 'ltr', textAlign: 'start' }}>{conn.endpoint ?? '—'}</dd>
-            <dt>حالت</dt>
-            <dd>{conn.storageMode ?? '—'}</dd>
-            <dt>آخرین بررسی</dt>
-            <dd>{conn.lastCheckedAt ?? '—'}</dd>
-            <dt>تأخیر</dt>
-            <dd>{conn.latencyMs != null ? `${conn.latencyMs} ms` : '—'}</dd>
-          </>
-        )}
-      </dl>
+      {error ? (
+        <div className="banner banner--type-error" role="alert">
+          {error}
+        </div>
+      ) : !overview ? (
+        <p role="status">در حال بارگذاری…</p>
+      ) : (
+        <dl
+          style={{
+            display: 'grid',
+            gap: '0.5rem 1.5rem',
+            gridTemplateColumns: 'max-content 1fr',
+            margin: 0,
+          }}
+        >
+          <dt>وضعیت</dt>
+          <dd>{healthLabel[status] ?? status}</dd>
+          <dt>پیکربندی شده</dt>
+          <dd>{overview.configured ? 'بله' : 'خیر'}</dd>
+          <dt>اتصال فعال</dt>
+          <dd>{overview.enabled ? 'بله' : 'خیر — فایل‌ها روی دیسک محلی'}</dd>
+          <dt>قابل استفاده</dt>
+          <dd>{overview.usable ? 'بله' : 'خیر'}</dd>
+          {conn ? (
+            <>
+              <dt>ارائه‌دهنده</dt>
+              <dd>{conn.provider ?? '—'}</dd>
+              <dt>باکت</dt>
+              <dd>{conn.bucket ?? '—'}</dd>
+              <dt>نشانی سرویس (Endpoint)</dt>
+              <dd style={{ direction: 'ltr', textAlign: 'start' }}>{conn.endpoint ?? '—'}</dd>
+              <dt>حالت</dt>
+              <dd>{conn.storageMode ?? '—'}</dd>
+              <dt>آخرین بررسی</dt>
+              <dd>{conn.lastCheckedAt ?? '—'}</dd>
+              <dt>تأخیر</dt>
+              <dd>{conn.latencyMs != null ? `${conn.latencyMs} ms` : '—'}</dd>
+            </>
+          ) : null}
+        </dl>
+      )}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
         <Button
