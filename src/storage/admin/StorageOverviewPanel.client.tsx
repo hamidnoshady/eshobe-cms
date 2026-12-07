@@ -33,7 +33,13 @@ const healthLabel: Record<string, string> = {
   unknown: 'نامشخص',
 }
 
-export const StorageOverviewPanel: React.FC = () => {
+export const StorageOverviewPanel: React.FC<{
+  description?: string
+  heading?: string
+}> = ({
+  description = 'وضعیت اتصال S3-compatible فعال و آخرین خودآزمایی.',
+  heading = 'ذخیره‌سازی اشیا',
+}) => {
   const [overview, setOverview] = useState<Overview | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -62,8 +68,8 @@ export const StorageOverviewPanel: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', maxWidth: '48rem' }}>
       <header>
-        <h1 style={{ marginBottom: '0.25rem' }}>ذخیره‌سازی اشیا</h1>
-        <p style={{ margin: 0 }}>وضعیت اتصال S3-compatible فعال و آخرین خودآزمایی.</p>
+        <h1 style={{ marginBottom: '0.25rem' }}>{heading}</h1>
+        <p style={{ margin: 0 }}>{description}</p>
       </header>
 
       <dl style={{ display: 'grid', gap: '0.5rem 1.5rem', gridTemplateColumns: 'max-content 1fr', margin: 0 }}>
@@ -108,6 +114,15 @@ export const StorageOverviewPanel: React.FC = () => {
         >
           مصرف (پایگاه داده)
         </Button>
+        {conn ? (
+          <Button
+            buttonStyle="secondary"
+            el="link"
+            to={`/admin/collections/storage-connections/${conn.id}`}
+          >
+            خودآزمایی کامل اتصال
+          </Button>
+        ) : null}
         <Button buttonStyle="primary" el="link" to="/admin/collections/storage-connections">
           مدیریت اتصالات
         </Button>

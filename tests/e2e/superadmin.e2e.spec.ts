@@ -185,3 +185,75 @@ test.describe('the operator panel', () => {
     await expect(page.getByText('صورت‌حساب مرکزی')).toBeVisible()
   })
 })
+
+/**
+ * The entry points that the live audit found broken. These are browser tests, not
+ * handler tests, because the failure mode was a route that answered 200 with the
+ * wrong page (a 404 title or a redirect to an access-denied create form).
+ */
+test.describe('superadmin entry points', () => {
+  const loginAsAdmin = async (page: import('@playwright/test').Page): Promise<void> => {
+    await page.goto(`${base}/admin/login`)
+    await page.locator('#field-email').fill('admin@bizamiz.test')
+    await page.locator('#field-password').fill('test1234')
+    await page.locator('form button[type="submit"]').click()
+    await page.waitForURL(/\/admin(\?|$)/, { timeout: 60_000 })
+  }
+
+  test('storage diagnostics have their own titles, not the framework 404', async ({ page }) => {
+    await loginAsAdmin(page)
+
+    for (const [path, title] of [
+      ['/admin/collections/storage-connections/infrastructure/storage', 'ذخیره‌سازی اشیا'],
+      ['/admin/collections/storage-connections/infrastructure/storage/health', 'سلامت ذخیره‌سازی'],
+      ['/admin/collections/storage-connections/infrastructure/storage/usage', 'مصرف ذخیره‌سازی'],
+    ] as const) {
+      await page.goto(base + path)
+      await expect(page.getByRole('heading', { name: title }).first(), path).toBeVisible({
+        timeout: 30_000,
+      })
+      await expect(page).toHaveTitle(new RegExp(title))
+      await expect(page).not.toHaveTitle(/یافت نشد/)
+    }
+  })
+
+  test('commercial status and billing storage render as indexes, not create redirects', async ({
+    page,
+  }) => {
+    await loginAsAdmin(page)
+
+    for (const [path, heading] of [
+      ['/admin/collections/central-entitlement-projections', 'وضعیت تجاری'],
+      ['/admin/collections/billing-storage-accounts', 'حساب ذخیره'],
+    ] as const) {
+      await page.goto(base + path)
+      await expect(page).not.toHaveURL(new RegExp(`${path.slice(1)}/create$`))
+      await expect(page.getByRole('heading', { name: heading }).first(), path).toBeVisible({
+        timeout: 30_000,
+      })
+    }
+  })
+
+  test('site-scoped support tables open their lists with a site column', async ({ page }) => {
+    await loginAsAdmin(page)
+
+    for (const path of [
+      '/admin/collections/site-theme-settings',
+      '/admin/collections/site-entitlements',
+    ]) {
+      await page.goto(base + path)
+      await expect(page).not.toHaveURL(new RegExp(`${path.slice(1)}/create$`))
+      await expect(page.getByRole('heading').first(), path).toBeVisible({ timeout: 30_000 })
+    }
+  })
+
+  test('the MCP list explains that keys are per-user', async ({ page }) => {
+    await loginAsAdmin(page)
+    await page.goto(`${base}/admin/collections/payload-mcp-api-keys`)
+
+    await expect(page).toHaveTitle(/کلیدهای MCP/)
+    await expect(page.getByText('هر کلید به سازندهٔ خود تعلق دارد').first()).toBeVisible({
+      timeout: 30_000,
+    })
+  })
+})

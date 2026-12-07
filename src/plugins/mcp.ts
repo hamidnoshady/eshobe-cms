@@ -110,7 +110,11 @@ const payloadMcp = mcpPlugin({
   overrideApiKeyCollection: (collection: CollectionConfig) => {
     collection.admin = {
       ...collection.admin,
+      defaultColumns: ['label', 'user', 'expiresAt'],
+      description:
+        'کلیدهای MCP برای اتصال دستیارهای هوش مصنوعی به API محتوا. هر کلید به سازندهٔ خود تعلق دارد؛ فهرست فقط کلیدهای حساب شما را نشان می‌دهد و خالی‌بودن آن یعنی هنوز کلیدی نساخته‌اید یا کلیدها به کاربر دیگری تعلق دارند.',
       group: 'یکپارچه‌سازی',
+      useAsTitle: 'label',
     }
     collection.labels = {
       plural: 'کلیدهای MCP',

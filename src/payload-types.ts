@@ -6225,7 +6225,10 @@ export interface Invoice {
  */
 export interface SiteEntitlement {
   id: string;
-  site?: (string | null) | Site;
+  /**
+   * سایت صاحب این استثنا. هر سایت یک برگهٔ استثنا دارد؛ نگه‌داشت فنی اینجا نوشته می‌شود.
+   */
+  site: string | Site;
   /**
    * فهرستی از کلید امکاناتی که به‌خاطر یک مشکل فنی موقتاً خاموش‌اند. این فهرست هیچ امکانی را روشن نمی‌کند.
    */
@@ -6314,7 +6317,10 @@ export interface UsageRecord {
  */
 export interface CentralEntitlementProjection {
   id: string;
-  site?: (string | null) | Site;
+  /**
+   * سایت صاحب این تصویر تجاری. هر سایت فقط یک ردیف دارد؛ ردیف تازه از پلتفرم بیزامیز می‌آید.
+   */
+  site: string | Site;
   version: number;
   serving: boolean;
   planCode?: string | null;
@@ -6441,7 +6447,10 @@ export interface BillingUsageSample {
  */
 export interface BillingStorageAccount {
   id: string;
-  site?: (string | null) | Site;
+  /**
+   * سایت صاحب این حساب. هر سایت فقط یک ساعت ذخیره‌سازی دارد و این ردیف را سامانهٔ مصرف می‌نویسد.
+   */
+  site: string | Site;
   bytes: number;
   accruedByteMs: string;
   openHourStart: string;
@@ -6686,7 +6695,10 @@ export interface ThemeShowcase {
  */
 export interface SiteThemeSetting {
   id: string;
-  site?: (string | null) | Site;
+  /**
+   * سایت صاحب این مقادیر. هر سایت و پوسته یک سند دارد؛ مشتری آن را از «تنظیمات پوسته» ویرایش می‌کند.
+   */
+  site: string | Site;
   themePackage: string | ThemePackage;
   /**
    * مقادیر غیرمحرمانه، به شکل {"MAP_API_KEY": "..."}. کلیدهای تعریف‌نشده نادیده گرفته می‌شوند.
@@ -7039,7 +7051,7 @@ export interface Search {
   createdAt: string;
 }
 /**
- * API keys control which collections, resources, tools, and prompts MCP clients can access
+ * کلیدهای MCP برای اتصال دستیارهای هوش مصنوعی به API محتوا. هر کلید به سازندهٔ خود تعلق دارد؛ فهرست فقط کلیدهای حساب شما را نشان می‌دهد و خالی‌بودن آن یعنی هنوز کلیدی نساخته‌اید یا کلیدها به کاربر دیگری تعلق دارند.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-mcp-api-keys".
