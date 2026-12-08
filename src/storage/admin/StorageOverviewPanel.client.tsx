@@ -141,6 +141,13 @@ export const StorageOverviewPanel: React.FC<{
             خودآزمایی کامل اتصال
           </Button>
         ) : null}
+        <Button
+          buttonStyle="secondary"
+          el="link"
+          to="/admin/collections/storage-connections/infrastructure/backups"
+        >
+          پشتیبان‌گیری پایگاه داده
+        </Button>
         <Button buttonStyle="primary" el="link" to="/admin/collections/storage-connections">
           مدیریت اتصالات
         </Button>
