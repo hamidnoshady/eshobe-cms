@@ -90,6 +90,15 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
           exact: true,
           path: '/infrastructure/storage/usage',
         },
+        backups: {
+          Component: '@/backups/admin/BackupPageView',
+          meta: {
+            description: 'نسخهٔ کامل پایگاه داده، چکسام و آزمون بازیابی در محیط ایزوله.',
+            title: 'پشتیبان‌گیری',
+          },
+          exact: true,
+          path: '/infrastructure/backups',
+        },
       },
     },
     defaultColumns: ['name', 'provider', 'enabled', 'healthStatus', 'bucket', 'lastCheckedAt'],

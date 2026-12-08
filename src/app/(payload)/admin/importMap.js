@@ -43,6 +43,7 @@ import { default as default_2641ff35c71272844a0100235031216a } from '@/storage/a
 import { default as default_65a470f2202a8412641431111a42ebde } from '@/storage/admin/StorageOverviewView'
 import { default as default_4176c770526ccc60d32dde9523f009cf } from '@/storage/admin/StorageHealthView'
 import { default as default_3ebbbaea09260b9d83d5cdfeda76ec11 } from '@/storage/admin/StorageUsageView'
+import { default as default_6b8c73566a4ddd815f05da037b04f522 } from '@/backups/admin/BackupPageView'
 import { default as default_33892ec733a29445f543d750cd1e6be4 } from '@/deploy/admin/ThemeDesignSettingsField'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
@@ -115,6 +116,7 @@ export const importMap = {
   "@/storage/admin/StorageOverviewView#default": default_65a470f2202a8412641431111a42ebde,
   "@/storage/admin/StorageHealthView#default": default_4176c770526ccc60d32dde9523f009cf,
   "@/storage/admin/StorageUsageView#default": default_3ebbbaea09260b9d83d5cdfeda76ec11,
+  "@/backups/admin/BackupPageView#default": default_6b8c73566a4ddd815f05da037b04f522,
   "@/deploy/admin/ThemeDesignSettingsField#default": default_33892ec733a29445f543d750cd1e6be4,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,

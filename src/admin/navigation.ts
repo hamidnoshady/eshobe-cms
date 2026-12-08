@@ -234,6 +234,7 @@ export const PLATFORM_NAV: NavGroupDef[] = [
       collection('cdn-zones', 'CDN — زون‌ها'),
       collection('cdn-accounts', 'CDN — حساب‌ها'),
       collection('storage-connections', 'ذخیره‌سازی اشیا', '/infrastructure/storage'),
+      collection('storage-connections', 'پشتیبان‌گیری', '/infrastructure/backups'),
       collection('deploy-targets', 'سرورهای انتشار'),
       // Platform payment policy — which gateway adapters are globally allowed —
       // is infrastructure, distinct from a customer's per-site gateway config.
@@ -340,12 +341,15 @@ export const resolveNavGroups = ({
   }
 
   const hrefFor = (e: NavEntityRef): string => entityHref(adminRoute, e)
-  const idFor = (e: NavEntityRef) =>
-    e.type === 'collection'
-      ? `nav-${e.slug}`
-      : e.type === 'view'
-        ? `nav-view-${e.slug}`
-        : `nav-global-${e.slug}`
+  const idFor = (e: NavEntityRef) => {
+    // A collection can have more than one product entry (the storage connection
+    // and its backups workspace share `storage-connections`). The admin DOM ids
+    // must therefore include the custom view path, or two nav links collide.
+    const viewSuffix = e.viewPath ? `-${e.viewPath.replace(/[^a-z0-9]+/gi, '-')}` : ''
+    if (e.type === 'collection') return `nav-${e.slug}${viewSuffix}`
+    if (e.type === 'view') return `nav-view-${e.slug}`
+    return `nav-global-${e.slug}`
+  }
 
   const placed = new Set<string>()
   const key = (e: NavEntityRef) => `${e.type}:${e.slug}`
