@@ -60,7 +60,9 @@ describe('one-row-per-site support collections are native indexes', () => {
 describe('MCP keys keep the own-keys access rule', () => {
   it('reads, updates and deletes only the caller’s rows', async () => {
     const config = await configPromise
-    const collection = config.collections.find((candidate) => candidate.slug === 'payload-mcp-api-keys')
+    const collection = config.collections.find(
+      (candidate) => candidate.slug === 'payload-mcp-api-keys',
+    )
     expect(collection).toBeTruthy()
 
     const req = { user: { collection: 'users', id: 'user-1' } } as never
@@ -73,7 +75,9 @@ describe('MCP keys keep the own-keys access rule', () => {
 
   it('offers the owner, expiry and update columns plus the ownership note', async () => {
     const config = await configPromise
-    const collection = config.collections.find((candidate) => candidate.slug === 'payload-mcp-api-keys')
+    const collection = config.collections.find(
+      (candidate) => candidate.slug === 'payload-mcp-api-keys',
+    )
     expect(collection?.admin?.defaultColumns).toEqual(['label', 'user', 'expiresAt'])
     expect(collection?.admin?.useAsTitle).toBe('label')
     expect(String(collection?.admin?.description)).toContain('فقط کلیدهای حساب شما')
@@ -101,11 +105,32 @@ describe('storage custom collection views are exact routes', () => {
   })
 })
 
+describe('backups workspace is wired to the storage collection view', () => {
+  it('registers the host-backed backup view and its request endpoint', async () => {
+    const config = await configPromise
+    const collection = config.collections.find(
+      (candidate) => candidate.slug === 'storage-connections',
+    )
+    const views = collection?.admin?.components?.views as Record<
+      string,
+      { exact?: boolean; meta?: { title?: string }; path?: string }
+    >
+    expect(views.backups?.path).toBe('/infrastructure/backups')
+    expect(views.backups?.exact).toBe(true)
+    expect(views.backups?.meta?.title).toBe('پشتیبان‌گیری')
+    expect(
+      config.endpoints?.some((endpoint) => endpoint.path === '/backups/request'),
+      'backup request endpoint must be registered on the top-level router',
+    ).toBe(true)
+  })
+})
+
 describe('storage custom collection views get their own metadata', () => {
   it.each([
     ['infrastructure/storage', 'ذخیره‌سازی اشیا'],
     ['infrastructure/storage/health', 'سلامت ذخیره‌سازی'],
     ['infrastructure/storage/usage', 'مصرف ذخیره‌سازی'],
+    ['infrastructure/backups', 'پشتیبان‌گیری'],
   ])('%s is titled %s, not “یافت نشد”', async (suffix, title) => {
     const metadata = await customCollectionViewMetadata({
       config: configPromise,

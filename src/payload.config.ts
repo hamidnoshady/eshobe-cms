@@ -99,6 +99,7 @@ import { cafeMenuSyncEndpoints } from './endpoints/cafeMenuSync'
 import { cafeOrderStateEndpoint } from './endpoints/cafeOrderState'
 import { customerClaimEndpoints } from './endpoints/customerClaims'
 import { migrationCenterEndpoints } from './endpoints/migrationCenter'
+import { backupEndpoints } from './endpoints/backups'
 import { cdnEndpoints } from './endpoints/cdn'
 import { domainCheck } from './endpoints/domainCheck'
 import { domainResellerEndpoints } from './endpoints/domainReseller'
@@ -175,6 +176,9 @@ export default buildConfig({
     // once and answered 404 to every caller, including the POS console.
     ...paymentGatewayEndpoints,
     ...cdnEndpoints,
+    // Host-owned PostgreSQL dumps: the web writes only a request file into the
+    // mounted queue; the host timer runs pg_dump and the isolated restore drill.
+    ...backupEndpoints,
     // The operator surface: one credential and a base URL, and the sibling POS's
     // super-admin console administers and reports on this whole deployment
     // («سایت‌ساز» — docs/eshobe-cms-integration.md §7). Platform-admin session or a

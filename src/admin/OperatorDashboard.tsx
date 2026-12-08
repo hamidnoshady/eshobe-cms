@@ -346,6 +346,11 @@ const OperatorDashboard: React.FC<Props> = async ({ payload, user }) => {
             label="مصرف و صورت‌حساب"
           />
           <Workspace
+            description="پشتیبان پایگاه داده و آزمون بازیابی"
+            href="/admin/collections/storage-connections/infrastructure/backups"
+            label="پشتیبان‌گیری"
+          />
+          <Workspace
             description="وضعیت جریان‌های داده و اعتبارنامه‌ها"
             href="/admin/collections/billing-service-credentials"
             label="یکپارچه‌سازی"

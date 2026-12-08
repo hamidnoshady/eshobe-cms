@@ -732,6 +732,154 @@ a.bizamiz-card:hover {
   }
 }
 
+/* Backups workspace (`src/backups/admin/BackupPageView.tsx`). */
+.bizamiz-backups {
+  max-width: 72rem;
+}
+
+.bizamiz-muted {
+  color: var(--theme-elevation-600);
+  margin: 0;
+}
+
+.bizamiz-backup-head {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0 0 0.25rem;
+  }
+
+  > div {
+    max-width: 48rem;
+    min-width: 0;
+  }
+}
+
+.bizamiz-backup-actions {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bizamiz-backup-button {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: var(--style-radius-m, 6px);
+  color: inherit;
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.8rem;
+
+  &:hover {
+    border-color: var(--theme-elevation-700);
+  }
+
+  &.is-primary {
+    background: var(--theme-elevation-900);
+    border-color: var(--theme-elevation-900);
+    color: var(--theme-elevation-0);
+    font-weight: 600;
+  }
+}
+
+.bizamiz-backup-message {
+  color: var(--theme-elevation-600);
+  font-size: 0.78rem;
+  margin: 0;
+  max-width: 22rem;
+}
+
+.bizamiz-backup-stats {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bizamiz-backup-table-wrap {
+  overflow-x: auto;
+}
+
+.bizamiz-backup-table {
+  border-collapse: collapse;
+  min-width: 100%;
+  text-align: start;
+
+  th,
+  td {
+    border-block-end: 1px solid var(--theme-elevation-100);
+    padding: 0.6rem 0.8rem;
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  th {
+    background: var(--theme-elevation-50);
+    color: var(--theme-elevation-600);
+    font-size: 0.74rem;
+  }
+
+  tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  code {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+.bizamiz-backup-status {
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  padding: 0.05rem 0.5rem;
+
+  &.is-ok {
+    border-color: var(--theme-elevation-800);
+    font-weight: 600;
+  }
+
+  &.is-bad {
+    border-style: dashed;
+    font-weight: 700;
+  }
+}
+
+.bizamiz-backup-empty {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 2rem 1rem;
+  text-align: center;
+
+  p {
+    font-weight: 600;
+    margin: 0;
+  }
+
+  small {
+    color: var(--theme-elevation-500);
+    max-width: 34rem;
+  }
+}
+
+.bizamiz-backup-foot {
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .bizamiz-backup-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Theme content slots: one row per choice the theme asked for. Stacks on a phone. */
 .bizamiz-list {
   background: var(--theme-elevation-50);
