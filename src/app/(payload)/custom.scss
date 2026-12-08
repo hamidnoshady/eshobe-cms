@@ -255,6 +255,483 @@ a.bizamiz-card:hover {
   }
 }
 
+/**
+ * Operator control-centre (`src/admin/OperatorDashboard.tsx`).
+ *
+ * Monochrome by design: the fleet's state is carried by text, borders and
+ * shapes, never by hue. The dark hero is the one high-contrast surface; the
+ * cards below stay on Payload's own elevation ramp so the panel keeps working
+ * in both themes. Logical properties only — the admin runs RTL.
+ */
+.bizamiz-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 1.25);
+  margin-block-end: calc(var(--base) * 1.5);
+  min-width: 0;
+}
+
+.bizamiz-ops-hero {
+  background: var(--theme-elevation-900);
+  border: 1px solid var(--theme-elevation-800);
+  border-radius: calc(var(--style-radius-m, 6px) + 4px);
+  color: var(--theme-elevation-0);
+  display: grid;
+  gap: calc(var(--base) * 1.25);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.bizamiz-ops-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  justify-content: center;
+  min-width: 0;
+
+  h2 {
+    font-size: clamp(1.45rem, 4vw, 2.1rem);
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  p {
+    color: var(--theme-elevation-200);
+    margin: 0;
+  }
+
+  code {
+    color: var(--theme-elevation-150);
+  }
+}
+
+.bizamiz-eyebrow {
+  color: var(--theme-elevation-300);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.bizamiz-ops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.4rem;
+}
+
+.bizamiz-hero-action {
+  align-items: center;
+  border: 1px solid var(--theme-elevation-600);
+  border-radius: var(--style-radius-m, 6px);
+  color: inherit;
+  display: inline-flex;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.85rem;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--theme-elevation-0);
+  }
+
+  &.is-primary {
+    background: var(--theme-elevation-0);
+    border-color: var(--theme-elevation-0);
+    color: var(--theme-elevation-900);
+    font-weight: 700;
+  }
+
+  &.is-quiet {
+    background: transparent;
+  }
+}
+
+.bizamiz-snapshot {
+  align-self: start;
+  background: var(--theme-elevation-800);
+  border: 1px solid var(--theme-elevation-600);
+  border-radius: var(--style-radius-m, 6px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.6rem 0.85rem;
+}
+
+.bizamiz-snapshot__head {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding-block-end: 0.45rem;
+
+  h3 {
+    font-size: 0.95rem;
+    margin: 0;
+  }
+}
+
+.bizamiz-snapshot__tag {
+  background: var(--theme-elevation-600);
+  border-radius: 999px;
+  color: var(--theme-elevation-0);
+  font-size: 0.72rem;
+  padding: 0.05rem 0.55rem;
+}
+
+.bizamiz-snapshot > a {
+  align-items: center;
+  border-block-start: 1px solid var(--theme-elevation-600);
+  color: var(--theme-elevation-0);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--theme-elevation-150);
+  }
+
+  b {
+    font-weight: 600;
+    text-align: end;
+    white-space: normal;
+  }
+}
+
+.bizamiz-snapshot__alert {
+  border-block-start: 1px dashed var(--theme-elevation-300);
+  color: var(--theme-elevation-0);
+  font-size: 0.8rem;
+  margin: 0;
+  padding-block-start: 0.5rem;
+}
+
+.bizamiz-stats {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bizamiz-stat {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-100);
+  border-block-start: 3px solid var(--theme-elevation-300);
+  border-radius: var(--style-radius-m, 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.8rem 0.95rem;
+
+  &.bizamiz-tone-ok {
+    border-block-start-color: var(--theme-elevation-700);
+  }
+
+  &.bizamiz-tone-warn {
+    border-block-start-style: dashed;
+  }
+
+  &.bizamiz-tone-bad {
+    border-block-start-color: var(--theme-elevation-900);
+  }
+}
+
+.bizamiz-stat__label {
+  color: var(--theme-elevation-600);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bizamiz-stat__value {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.bizamiz-stat__note {
+  color: var(--theme-elevation-500);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.bizamiz-dash-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.bizamiz-panel {
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 6px);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bizamiz-panel__head {
+  align-items: center;
+  border-block-end: 1px solid var(--theme-elevation-100);
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+
+  h3 {
+    font-size: 0.98rem;
+    margin: 0;
+  }
+
+  a {
+    color: var(--theme-elevation-700);
+    font-size: 0.78rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.bizamiz-badge {
+  background: var(--theme-elevation-100);
+  border-radius: 999px;
+  color: var(--theme-elevation-700);
+  font-size: 0.72rem;
+  padding: 0.05rem 0.55rem;
+  white-space: nowrap;
+}
+
+.bizamiz-queue {
+  display: flex;
+  flex-direction: column;
+}
+
+.bizamiz-queue-row {
+  align-items: center;
+  border-block-end: 1px solid var(--theme-elevation-100);
+  color: inherit;
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: 0.7rem minmax(0, 1fr) auto 1rem;
+  min-height: 3.1rem;
+  padding: 0.65rem 1rem;
+  text-decoration: none;
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  &:hover {
+    background: var(--theme-elevation-50);
+  }
+}
+
+.bizamiz-queue-dot {
+  background: var(--theme-elevation-600);
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.55rem;
+  width: 0.55rem;
+
+  &.bizamiz-tone-bad {
+    background: var(--theme-elevation-900);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  &.bizamiz-tone-warn {
+    background: transparent;
+    border: 1.5px solid var(--theme-elevation-800);
+  }
+}
+
+.bizamiz-queue-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  b {
+    font-size: 0.84rem;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--theme-elevation-500);
+    font-size: 0.72rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bizamiz-queue-count {
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  min-width: 1.8rem;
+  padding: 0.05rem 0.45rem;
+  text-align: center;
+
+  &.bizamiz-tone-bad {
+    border-color: var(--theme-elevation-900);
+    font-weight: 700;
+  }
+
+  &.bizamiz-tone-warn {
+    border-style: dashed;
+  }
+}
+
+.bizamiz-queue-go {
+  color: var(--theme-elevation-400);
+  font-size: 1.1rem;
+  text-align: end;
+}
+
+.bizamiz-empty-note {
+  color: var(--theme-elevation-500);
+  font-size: 0.82rem;
+  margin: 0;
+  padding: 1rem;
+}
+
+.bizamiz-activity {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    align-items: flex-start;
+    border-block-end: 1px solid var(--theme-elevation-100);
+    display: flex;
+    gap: 0.55rem;
+    padding: 0.7rem 1rem;
+
+    &:last-child {
+      border-block-end: 0;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    b {
+      font-size: 0.8rem;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: var(--theme-elevation-500);
+      font-size: 0.7rem;
+    }
+  }
+}
+
+.bizamiz-activity__dot {
+  border: 1px solid var(--theme-elevation-400);
+  border-radius: 50%;
+  flex: none;
+  height: 0.5rem;
+  margin-block-start: 0.45rem;
+  width: 0.5rem;
+}
+
+.bizamiz-workspaces {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  h3 {
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+.bizamiz-workspace-grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bizamiz-workspace {
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 6px);
+  color: inherit;
+  display: grid;
+  gap: 0.15rem 0.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 4.2rem;
+  padding: 0.7rem 0.85rem;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--theme-elevation-50);
+    border-color: var(--theme-elevation-300);
+  }
+
+  b {
+    font-size: 0.84rem;
+  }
+
+  small {
+    color: var(--theme-elevation-500);
+    font-size: 0.72rem;
+    grid-column: 1;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    align-self: center;
+    color: var(--theme-elevation-500);
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+@media (max-width: 1100px) {
+  .bizamiz-ops-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bizamiz-snapshot {
+    max-width: 32rem;
+  }
+
+  .bizamiz-workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .bizamiz-dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .bizamiz-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .bizamiz-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bizamiz-ops-hero {
+    padding: 0.95rem;
+  }
+
+  .bizamiz-queue-row {
+    gap: 0.45rem;
+    padding-inline: 0.75rem;
+  }
+}
+
 /* Theme content slots: one row per choice the theme asked for. Stacks on a phone. */
 .bizamiz-list {
   background: var(--theme-elevation-50);
@@ -511,7 +988,7 @@ a.bizamiz-card:hover {
 .theme-card {
   background: var(--theme-elevation-0);
   border: 1px solid var(--theme-elevation-150);
-  border-radius: var(--style-radius-m);
+  border-radius: var(--style-radius-m, 6px);
   display: flex;
   flex-direction: column;
   gap: calc(var(--base) * 0.75);

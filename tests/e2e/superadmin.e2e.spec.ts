@@ -160,7 +160,9 @@ test.describe('the operator panel', () => {
     // collection's own plural label «ردّ تغییرات», which still stands inside the
     // collection view. The others carry no override and render as their labels.
     for (const label of ['وب‌هوک‌ها', 'Audit', 'خروجی مصرف', 'وضعیت تجاری']) {
-      await expect(nav.getByRole('link', { name: label }).first(), label).toBeVisible({ timeout: 30_000 })
+      await expect(nav.getByRole('link', { name: label }).first(), label).toBeVisible({
+        timeout: 30_000,
+      })
     }
 
     // The product-oriented platform groups (src/admin/navigation.ts), rendered by
@@ -171,18 +173,23 @@ test.describe('the operator panel', () => {
     await expect(page.getByText('عملیات').first()).toBeVisible()
   })
 
-  test('greets the operator with the platform report, not a grid of content counts', async ({ page }) => {
+  test('greets the operator with the platform report, not a grid of content counts', async ({
+    page,
+  }) => {
     await page.goto(`${base}/admin/login`)
     await page.locator('#field-email').fill('admin@bizamiz.test')
     await page.locator('#field-password').fill('test1234')
     await page.locator('form button[type="submit"]').click()
     await page.waitForURL(/\/admin(\?|$)/, { timeout: 60_000 })
 
-    await expect(page.getByRole('heading', { name: 'کنسول مدیریت سکو' })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('heading', { name: 'نمای کلی سکو' })).toBeVisible({
+      timeout: 60_000,
+    })
     // The dashboard is rendered from the same functions the API returns, so a broken
     // report shows the fallback banner rather than these sections.
-    await expect(page.getByText('ناوگان سایت‌ها')).toBeVisible()
-    await expect(page.getByText('صورت‌حساب مرکزی')).toBeVisible()
+    await expect(page.locator('.bizamiz-ops-hero')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'نیاز به اقدام' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'مسیرهای مدیریت' })).toBeVisible()
   })
 })
 

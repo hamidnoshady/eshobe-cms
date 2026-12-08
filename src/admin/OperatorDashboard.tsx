@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 
 import type { PayloadRequest, ServerProps } from 'payload'
@@ -8,72 +9,116 @@ import { saasOverview } from '@/platform/saas-report'
 import { platformOverview } from '@/platform/report'
 
 /**
- * What a platform operator sees when they open `/admin`.
+ * The operator's control-centre front page.
  *
- * Payload's dashboard is a grid of collection cards — "برگه‌ها: ۲۴". For a customer
- * editing their own website that is exactly right. For the operator of a SaaS it is
- * the wrong screen entirely: the number it shows is the sum across every customer,
- * which is a figure nobody has ever needed, and the six things that actually run
- * the business (who is past due, whose domain is unverified, which webhook is dead,
- * is storage working) are not on it at all.
+ * Payload's stock dashboard is a grid of collection counts across every customer.
+ * The platform operator's questions are different: which domains are unverified,
+ * what is stuck in the billing outbox, is storage actually usable, which
+ * deployment failed, and did the commercial projection arrive.
  *
- * So this renders `beforeDashboard`, for platform admins only, and it is a *report*
- * — every number here is a count this deployment already computes for
- * `GET /api/platform/overview` and `GET /api/platform/saas/overview`. Deliberately
- * the same two functions, not a parallel set of queries: a dashboard that disagrees
- * with the API is worse than no dashboard, and this way the API is exercised by
- * every page load an operator makes.
+ * Every number here comes from the same two reports the platform API serves
+ * (`GET /api/platform/overview` and `/api/platform/saas/overview`), so the
+ * dashboard cannot disagree with the API. The extra queries are bounded
+ * (four recent audit rows, one deployment count), not unbounded scans.
  *
- * A server component, so the reports run on the server with the operator's own
- * request — no client fetch, no loading state, no second auth path.
+ * This is a server component: no client fetch, no second auth path.
  */
 
 type Props = Partial<ServerProps>
 
-// Every rendered number goes through `formatNumber` (CLAUDE.md) — this panel is
-// Persian-only, and `fa` there means Persian digits and a Jalali calendar.
 const fa = (value: number): string => formatNumber(value, 'fa')
 
+const when = (value: null | string | undefined): string =>
+  value ? formatDate(value, 'fa', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+
+const toneClass = (tone: 'bad' | 'ok' | 'warn'): string => `bizamiz-tone-${tone}`
+
 const Stat: React.FC<{
-  accent?: string
   label: string
   note?: string
-  value: number | string
-}> = ({ accent = 'var(--theme-elevation-200)', label, note, value }) => (
-  <div
-    className="bizamiz-card"
-    style={{ borderInlineStartColor: accent, borderInlineStartWidth: '3px' }}
-  >
-    <span className="bizamiz-card__value">{typeof value === 'number' ? fa(value) : value}</span>
-    <span className="bizamiz-card__label">{label}</span>
-    {note ? <span className="bizamiz-card__note">{note}</span> : null}
+  tone?: 'bad' | 'ok' | 'warn'
+  value: React.ReactNode
+}> = ({ label, note, tone, value }) => (
+  <div className={`bizamiz-stat ${tone ? toneClass(tone) : ''}`}>
+    <span className="bizamiz-stat__label">{label}</span>
+    <strong className="bizamiz-stat__value">{value}</strong>
+    {note ? <span className="bizamiz-stat__note">{note}</span> : null}
   </div>
 )
 
-const Section: React.FC<{ children: React.ReactNode; title: string }> = ({ children, title }) => (
-  <section style={{ display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
-    <h3 style={{ fontSize: '.95rem', margin: 0 }}>{title}</h3>
-    <div className="bizamiz-grid">{children}</div>
-  </section>
+const QueueRow: React.FC<{
+  count: number
+  description: string
+  href: string
+  label: string
+  tone: 'bad' | 'ok' | 'warn'
+}> = ({ count, description, href, label, tone }) => (
+  <Link className="bizamiz-queue-row" href={href}>
+    <i aria-hidden="true" className={`bizamiz-queue-dot ${toneClass(tone)}`} />
+    <span className="bizamiz-queue-copy">
+      <b>{label}</b>
+      <small>{description}</small>
+    </span>
+    <span className={`bizamiz-queue-count ${toneClass(tone)}`}>{fa(count)}</span>
+    <span aria-hidden="true" className="bizamiz-queue-go">
+      ›
+    </span>
+  </Link>
 )
 
-/** Money in minor units, one line per currency — never summed across them. */
+const Workspace: React.FC<{ description: string; href: string; label: string }> = ({
+  description,
+  href,
+  label,
+}) => (
+  <Link className="bizamiz-workspace" href={href}>
+    <b>{label}</b>
+    <small>{description}</small>
+    <span aria-hidden="true">›</span>
+  </Link>
+)
+
 const OperatorDashboard: React.FC<Props> = async ({ payload, user }) => {
-  // Not an access boundary — every underlying collection is `platformAdmin` on
-  // `read`, and the reports run with `overrideAccess` on the operator's own request.
-  // This is what keeps a customer's dashboard unchanged.
   if (!isPlatformAdmin(user) || !payload) return null
 
   const req = { context: {}, payload, user } as unknown as PayloadRequest
 
   let fleet: Awaited<ReturnType<typeof platformOverview>> | null = null
   let saas: Awaited<ReturnType<typeof saasOverview>> | null = null
+  let recentAudit: { createdAt?: string; summary?: string }[] = []
+  let failedDeployments = 0
 
   try {
-    ;[fleet, saas] = await Promise.all([platformOverview(req), saasOverview(req)])
+    const [fleetResult, saasResult, auditResult, deploymentResult] = await Promise.all([
+      platformOverview(req),
+      saasOverview(req),
+      payload
+        .find({
+          collection: 'audit-log',
+          depth: 0,
+          limit: 4,
+          overrideAccess: true,
+          req,
+          select: { createdAt: true, summary: true },
+          sort: '-createdAt',
+        })
+        .then(({ docs }) => docs as unknown as { createdAt?: string; summary?: string }[])
+        .catch(() => []),
+      payload
+        .count({
+          collection: 'site-deployments',
+          overrideAccess: true,
+          req,
+          where: { status: { equals: 'failed' } },
+        })
+        .then(({ totalDocs }) => totalDocs)
+        .catch(() => 0),
+    ])
+    fleet = fleetResult
+    saas = saasResult
+    recentAudit = auditResult
+    failedDeployments = deploymentResult
   } catch (error) {
-    // A report that fails must not take the admin's front page with it — an
-    // operator who cannot open `/admin` cannot fix whatever broke the report.
     payload.logger.error({ err: error as Error, msg: 'operator dashboard report failed' })
     return (
       <div className="banner banner--type-error">
@@ -83,125 +128,235 @@ const OperatorDashboard: React.FC<Props> = async ({ payload, user }) => {
   }
 
   const unverified = fleet.sites.unverified
+  const outboxBacklog =
+    saas.billing.outboxPending + saas.billing.outboxFailed + saas.billing.outboxSending
+  const missingProjections = saas.billing.sitesWithoutProjection ?? 0
   const failingWebhooks = saas.operations.webhooks.failing
-  const outboxBacklog = saas.billing.outboxPending + saas.billing.outboxFailed + saas.billing.outboxSending
+  const failedJobs = fleet.infrastructure.jobs.failed
   const storageUsable = fleet.infrastructure.storage.usable
+  const storageKnown = fleet.infrastructure.storage.rows >= 0
+  const hasActions =
+    unverified > 0 ||
+    saas.billing.deadLetters > 0 ||
+    missingProjections > 0 ||
+    failedDeployments > 0 ||
+    failingWebhooks > 0 ||
+    failedJobs > 0
 
   return (
-    <div className="bizamiz-stack">
-      <header style={{ display: 'flex', flexDirection: 'column', gap: '.3rem' }}>
-        <h2 style={{ margin: 0 }}>کنسول مدیریت سکو</h2>
-        <p style={{ color: 'var(--theme-elevation-600)', margin: 0 }}>
-          این پنل، سرویس را اداره می‌کند نه محتوای مشتری‌ها را. همین اعداد از{' '}
-          <code>/api/platform/overview</code> و <code>/api/platform/saas/overview</code> هم برای
-          برنامه‌های دیگر برگردانده می‌شوند.
-        </p>
-      </header>
-
-      {saas.operations.maintenanceMode ? (
-        <div className="banner banner--type-error">
-          حالت تعمیر روشن است — برنامه‌های متصل این وضعیت را از API می‌خوانند و تغییرات را متوقف می‌کنند.
+    <div className="bizamiz-dashboard">
+      <section className="bizamiz-ops-hero">
+        <div className="bizamiz-ops-intro">
+          <span className="bizamiz-eyebrow">کنسول مدیریت بیزامیز</span>
+          <h2>نمای کلی سکو</h2>
+          <p>
+            سلامت سرویس‌ها، صف‌های عملیاتی و کارهای نیازمند پیگیری. اعداد از همان گزارش‌های{' '}
+            <code>/api/platform/overview</code> و <code>/api/platform/saas/overview</code> می‌آیند.
+          </p>
+          <div className="bizamiz-ops-actions">
+            <Link className="bizamiz-hero-action is-primary" href="/admin/collections/sites">
+              سایت‌ها
+            </Link>
+            <Link
+              className="bizamiz-hero-action is-quiet"
+              href="/admin/collections/billing-usage-outbox?where[status][equals]=dead_letter"
+            >
+              صف مصرف
+            </Link>
+          </div>
         </div>
-      ) : null}
 
-      <Section title="ناوگان سایت‌ها">
-        <Stat label="کل سایت‌ها" value={fleet.sites.total} />
+        <div className="bizamiz-snapshot">
+          <div className="bizamiz-snapshot__head">
+            <h3>وضعیت سرویس‌ها</h3>
+            <span className="bizamiz-snapshot__tag">زنده</span>
+          </div>
+          <Link href="/admin/collections/storage-connections/infrastructure/storage/health">
+            <span>ذخیره‌سازی اشیا</span>
+            <b className={toneClass(storageUsable ? 'ok' : 'bad')}>
+              {storageKnown ? (storageUsable ? 'سالم' : 'نیاز به بررسی') : 'نامشخص'}
+            </b>
+          </Link>
+          <Link href="/admin/collections/central-entitlement-projections">
+            <span>آخرین تصویر تجاری</span>
+            <b className={toneClass(saas.billing.entitlementLastSyncedAt ? 'ok' : 'warn')}>
+              {when(saas.billing.entitlementLastSyncedAt)}
+            </b>
+          </Link>
+          <Link href="/admin/collections/billing-usage-outbox">
+            <span>آخرین ارسال موفق مصرف</span>
+            <b className={toneClass(saas.billing.lastSuccessfulPublishAt ? 'ok' : 'warn')}>
+              {when(saas.billing.lastSuccessfulPublishAt)}
+            </b>
+          </Link>
+          {saas.operations.maintenanceMode ? (
+            <p className="bizamiz-snapshot__alert">
+              حالت تعمیر روشن است — برنامه‌های متصل تغییرات را متوقف می‌کنند.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      <div className="bizamiz-stats">
         <Stat
-          accent={unverified ? 'var(--theme-warning-500)' : 'var(--theme-success-500)'}
+          label="سایت‌ها"
+          note={`${fa(fleet.sites.byStatus.active ?? 0)} فعال · ${fa(fleet.sites.byStatus.suspended ?? 0)} معلق`}
+          value={fa(fleet.sites.total)}
+        />
+        <Stat
           label="دامنهٔ تأییدنشده"
-          note={unverified ? 'تا تأیید DNS، گواهی TLS صادر نمی‌شود.' : 'همهٔ دامنه‌ها تأیید شده‌اند.'}
-          value={unverified}
+          note={
+            unverified ? 'تا تأیید DNS، گواهی TLS صادر نمی‌شود.' : 'همهٔ دامنه‌ها تأیید شده‌اند.'
+          }
+          tone={unverified ? 'warn' : 'ok'}
+          value={fa(unverified)}
         />
-        <Stat label="فعال" value={fleet.sites.byStatus.active ?? 0} />
-        <Stat label="معلق" value={fleet.sites.byStatus.suspended ?? 0} />
-      </Section>
-
-      <Section title="صورت‌حساب مرکزی">
-        <Stat label="مرجع تجاری" value="پلتفرم بیزامیز" note="قیمت و صورتحساب اینجا محاسبه نمی‌شود." />
         <Stat
-          accent={outboxBacklog ? 'var(--theme-warning-500)' : 'var(--theme-success-500)'}
           label="صف ارسال مصرف"
-          note={saas.billing.oldestPendingAt ? `قدیمی‌ترین: ${formatDate(saas.billing.oldestPendingAt, 'fa', { dateStyle: 'medium', timeStyle: 'short' })}` : 'صف خالی است.'}
-          value={outboxBacklog}
+          note={`${fa(saas.billing.deadLetters)} بن‌بست · ${fa(saas.billing.outboxFailed)} ناموفق`}
+          tone={saas.billing.deadLetters ? 'bad' : outboxBacklog ? 'warn' : 'ok'}
+          value={fa(outboxBacklog)}
         />
         <Stat
-          accent={saas.billing.deadLetters ? 'var(--theme-error-500)' : undefined}
-          label="رویداد بن‌بست"
-          value={saas.billing.deadLetters}
-        />
-        <Stat
-          label="آخرین ارسال موفق"
-          value={saas.billing.lastSuccessfulPublishAt ? 'ثبت شده' : 'هنوز نه'}
+          label="ذخیره‌سازی"
           note={
-            saas.billing.lastSuccessfulPublishAt
-              ? formatDate(saas.billing.lastSuccessfulPublishAt, 'fa', { dateStyle: 'medium', timeStyle: 'short' })
-              : undefined
+            storageKnown
+              ? String(fleet.infrastructure.storage.bucket ?? 'اتصال فعال نیست')
+              : 'وضعیت خوانده نشد'
           }
+          tone={storageUsable ? 'ok' : 'warn'}
+          value={storageUsable ? 'سالم' : 'بررسی'}
         />
-        <Stat
-          label="سایت بدون تصویر حق‌دسترسی"
-          value={saas.billing.sitesWithoutProjection ?? '—'}
-        />
-      </Section>
+      </div>
 
-      <Section title="زیرساخت">
-        <Stat
-          accent={storageUsable ? 'var(--theme-success-500)' : 'var(--theme-error-500)'}
-          label="ذخیره‌سازی اشیا"
-          note={
-            storageUsable
-              ? String(fleet.infrastructure.storage.bucket ?? '')
-              : fleet.infrastructure.storage.enabled
-                ? 'فعال است ولی کلیدش باز نمی‌شود.'
-                : 'اتصالی فعال نیست — فایل‌ها روی دیسک محلی می‌مانند.'
-          }
-          value={storageUsable ? 'سالم' : 'نیاز به رسیدگی'}
-        />
-        <Stat
-          accent={fleet.infrastructure.jobs.failed ? 'var(--theme-warning-500)' : undefined}
-          label="صف کارها"
-          note={`${fa(fleet.infrastructure.jobs.queued)} در صف · ${fa(fleet.infrastructure.jobs.failed)} ناموفق`}
-          value={fleet.infrastructure.jobs.available ? 'در دسترس' : 'در دسترس نیست'}
-        />
-        <Stat label="zoneهای CDN" value={fleet.infrastructure.cdnZones} />
-        <Stat
-          label="کلیدهای API"
-          note={`${fa(fleet.infrastructure.keys.disabled)} باطل‌شده`}
-          value={fleet.infrastructure.keys.total}
-        />
-      </Section>
+      <div className="bizamiz-dash-grid">
+        <section className="bizamiz-panel bizamiz-queue-panel">
+          <div className="bizamiz-panel__head">
+            <h3>نیاز به اقدام</h3>
+            <span className="bizamiz-badge">{hasActions ? 'نیازمند پیگیری' : 'چیزی نیست'}</span>
+          </div>
+          {hasActions ? (
+            <div className="bizamiz-queue">
+              {unverified ? (
+                <QueueRow
+                  count={unverified}
+                  description="دامنه‌هایی که تا تأیید DNS گواهی TLS نمی‌گیرند."
+                  href="/admin/collections/sites?where[domainVerified][equals]=false"
+                  label="دامنهٔ تأییدنشده"
+                  tone="warn"
+                />
+              ) : null}
+              {saas.billing.deadLetters ? (
+                <QueueRow
+                  count={saas.billing.deadLetters}
+                  description="رویدادهای مصرفی که مرکز تجاری نپذیرفته و تلاش دوباره متوقف شده است."
+                  href="/admin/collections/billing-usage-outbox?where[status][equals]=dead_letter"
+                  label="بن‌بست صف مصرف"
+                  tone="bad"
+                />
+              ) : null}
+              {missingProjections ? (
+                <QueueRow
+                  count={missingProjections}
+                  description="سایت‌هایی که تصمیم تجاری مرکز را دریافت نکرده‌اند."
+                  href="/admin/collections/central-entitlement-projections"
+                  label="سایت بدون وضعیت تجاری"
+                  tone="warn"
+                />
+              ) : null}
+              {failedDeployments ? (
+                <QueueRow
+                  count={failedDeployments}
+                  description="انتشارهایی که با خطا متوقف شده‌اند و به اقدام نیاز دارند."
+                  href="/admin/collections/site-deployments?where[status][equals]=failed"
+                  label="انتشار ناموفق"
+                  tone="bad"
+                />
+              ) : null}
+              {failingWebhooks ? (
+                <QueueRow
+                  count={failingWebhooks}
+                  description="وب‌هوک‌هایی با خطای پیاپی؛ تحویل رویدادها را بررسی کنید."
+                  href="/admin/collections/webhooks?where[consecutiveFailures][greater_than]=0"
+                  label="وب‌هوک خطادار"
+                  tone="bad"
+                />
+              ) : null}
+              {failedJobs ? (
+                <QueueRow
+                  count={failedJobs}
+                  description="کارهای صف که خطا خورده‌اند و هنوز تکمیل نشده‌اند."
+                  href="/admin/collections/payload-jobs?where[hasError][equals]=true"
+                  label="کار ناموفق"
+                  tone="warn"
+                />
+              ) : null}
+            </div>
+          ) : (
+            <p className="bizamiz-empty-note">
+              هیچ مورد بازی در صف‌های عملیاتی نیست. وضعیت سرویس‌ها را در پنل بالا ببینید.
+            </p>
+          )}
+        </section>
 
-      <Section title="افزونه‌ها و عملیات">
-        <Stat
-          label="افزونهٔ فعال"
-          note={`از ${fa(saas.extensions.plugins.total)} نصب‌شده`}
-          value={saas.extensions.plugins.enabled}
-        />
-        <Stat label="پوستهٔ آماده" value={saas.extensions.themes} />
-        <Stat
-          accent={failingWebhooks ? 'var(--theme-error-500)' : undefined}
-          label="وب‌هوک خطادار"
-          note={`${fa(saas.operations.webhooks.enabled)} فعال`}
-          value={failingWebhooks}
-        />
-        <Stat
-          label="سیاست سقف‌ها"
-          note={
-            saas.operations.quotaEnforcement === 'enforce'
-              ? 'ساخت مورد جدید پس از سقف رد می‌شود.'
-              : saas.operations.quotaEnforcement === 'off'
-                ? 'هیچ سقفی اعمال نمی‌شود.'
-                : 'فقط گزارش می‌شود؛ جلوی کار گرفته نمی‌شود.'
-          }
-          value={
-            saas.operations.quotaEnforcement === 'enforce'
-              ? 'سخت‌گیرانه'
-              : saas.operations.quotaEnforcement === 'off'
-                ? 'خاموش'
-                : 'هشدار'
-          }
-        />
-      </Section>
+        <section className="bizamiz-panel bizamiz-activity-panel">
+          <div className="bizamiz-panel__head">
+            <h3>فعالیت اخیر</h3>
+            <Link href="/admin/collections/audit-log">گزارش ممیزی</Link>
+          </div>
+          {recentAudit.length ? (
+            <ol className="bizamiz-activity">
+              {recentAudit.map((entry, index) => (
+                <li key={`${entry.createdAt ?? 'audit'}-${index}`}>
+                  <span className="bizamiz-activity__dot" aria-hidden="true" />
+                  <div>
+                    <b>{entry.summary ?? 'رویداد سکو'}</b>
+                    <small>{when(entry.createdAt)}</small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="bizamiz-empty-note">هنوز رویدادی در بازهٔ اخیر ثبت نشده است.</p>
+          )}
+        </section>
+      </div>
+
+      <section className="bizamiz-workspaces">
+        <h3>مسیرهای مدیریت</h3>
+        <div className="bizamiz-workspace-grid">
+          <Workspace
+            description="دامنه، پوسته و کاربران هر سایت"
+            href="/admin/collections/sites"
+            label="سایت‌ها"
+          />
+          <Workspace
+            description="پوسته‌ها، دموها و خروجی ساخت"
+            href="/admin/collections/theme-packages"
+            label="پوسته و انتشار"
+          />
+          <Workspace
+            description="اتصال، سلامت و مصرف ذخیره‌سازی"
+            href="/admin/collections/storage-connections/infrastructure/storage"
+            label="ذخیره‌سازی اشیا"
+          />
+          <Workspace
+            description="حساب‌های مصرف و صف ارسال"
+            href="/admin/collections/billing-storage-accounts"
+            label="مصرف و صورت‌حساب"
+          />
+          <Workspace
+            description="وضعیت جریان‌های داده و اعتبارنامه‌ها"
+            href="/admin/collections/billing-service-credentials"
+            label="یکپارچه‌سازی"
+          />
+          <Workspace
+            description="ردّ تغییرات و عامل هر رویداد"
+            href="/admin/collections/audit-log"
+            label="گزارش ممیزی"
+          />
+        </div>
+      </section>
     </div>
   )
 }
