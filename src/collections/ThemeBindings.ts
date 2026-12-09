@@ -55,6 +55,7 @@ export const ThemeBindings: CollectionConfig<'theme-bindings'> = {
           label: 'مسیر',
           required: true,
           index: true,
+          defaultValue: 'production',
           options: DEPLOYMENT_LANES.map((value) => ({
             label: DEPLOYMENT_LANE_LABELS[value],
             value,

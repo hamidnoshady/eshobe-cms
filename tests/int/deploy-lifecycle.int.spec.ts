@@ -1494,14 +1494,14 @@ describe('a registry-image deployment', () => {
     const req = await reqAsAdmin()
 
     const created = await createDeployment({
-      domainMode: 'preview',
+      domainMode: 'direct',
+      lane: 'production',
       packageRef: packageId,
       req,
       site: await site(),
     })
     if (!created.ok) throw new Error(created.message)
-    await advanceDeployments(req)
-    await advanceDeployments(req)
+    await settle(req, created.deploymentId)
     expect((await row(created.deploymentId)).status).toBe('live')
 
     // A newer synced commit with its own artifact: the redeploy reuses the
@@ -1521,11 +1521,12 @@ describe('a registry-image deployment', () => {
     expect(redeploy.status).toBe(202)
     const { deployment: redeployedId } = await bodyOf(redeploy)
 
-    await advanceDeployments(req)
-    await advanceDeployments(req)
+    await settle(req, redeployedId)
     expect((await row(redeployedId)).status).toBe('live')
 
-    const patch = callsTo('PATCH', /\/applications\/app-1$/)[0]!
+    // Production also PATCHes domains during the cut-over; the digest re-point is
+    // the last PATCH this application receives.
+    const patch = callsTo('PATCH', /\/applications\/app-1$/).at(-1)!
     expect(patch.body).toMatchObject({
       // The stored shape, not the create shape — the full `image@sha256:hash`
       // reference in the name column is `docker_registry_image_name is invalid`

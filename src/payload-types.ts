@@ -551,7 +551,7 @@ export interface ThemePackage {
    */
   pinnedCommit?: string | null;
   /**
-   * تصویر آماده یک بار ساخته می‌شود و preview و production همان digest را اجرا می‌کنند.
+   * تصویر آماده یک بار ساخته می‌شود و استقرار روی دامنه همان digest را اجرا می‌کند.
    */
   deploymentStrategy?: ('coolify_build' | 'registry_image') | null;
   allowedDeploymentStrategies?: ('coolify_build' | 'registry_image')[] | null;

@@ -255,7 +255,7 @@ export const ThemePackages: CollectionConfig<'theme-packages'> = {
           ],
           admin: {
             description:
-              'تصویر آماده یک بار ساخته می‌شود و preview و production همان digest را اجرا می‌کنند.',
+              'تصویر آماده یک بار ساخته می‌شود و استقرار روی دامنه همان digest را اجرا می‌کند.',
           },
         },
         {

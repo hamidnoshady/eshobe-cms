@@ -7,11 +7,16 @@ HTTP surface is [`./platform-control-api.md`](./platform-control-api.md) §9. Im
 GHCR builds, placement layouts, CI registration, promotion, and digest rollback are documented
 in [`../operations/theme-artifacts.md`](./theme-artifacts.md).
 
+> **The tenant preview lane was retired on 2026-12-09.** A site's theme is deployed directly
+> on its production Coolify application. The theme showcase has its own candidate app, but a
+> customer site no longer gets a second preview container, a preview hostname or an extra
+> deployment step. Existing preview apps were deleted and their rows are `removed`.
+
 A theme built against the Theme API lives in its own GitHub repository. The operator
-registers it, assigns it to a site, deploys a **preview** on the operator's preview Coolify
-project, verifies the customer's domain, then **publishes** on the production Coolify project.
-The normal product flow no longer chooses between Caddy `edge` and Coolify `direct` — production
-is Coolify-first. Legacy `edge` remains behind `ESHOBE_LEGACY_CADDY_EDGE=1` for existing sites.
+registers it, assigns it to a site, and it deploys on the production Coolify project.
+The normal product flow no longer chooses between Caddy `edge` and Coolify `direct` —
+production is Coolify-first. Legacy `edge` remains behind `ESHOBE_LEGACY_CADDY_EDGE=1`
+for existing sites.
 
 ---
 
@@ -25,14 +30,14 @@ site's «استقرار پوسته» tab tells you which one is open (`GET …/d
 |---|---|---|---|
 | 1 | Register the theme repo, **sync**, **publish** | operator | `theme-packages` |
 | 2 | CI builds the image and registers its digest (registry strategy; needs three repo secrets, see `theme-artifacts.md`) | automatic | `theme-artifacts` |
-| 3 | **Assign** the theme to the site | operator | site → «استقرار پوسته» |
-| 4 | Choose the theme's pages/categories and fill its variables | customer or operator | site → «تنظیمات پوسته» |
-| 5 | **Deploy preview**, look at it | operator | site → «استقرار پوسته» |
-| 6 | Verify DNS, then **publish** to the domain | operator | site → «استقرار پوسته» |
+| 3 | Verify the customer's DNS (`domainVerified`) | operator | site settings |
+| 4 | **Assign** the theme to the site — for a verified domain this queues the production deploy | operator | site → «استقرار پوسته» |
+| 5 | Choose the theme's pages/categories and fill its variables | customer or operator | site → «تنظیمات پوسته» |
 
-Steps 4 and 6 can be done in either order; a preview never needs a verified domain. If
-something looks wrong on the live site, «بازگشت به رندرکنندهٔ داخلی» (revert) always works.
-Everything else in this document is what those six steps do underneath.
+If DNS was not verified at assignment time, assign the theme first and press «استقرار روی
+دامنه» after verification. If something looks wrong on the live site, «بازگشت به رندرکنندهٔ
+داخلی» (revert) always works. Everything else in this document is what those steps do
+underneath.
 
 A page the theme shows is **never found by its slug** once the customer has chosen it in step
 4 — the theme's URLs are fixed, the content behind them is bound. See `THEME_API.md`
@@ -96,7 +101,7 @@ back).
    control-plane host only. Configure GitHub `push` events with the same secret as
    `GITHUB_THEME_WEBHOOK_SECRET`. When a push lands on a package's `defaultRef`, the CMS
    re-syncs that package (same rules as manual sync). **No site is redeployed**; operators
-   only see «نسخهٔ جدید موجود است» until they preview or redeploy explicitly. Duplicate
+   only see «نسخهٔ جدید موجود است» until they deploy the new version explicitly. Duplicate
    `X-GitHub-Delivery` ids are ignored.
 
 Only a published package can be deployed. `siteTypes` is checked twice: the manifest's list
@@ -108,76 +113,69 @@ masked on read, and blank-on-save means unchanged.
 
 ---
 
-## 4. Lanes (preview and production)
+## 4. The production lane
 
-| Lane | Coolify project | Hostnames | Effect on live site |
-|---|---|---|---|
-| `preview` | `deploy-targets.previewProjectUuid` | Wildcard preview only | Rehearsal — does not change `renderedBy` |
-| `production` | `deploy-targets.productionProjectUuid` | Verified primary domain on Coolify | After health check, sets `activeDeployment` + `renderedBy: deployment` |
+There is one tenant lane now: `production`. It uses
+`deploy-targets.productionProjectUuid` and the verified primary domain; after the health
+check it sets `activeDeployment` + `renderedBy: deployment`. The retired `preview` lane
+remains only as historical enum values and rows marked `removed`.
 
-API and admin UI prefer `lane`. Older callers may still send `domainMode=preview` or
-`domainMode=direct` (mapped to production). New `edge` deploys are rejected unless
-`ESHOBE_LEGACY_CADDY_EDGE=1`.
+`POST …/deployment { lane: "preview" }` answers **410**. New callers should send
+`lane: "production"` (or omit the lane; the default is production). `domainMode=direct`
+is the production mode, and `edge` is rejected unless `ESHOBE_LEGACY_CADDY_EDGE=1`.
 
-Operator flow — one console, one order:
+Operator flow — one console, no rehearsal app:
 
 1. Register/sync/publish the package.
-2. Assign the package to the site (`POST …/theme-assignment` or admin UI).
-3. Deploy preview → review on wildcard URL.
-4. Verify customer DNS.
-5. Publish production (`lane=production`) — reuses the same production binding/app on updates.
+2. Verify customer DNS.
+3. Assign the package to the site (`POST …/theme-assignment` or admin UI). A verified
+   domain is deployed immediately; an unverified one waits for DNS.
+4. If DNS was verified later, press «استقرار روی دامنه» (`POST …/deployment
+   { lane: "production", package }`).
 
 The console is the **«استقرار پوسته»** tab on the site document
 (`/admin/collections/sites/:id/deployment`) — platform staff only; a customer's own
 staff do not see the tab, the view refuses them, and every route behind it re-checks.
-It is laid out as the flow itself — a readiness checklist, a «روی دامنه» / «پیش‌نمایش»
-status pair saying which commit runs where, then three numbered steps with one primary
-action each:
+It is laid out as the flow itself — a readiness checklist, one «روی دامنه» status card,
+then the two actions:
 
 | Step | Button | Request |
 |---|---|---|
-| ۱ انتخاب پوسته | «ثبت این پوسته برای سایت» | `POST …/theme-assignment { package }` |
-| ۲ پیش‌نمایش | «ساخت پیش‌نمایش» | `POST …/deployment { lane: "preview", package }` — the package's latest commit |
-| ۳ انتشار روی دامنه | «انتشار نسخهٔ ‹sha› روی دامنه» | `POST …/deployment { lane: "production", package, artifact }` — the **live preview's artifact**, so what ships is what was reviewed (registry strategy only, see below) |
+| ۱ انتخاب پوسته | «انتخاب پوسته و استقرار روی دامنه» | `POST …/theme-assignment { package }` (auto-deploys on a verified domain) |
+| ۲ استقرار روی دامنه | «استقرار نسخهٔ ‹sha› روی دامنه» | `POST …/deployment { lane: "production", package }` |
 
-Step 3 also has «اجرای دوبارهٔ نسخهٔ فعلی» (`POST …/redeploy { lane: "production" }`):
-the current production version again, for changed «تنظیمات پوسته» variables, a new
-primary domain (`needsRedeploy`) or a broken container. `/redeploy` resolves its source
-row within the `lane` it is given, so a preview redeploy can never rebuild production.
-
-Both buttons pin a version. Step 3 sends the live preview's `artifact` *and* its commit
-as `ref` (only when the preview is of the package being published), and redeploy reuses the
-source row's artifact and commit. With `registry_image` production runs the reviewed digest;
-with `coolify_build` it rebuilds the reviewed commit, which is the same source but not the
-same bytes ([`theme-artifacts.md`](./theme-artifacts.md#which-strategy-to-use)). Only an
-explicit upgrade, or an API caller that omits `ref`, resolves a branch. Stop, revert
-and rollback live in the collapsed «توقف و بازگشت» and «تاریخچهٔ استقرارها» sections.
+«اجرای دوبارهٔ نسخهٔ فعلی» (`POST …/redeploy { lane: "production" }`) rebuilds the
+current production version for changed «تنظیمات پوسته» variables, a new primary domain
+(`needsRedeploy`) or a broken container. Redeploy reuses the source row's artifact and
+commit.
+With `registry_image` production runs the immutable digest; with `coolify_build` it
+rebuilds the reviewed commit, which is the same source but not the same bytes
+([`theme-artifacts.md`](./theme-artifacts.md#which-strategy-to-use)). Stop, revert and
+rollback live in the collapsed «توقف و بازگشت» and «تاریخچهٔ استقرارها» sections.
 A direct link to the tab sits on
 the **«نمای ۳۶۰ مشتری»** overview pane. Rows in **«انتشارها»** (`site-deployments`) are
 history: `create` on that collection is closed to everybody, admins included — a row is
 born in `createDeployment` with its artifact and hostnames already resolved, and a
-hand-made row (no artifact, no preview hostname) is a row that can only fail at run time.
+hand-made row (no artifact, no application hostname) is a row that can only fail at run time.
 
 ---
 
-## 4 (legacy). The three domain modes (historical rows)
+## 4 (legacy). The domain modes (historical rows)
 
 | Mode | Customer DNS | Coolify app answers on | Caddy | `renderedBy` after success |
 |---|---|---|---|---|
-| `preview` | unchanged | `<site-key>-<key>-preview.<wildcard>` only | not involved | unchanged |
 | `edge` *(legacy)* | Caddy | `<site-key>-<key>.<wildcard>` only | proxies **pages** of the customer domain to the app; `/api/*` stays on `web:3000` | `deployment` |
 | `direct` | Coolify | `<site-key>-<key>.<wildcard>`, plus the customer domain once healthy (§5 step 5) | not in the path any more | `deployment` |
 
+- The `preview` mode is retired. Rows that used it are history (`removed`/`stopped`), are
+  not returned by the console API and can no longer be created, redeployed or rolled back
+  (`410`). Do not write `preview` into new rows.
 - `<site-key>` is the first 12 hex digits of the site id — the same key the Coolify
   application name uses — so the whole theme key fits in the label
-  (`f8ce1dbaeeeb-cms-arch3-theme-preview.theme.eshobe.com`). Older rows keep the
-  long `<site-id>-…` names they were created with until their next deploy.
-- Anything but `preview` requires `domainVerified`.
-- `direct` is refused unless the manifest declares `proxiesApi: true` — otherwise checkout,
-  forms and media stop working the moment DNS moves.
-- A preview is a **rehearsal**: it has its own Coolify application and hostname, so
-  previewing a new version never rebuilds the container production runs on; a preview
-  going live never supersedes an `edge`/`direct` deployment and never touches the site.
+  (`f8ce1dbaeeeb-cms-arch3-theme.<wildcard>`). Older rows keep the long
+  `<site-id>-…` names they were created with until their next deploy.
+- `direct` requires `domainVerified` and a manifest that declares `proxiesApi: true` —
+  otherwise checkout, forms and media stop working the moment DNS moves.
 - `/api/domain-check` refuses a certificate for a hostname a *live `direct`* deployment has
   taken off the edge; `edge` sites keep getting theirs.
 
@@ -206,8 +204,9 @@ POST …/deployment ─► queued ─► creating ─► building ─► verifyi
    - an incomplete row is repaired first, before anything plans from it: a registry row
      that arrived without its artifact link gets the ready artifact for its commit
      (its own ref when that is a sha, else what the package would deploy now — never
-     overriding an artifact an operator chose), and a row missing its preview hostname
-     gets one derived exactly as `createDeployment` derives it;
+     overriding an artifact an operator chose), and a row missing its application
+     hostname (`previewDomain`, the Coolify name health checks use) gets one derived
+     exactly as `createDeployment` derives it;
    - the Coolify application is found by its deterministic name or created — **`appUuid` is
      stored before anything else can fail**; a reused application is re-pointed at the new
      branch/commit/image and hostnames before it builds, via `PATCH` with only the fields
@@ -220,8 +219,8 @@ POST …/deployment ─► queued ─► creating ─► building ─► verifyi
 3. **Poll** — Coolify's build status moves the row to `verifying` or `failed`.
 4. **Verify** — refused if the site is no longer active, or (for `edge`/`direct`) if the
    site's primary domain is not the one this build was made for or is unverified. Then a
-   health check against the **application's own hostname** (the preview name — the
-   customer domain may still point at Caddy, whose built-in renderer would answer 200),
+   health check against the **application's own Coolify hostname** (the customer domain
+   may still point at the old app, whose built-in renderer would answer 200),
    at the manifest's `healthCheckPath` (else `/`). The probe does not follow redirects. A
    2xx passes; a 3xx passes only on the `/` fallback, never on a declared health path.
    A 404/502/503/504 or a network error (DNS, refused, timeout) means "not answering yet":
@@ -242,9 +241,9 @@ POST …/deployment ─► queued ─► creating ─► building ─► verifyi
    is. If the deployment fails after taking the domain, `returnSiteDomain` gives the
    domain back to the site's active application and stops the failed one.
 6. **Promote** — the row becomes `live` first, then what it replaces is stopped (every
-   other row of the site for `edge`/`direct`; only other previews for `preview`), then for
-   `edge`/`direct` the package's design defaults are copied only if this is the
-   first successful adoption of a different theme, then `renderedBy`/`activeDeployment` switch.
+   other production row of the site), then the package's design defaults are copied only
+   if this is the first successful adoption of a different theme, then
+   `renderedBy`/`activeDeployment` switch. Historical preview rows are ignored.
 
 A row whose `updatedAt` has not changed for an hour is failed by the queue. A `verifying`
 row rewrites `lastError` on every retry, so it is bounded by the health deadline above
@@ -278,7 +277,7 @@ application having a health check — so declare `healthCheckPath` in the manife
   commit** (upgrades are opt-in per site, `is_auto_deploy_enabled` is `false` on every
   application). The console shows «نسخهٔ جدید موجود است».
 - **Rollback** — `POST …/rollback { deployment }` redeploys that row's `commitSha` as a new
-  row, in that row's lane. A registry row reuses its artifact and digest, with no build. A
+  production row. A registry row reuses its artifact and digest, with no build. A
   `coolify_build` row is rebuilt: the sha goes to Coolify as `git_commit_sha` on the default
   branch. An explicit commit beats the package's pin.
 - **Stop** — `POST …/stop { deployment }` stops the Coolify application (never deletes it),
@@ -297,7 +296,7 @@ the site — the admin form, `PATCH /api/platform/sites/:id`, `PATCH /api/site/d
 subscription lifecycle.
 
 - **Suspended or archived** — every deployment holding (or about to hold) an application
-  is stopped through `stopDeployment`: live, preview, in-flight and queued rows, plus failed
+  is stopped through `stopDeployment`: live, in-flight and queued rows, plus failed
   rows whose container may still be up. Applications are kept, history is kept, keys are
   revoked, the site returns to the built-in renderer, whose holding page answers for it.
   Best-effort: a Coolify outage does not block the suspension; it is logged and written
@@ -318,7 +317,7 @@ subscription lifecycle.
 
 The customer-facing half. A document tab on the site, visible to the site's own staff and
 to operators, generated from the manifest of the theme the site runs (the live production
-deployment, else a live preview, else the most recent attempt — a first deploy that failed
+deployment, else the most recent production attempt — a first deploy that failed
 for want of a required value is exactly when the form is needed). No theme → an
 explanatory empty state.
 
@@ -367,7 +366,7 @@ file itself:
 - requested after every transition that can change it — an edge deployment going live,
   stopping or being superseded (rollback and redeploy included), revert, and a site's
   status, primary domain, verification or verified aliases changing while it is themed;
-  not requested for previews, `direct` rows or sites with no deployed theme;
+  not requested for `direct` rows or sites with no deployed theme;
 - coalesced for one second, then built from committed state on a fresh connection;
 - written atomically (temporary file + rename) and skipped when no route changed;
 - best-effort: a failure is logged and the previous map stays; nothing that requested it
@@ -395,15 +394,15 @@ needs `caddy reload` unless Caddy runs with `--watch`.
 
 The srv1 production deployment (Coolify service) does not run the bundled Caddy; normal
 production is `direct`, where Coolify/Traefik owns the domain. Legacy `edge` remains only
-when `ESHOBE_LEGACY_CADDY_EDGE=1`; `preview` works everywhere a target exists.
+when `ESHOBE_LEGACY_CADDY_EDGE=1`.
 
 ---
 
 ## 10. Content changes reach the theme
 
 `notifyRenderers` posts to every live deployment of the site at
-`https://<application host>/api/revalidate` (the preview hostname — in `edge` mode the
-customer domain's `/api/*` belongs to the CMS), signed with that deployment's own
+`https://<application host>/api/revalidate` (the application's Coolify hostname — in
+`edge` mode the customer domain's `/api/*` belongs to the CMS), signed with that deployment's own
 `ESHOBE_REVALIDATE_SECRET`, plus the global `REVALIDATE_WEBHOOK_URL` fallback.
 
 The v1 signature is `x-eshobe-signature: sha256=<hex HMAC-SHA256(secret, rawBody)>` — the
@@ -482,12 +481,12 @@ this database (`pnpm payload migrate:status`).
 | `failed` with «بررسی سلامت پاسخ 30x گرفت» | The declared `healthCheckPath` redirects. It must answer 200 itself. |
 | CI registration answers 503 / 401 / 422 | 503: `ESHOBE_THEME_ARTIFACT_SECRET` is not in the web process (§11b). 401: the secret differs or the body was re-serialised after signing. 422: `repository` or `image` does not match the package row. See `theme-artifacts.md`. |
 | CI registration answers 404 from a customer domain | `ESHOBE_CMS_URL` in the theme repo must be the control-plane origin; `/api/platform/*` is not routed on customer domains. |
-| Production shows code that was not in the preview | The deploy was made over the API without `ref`, or with `upgrade: true`, on a `coolify_build` package; those build `defaultRef` HEAD (§4). |
+| Production shows code that was not the reviewed commit | The deploy was made over the API without `ref`, or with `upgrade: true`, on a `coolify_build` package; those build `defaultRef` HEAD (§4). |
 | `failed` with «تنظیمات پوسته کامل نیست» | A required tenant variable is empty — the customer fills it in «تنظیمات پوسته», then redeploy. |
 | `failed` at verification with the domain message | The primary domain changed during the build. Verify the new domain, redeploy. |
 | `failed` with «برای این کامیت هنوز تصویر آماده و تأییدشده‌ای وجود ندارد» | A registry-strategy package whose commit has no ready `theme-artifacts` row. The CI callback (see `../operations/theme-artifacts.md`) registers one; wait for the build or deploy the artifact that exists. A row that arrives without an artifact is repaired automatically at run time — this message now means the registry genuinely has nothing ready for that commit. |
 | `failed` at re-pointing with Coolify «Validation failed» | The PATCH contract changed: `src/deploy/coolify.ts` `repointApplication` builds the body from Coolify's update-route allowlist; its doc comment records the shapes (digest pin as `repo@sha256` name + bare-hash tag). |
-| Domain or preview URL 503 «no available server» | Coolify's container health check could not connect: apps get `health_check_host: 127.0.0.1` pinned for exactly this (IPv6 `localhost` → `::1` refused). If a container is unhealthy, its port binding is the next thing to check. |
+| Domain or application hostname 503 «no available server» | Coolify's container health check could not connect: apps get `health_check_host: 127.0.0.1` pinned for exactly this (IPv6 `localhost` → `::1` refused). If a container is unhealthy, its port binding is the next thing to check. |
 | Live, but the customer domain shows the built-in site | `edge`: is the site's domain verified and equal to the row's `domain`? Is `theme-routes.caddy` current (`GET /api/platform/routing`, the web log's `theme routes:` lines)? Is Caddy running with `--watch`? |
 | `needsRedeploy` in the console | §7 — the domain moved after the deploy. |
 | «نسخهٔ جدید موجود است» never appears | Run a sync: the notice compares against the commit the last sync resolved. |

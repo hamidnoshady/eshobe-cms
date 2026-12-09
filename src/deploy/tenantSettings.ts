@@ -63,9 +63,9 @@ export const canEditThemeSettings = (role: null | SiteStaffRole): boolean =>
 
 /**
  * The deployable theme a site's settings are for, taken from its deployments rather
- * than from anyone's say-so: the one serving the customer's domain, else a live
- * preview, else the most recent attempt — a first deploy that failed because a
- * required value was missing is exactly when the customer needs this form.
+ * than from anyone's say-so: the one serving the customer's domain, else the most
+ * recent production attempt — a first deploy that failed because a required value
+ * was missing is exactly when the customer needs this form.
  */
 export const themePackageForSite = async (
   req: PayloadRequest,
@@ -103,7 +103,9 @@ export const themePackageForSite = async (
     where: { and: [{ site: { equals: siteId } }, { status: { not_equals: 'removed' } }] },
   })
 
-  const rows = docs as unknown as Record<string, unknown>[]
+  const rows = (docs as unknown as Record<string, unknown>[]).filter(
+    (doc) => doc.lane !== 'preview' && doc.domainMode !== 'preview',
+  )
   const row =
     rows.find((doc) => doc.status === 'live' && isProductionMode(doc.domainMode)) ??
     rows.find((doc) => doc.status === 'live') ??
@@ -132,16 +134,13 @@ export const themePackageForSite = async (
    * deployment yet.
    */
   const liveHost = rows.find((doc) => doc.status === 'live' && isProductionMode(doc.domainMode))?.domain
-  const previewHost = rows.find((doc) => doc.status === 'live')?.domain
 
   return {
     id: String(pkg.id),
     key: String(pkg.key ?? ''),
     manifest,
     name: String(pkg.name ?? manifest.nameFa ?? manifest.name),
-    previewUrl:
-      previewHttpsUrl(typeof liveHost === 'string' ? liveHost : String(previewHost ?? '')) ??
-      manifest.previewUrl,
+    previewUrl: previewHttpsUrl(typeof liveHost === 'string' ? liveHost : '') ?? manifest.previewUrl,
     siteLocales: Array.isArray(site?.availableLocales)
       ? (site!.availableLocales as unknown[]).map(String).filter(Boolean)
       : [],
@@ -170,7 +169,7 @@ export type ThemeSettingsView = {
   legacyRuntimeKeys: string[]
   legacyRuntimeSettings: Record<string, unknown>
   package: null | { id: string; key: string; name: string }
-  /** The theme's already-deployed preview, or its catalogue demo link. */
+  /** The theme's live URL, or its catalogue demo link. */
   previewUrl: null | string
   runtimeDefaults: Record<string, RuntimeSettingValue>
   runtimeSchema: ManifestRuntimeSetting[]

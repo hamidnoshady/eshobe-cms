@@ -38,14 +38,14 @@ pnpm dev:coolify    # projects + deploy target + Graphite package + artifact + s
 ```
 
 then deploy from the site's «استقرار پوسته» tab, or over the API
-(`POST /api/platform/sites/:id/deployment` with `{ "lane": "preview" | "production", "package": "graphite" }`).
+(`POST /api/platform/sites/:id/deployment` with `{ "lane": "production", "package": "graphite" }`).
 
 ## The `.env` switches that make a local proxy work
 
 | Variable | Why |
 |---|---|
 | `DEPLOY_CMS_URL=http://host.docker.internal:3000` | `NEXT_PUBLIC_SERVER_URL` is `localhost:3000`, which inside a container is the container. |
-| `DEPLOY_PUBLIC_SCHEME=http` | `*.sslip.io` / `*.localhost` cannot get a certificate. Coolify domains, the health check, `ESHOBE_PUBLIC_ORIGIN`, the renderer webhook and the preview link all follow it. Unset in production. |
+| `DEPLOY_PUBLIC_SCHEME=http` | `*.sslip.io` / `*.localhost` cannot get a certificate. Coolify domains, the health check, `ESHOBE_PUBLIC_ORIGIN` and the renderer webhook all follow it. Unset in production. |
 | `ESHOBE_THEME_ARTIFACT_SECRET` | Signs the artifact registration callback `pnpm dev:coolify` sends (what CI does upstream). |
 
 `vitest.setup.ts` clears the first two so the suite still asserts the production (https) behaviour.
@@ -59,7 +59,6 @@ then deploy from the site's «استقرار پوسته» tab, or over the API
 - **The customer domain is `studio.localhost`.** Chromium and `curl` resolve `*.localhost` to
   loopback; Node does not on Windows. The health check therefore probes the application's own
   `*.127.0.0.1.sslip.io` hostname (which the app claims alongside the customer domain in `direct` mode).
-- **A production publish stops the site's preview**, as designed — deploy a preview again to see one.
 - `coolify-testing-host` is built from `D:\Development\coolify-local\th\Dockerfile`: the upstream
   image is not published, and `download.docker.com` / GitHub releases are unreachable from a build here,
   so the docker CLI, compose and buildx are copied from `docker:28-cli`. Its `authorized_keys` carries

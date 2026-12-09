@@ -97,7 +97,7 @@ const deploymentRow = (
   createdAt: doc.createdAt ?? null,
   deployedAt: doc.deployedAt ?? null,
   domain: doc.domain ?? null,
-  domainMode: doc.domainMode ?? 'preview',
+  domainMode: doc.domainMode ?? 'direct',
   lane: doc.lane ?? (doc.domainMode === 'preview' ? 'preview' : 'production'),
   healthCheckedAt: doc.healthCheckedAt ?? null,
   id: String(doc.id),
@@ -503,11 +503,10 @@ const parseDeployModeBody = (
 }
 
 /**
- * `POST /api/platform/sites/:id/deployment` — queue a preview or production deploy.
+ * `POST /api/platform/sites/:id/deployment` — queue a production deploy.
  *
- * `{ package, ref?, target?, lane?, domainMode? }` → 202. Prefer `lane` (`preview` |
- * `production`); `domainMode` remains for older callers (`preview` → preview,
- * `direct` → production).
+ * `{ package, ref?, target?, lane?, domainMode? }` → 202. `lane=production` (the
+ * default) and `domainMode=direct`; the retired `preview` lane answers 410.
  */
 export const siteDeploymentCreateEndpoint: Endpoint = {
   path: '/platform/sites/:id/deployment',
@@ -525,8 +524,19 @@ export const siteDeploymentCreateEndpoint: Endpoint = {
     const packageRef = String(body?.package ?? body?.themePackage ?? '')
     if (!packageRef) return json({ message: 'کلید یا شناسهٔ پوسته الزامی است.', ok: false }, 400)
 
-    const mode = parseDeployModeBody(body, { domainMode: 'preview', lane: 'preview' })
+    const mode = parseDeployModeBody(body, { domainMode: 'direct', lane: 'production' })
     if (!('lane' in mode)) return json({ message: mode.message, ok: false }, mode.status)
+
+    if (mode.lane === 'preview' || mode.domainMode === 'preview') {
+      return json(
+        {
+          message:
+            'پیش‌نمایش سایت بازنشسته شده است. پوسته را مستقیم روی دامنه مستقر کنید (lane=production).',
+          ok: false,
+        },
+        410,
+      )
+    }
 
     const created = await createDeployment({
       artifactRef: body?.artifact ? String(body.artifact) : null,
@@ -607,13 +617,16 @@ export const siteDeploymentRedeployEndpoint: Endpoint = {
     }
 
     if (body?.lane && !isDeploymentLane(body.lane)) {
-      return json({ message: '«lane» باید preview یا production باشد.', ok: false }, 400)
+      return json({ message: '«lane» باید production باشد.', ok: false }, 400)
+    }
+    if (body?.lane === 'preview' || body?.domainMode === 'preview') {
+      return json({ message: 'پیش‌نمایش سایت بازنشسته شده است.', ok: false }, 410)
     }
 
     const source = redeploySource(
       site,
       await recentDeployments(req, String(site.id)),
-      isDeploymentLane(body?.lane) ? body.lane : undefined,
+      'production',
     )
     if (!source) {
       return json(
@@ -623,8 +636,8 @@ export const siteDeploymentRedeployEndpoint: Endpoint = {
     }
 
     const mode = parseDeployModeBody(body, {
-      domainMode: source.domainMode,
-      lane: source.lane ?? (source.domainMode === 'preview' ? 'preview' : 'production'),
+      domainMode: source.domainMode === 'preview' ? 'direct' : source.domainMode,
+      lane: 'production',
     })
     if (!('lane' in mode)) return json({ message: mode.message, ok: false }, mode.status)
 
@@ -809,15 +822,14 @@ export const siteDeploymentRollbackEndpoint: Endpoint = {
       )
     }
 
+    if (source.lane === 'preview' || source.domainMode === 'preview') {
+      return json({ message: 'بازگشت به یک پیش‌نمایش بازنشسته ممکن نیست.', ok: false }, 410)
+    }
+
     const created = await createDeployment({
       artifactRef: idOf(source.themeArtifact),
-      domainMode: String(source.domainMode ?? 'preview') as DomainMode,
-      lane:
-        source.lane === 'preview' || source.lane === 'production'
-          ? source.lane
-          : source.domainMode === 'preview'
-            ? 'preview'
-            : 'production',
+      domainMode: String(source.domainMode ?? 'direct') as DomainMode,
+      lane: 'production',
       packageRef: String(idOf(source.themePackage)),
       ref: commit,
       req,
@@ -867,7 +879,7 @@ export const siteDeploymentRevertEndpoint: Endpoint = {
   },
 }
 
-/** `PATCH /api/platform/sites/:id/theme-assignment` — record intent without deploying. */
+/** `POST /api/platform/sites/:id/theme-assignment` — select the template and deploy it. */
 export const siteThemeAssignmentEndpoint: Endpoint = {
   path: '/platform/sites/:id/theme-assignment',
   method: 'post',
@@ -921,7 +933,72 @@ export const siteThemeAssignmentEndpoint: Endpoint = {
       req,
     })
 
-    return json({ assignedThemePackage: packageId, ok: true })
+    /**
+     * Choosing the template is the deploy action. A verified domain gets a production
+     * deployment immediately; an unverified one is recorded and waits for DNS. There
+     * is no preview lane to fall back to.
+     */
+    if (site.domainVerified !== true) {
+      return json({
+        assignedThemePackage: packageId,
+        message: 'پوسته ثبت شد؛ پس از تأیید دامنه، استقرار روی دامنه انجام می‌شود.',
+        ok: true,
+      })
+    }
+
+    const deployments = (await recentDeployments(req, String(site.id))).filter(
+      (row) =>
+        (row.lane === 'production' || !row.lane) && row.domainMode !== 'preview' && row.status !== 'removed',
+    )
+    const liveSame = deployments.find(
+      (row) => row.status === 'live' && idOf(row.themePackage) === packageId,
+    )
+    if (liveSame) {
+      return json({
+        assignedThemePackage: packageId,
+        deployment: String(liveSame.id),
+        message: 'این پوسته از قبل روی دامنه فعال است.',
+        ok: true,
+      })
+    }
+    const pendingSame = deployments.find(
+      (row) =>
+        idOf(row.themePackage) === packageId &&
+        ['queued', 'creating', 'building', 'verifying'].includes(String(row.status)),
+    )
+    if (pendingSame) {
+      return json({
+        assignedThemePackage: packageId,
+        deployment: String(pendingSame.id),
+        message: 'استقرار این پوسته از قبل در جریان است.',
+        ok: true,
+      })
+    }
+
+    const created = await createDeployment({
+      domainMode: 'direct',
+      lane: 'production',
+      packageRef: packageId,
+      req,
+      site,
+    })
+    if (!created.ok) {
+      return json(
+        {
+          assignedThemePackage: packageId,
+          deploymentError: created.message,
+          message: `پوسته ثبت شد اما استقرار آغاز نشد: ${created.message}`,
+          ok: false,
+        },
+        created.status,
+      )
+    }
+    return json({
+      assignedThemePackage: packageId,
+      deployment: created.deploymentId,
+      message: 'پوسته انتخاب شد و استقرار روی دامنه در صف قرار گرفت.',
+      ok: true,
+    })
   },
 }
 

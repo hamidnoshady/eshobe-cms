@@ -12,23 +12,12 @@ import { ReadinessChecklist } from './ReadinessChecklist'
 /**
  * The per-site deployment console: `/admin/collections/sites/:id/deployment`.
  *
- * ## Three steps, one action each
+ * ## Two steps, no preview lane
  *
- * A theme reaches a customer's domain in exactly one way: pick the theme, build a
- * **preview** on its own subdomain and look at it, then **publish that same build** to
- * the domain. The console is laid out as those three numbered steps, each with one
- * primary button, above a status overview that says what runs where.
- *
- * It used to offer the same two operations under five labels («پیش‌نمایش نسخهٔ جدید» /
- * «استقرار پیش‌نمایش», «انتشار آرتیفکت آزموده‌شده» / «انتشار روی دامنه», plus three
- * «استقرار مجدد» buttons), and two of those did something other than their label:
- * «استقرار مجدد production» rebuilt the artifact production already ran — an operator
- * pressing it to ship a fix got the old version back — and «استقرار مجدد پیش‌نمایش»
- * sent no lane, so the server started from the active deployment and rebuilt
- * *production*, unconfirmed. Publishing now always names the build it ships (the
- * preview's artifact and commit); re-running the current production build is a
- * separate, confirmed, explicitly-worded action for what it is actually for — applying
- * changed «تنظیمات پوسته» variables or a new primary domain.
+ * A theme reaches a customer's domain in one way now: pick the theme, then deploy it
+ * on the domain. Selecting a template is itself the deploy action for a verified
+ * domain; the preview container that used to run on a separate subdomain was retired.
+ * The console shows the one production lane, its status and the history.
  *
  * ## Why it polls
  *
@@ -61,8 +50,6 @@ type Deployment = {
   logTail: null | string
   needsRedeploy: boolean
   packageName: null | string
-  previewDomain: null | string
-  previewOpenUrl: null | string
   ref: null | string
   themeBinding?: null | string
   runtime?: null | {
@@ -114,7 +101,6 @@ const STATUS_LABELS: Record<string, string> = {
 const MODE_LABELS: Record<string, string> = {
   direct: 'دامنه',
   edge: 'دامنه (Caddy قدیمی)',
-  preview: 'پیش‌نمایش',
 }
 
 /** Mirrors `isPending` in `src/lib/deploy/status.ts` — the states still expecting work. */
@@ -182,7 +168,7 @@ const LaneSummary: React.FC<{
         </dd>
         <dt>نشانی</dt>
         <dd>
-          <code dir="ltr">{laneOf(row) === 'preview' ? (row.previewOpenUrl ?? '—') : (row.domain ?? '—')}</code>
+          <code dir="ltr">{row.domain ?? '—'}</code>
         </dd>
         <dt>{row.status === 'live' ? 'فعال از' : 'آخرین تلاش'}</dt>
         <dd>{formatWhen(row.deployedAt ?? row.createdAt)}</dd>
@@ -222,7 +208,7 @@ export type DeploymentPanelProps = {
   siteId: string
   siteName: string
   siteType: string
-  /** Gates the modes offered: an unverified domain may only ever get a preview. */
+  /** An unverified domain cannot receive the production app; there is no preview fallback. */
   domainVerified: boolean
 }
 
@@ -335,10 +321,9 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
 
   if (loading) return <p className="theme-console__muted">در حال بارگذاری…</p>
 
-  const productionRow = laneRow(deployments, 'production')
-  const previewRow = laneRow(deployments, 'preview')
+  const visibleDeployments = deployments.filter((row) => laneOf(row) === 'production')
+  const productionRow = laneRow(visibleDeployments, 'production')
   const productionLive = productionRow?.status === 'live' ? productionRow : null
-  const previewLive = previewRow?.status === 'live' ? previewRow : null
 
   /**
    * Only published packages, and only those that declare this site's type. The server
@@ -355,7 +340,7 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
 
   const productionBlocked = ((): null | string => {
     if (!domainVerified) {
-      return `دامنهٔ «${siteDomain}» هنوز تأیید نشده است؛ پس از تأیید DNS می‌توانید روی دامنه منتشر کنید. پیش‌نمایش همین حالا هم ممکن است.`
+      return `دامنهٔ «${siteDomain}» هنوز تأیید نشده است؛ پس از تأیید DNS می‌توانید پوسته را روی دامنه مستقر کنید.`
     }
     if (selected && !selected.proxiesApi) {
       return 'این پوسته مسیرهای /api را پراکسی نمی‌کند و روی دامنه قابل انتشار نیست.'
@@ -363,21 +348,12 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
     return null
   })()
 
-  /**
-   * What «انتشار» ships: the reviewed preview build when there is one (of the package
-   * being published), else the package's latest. The preview is pinned by artifact
-   * *and* commit: a source-built (`coolify_build`) preview has no artifact, and without
-   * its commit production would rebuild `defaultRef` HEAD — code nobody reviewed.
-   */
-  const reviewedPreview =
-    previewLive && (!selected || previewLive.themePackage === selected.id) ? previewLive : null
-  const publishCommit = reviewedPreview?.commitSha ?? null
-  const alreadyPublished = Boolean(
-    productionLive && publishCommit && productionLive.commitSha === publishCommit,
-  )
-  const previewAhead = Boolean(
-    previewLive && productionLive && previewLive.commitSha !== productionLive.commitSha,
-  )
+  /** The package version the deploy will run: its pinned/synced commit, else latest. */
+  const publishCommit = update?.latestCommit ?? null
+  /** A newer commit exists even if its immutable artifact is still building. */
+  const sourceChanged = update?.sourceUpdateAvailable === true
+  const awaitingArtifact = sourceChanged && update?.artifactReady === false
+  const alreadyPublished = Boolean(productionLive && !sourceChanged)
 
   /**
    * A history row can only be re-run (rollback) if it knows what to run: a
@@ -401,9 +377,9 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
           </Pill>
         </div>
         <p className="theme-console__muted">
-          سه قدم: پوسته را انتخاب کنید، پیش‌نمایش بسازید و روی زیردامنهٔ آن بررسی کنید، سپس همان
-          نسخه را روی دامنه منتشر کنید. پیش‌نمایش هیچ اثری روی سایت مشتری ندارد. این صفحه فقط برای
-          کارکنان سکو است.
+          دو قدم: پوسته را انتخاب کنید و همان لحظه نسخهٔ منتشرشده روی دامنه مستقر می‌شود. دیگر
+          پیش‌نمایش جداگانه‌ای ساخته نمی‌شود و همهٔ استقرارها روی دامنهٔ اصلی انجام می‌شوند. این صفحه
+          فقط برای کارکنان سکو است.
         </p>
       </div>
 
@@ -432,36 +408,19 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
             </div>
           )}
         </LaneSummary>
-        <LaneSummary empty="هنوز پیش‌نمایشی ساخته نشده است." row={previewRow} title="پیش‌نمایش">
-          {previewLive?.previewOpenUrl && (
-            <div className="theme-actions">
-              <Button buttonStyle="secondary" el="anchor" newTab size="small" url={previewLive.previewOpenUrl}>
-                باز کردن پیش‌نمایش
-              </Button>
-            </div>
-          )}
-        </LaneSummary>
       </div>
 
       {update?.sourceUpdateAvailable && update.artifactReady === false && (
         <Banner type="info">
           کامیت تازهٔ <code dir="ltr">{shortSha(update.latestCommit)}</code> شناسایی شد، اما تصویر
-          ساخته‌شدهٔ آن هنوز آماده نیست؛ پس از پایان ساخت در CI می‌توانید از آن پیش‌نمایش بسازید.
+          ساخته‌شدهٔ آن هنوز آماده نیست؛ پس از پایان ساخت در CI می‌توانید آن را روی دامنه مستقر کنید.
         </Banner>
       )}
-      {update?.updateAvailable && !(previewLive && previewLive.commitSha === update.latestCommit) && (
+      {update?.updateAvailable && (
         <Banner type="info">
           نسخهٔ تازهٔ پوسته (<code dir="ltr">{shortSha(update.latestCommit)}</code> از{' '}
           <code dir="ltr">{update.packageRef}</code>) آماده است؛ روی دامنه هنوز{' '}
-          <code dir="ltr">{shortSha(update.deployedCommit)}</code> اجرا می‌شود. در قدم ۲ از آن
-          پیش‌نمایش بسازید، سپس در قدم ۳ منتشرش کنید.
-        </Banner>
-      )}
-      {previewAhead && (
-        <Banner type="info">
-          پیش‌نمایش نسخهٔ <code dir="ltr">{shortSha(previewLive?.commitSha)}</code> را اجرا می‌کند و
-          روی دامنه هنوز <code dir="ltr">{shortSha(productionLive?.commitSha)}</code> است. پس از
-          بررسی پیش‌نمایش، در قدم ۳ «انتشار روی دامنه» را بزنید.
+          <code dir="ltr">{shortSha(update.deployedCommit)}</code> اجرا می‌شود. در قدم ۲ آن را روی دامنه مستقر کنید.
         </Banner>
       )}
 
@@ -469,7 +428,7 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
       {/* Step 1 — theme */}
       {/* ---------------------------------------------------------------- */}
       <Step
-        description="پوسته‌ای که این سایت با آن ساخته می‌شود. فقط پوسته‌های منتشرشده‌ای فهرست می‌شوند که از نوع این سایت پشتیبانی می‌کنند."
+        description="پوسته‌ای را انتخاب کنید. برای سایت تأییدشده، انتخاب پوسته همان لحظه استقرار روی دامنه را در صف می‌گذارد؛ پیش‌نمایش جداگانه‌ای وجود ندارد."
         done={Boolean(assignedPkg)}
         number={1}
         title="انتخاب پوسته"
@@ -490,10 +449,10 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
               <div className="theme-actions">
                 <ActionButton
                   body={{ package: selectedKey }}
-                  label="ثبت این پوسته برای سایت"
+                  label="انتخاب پوسته و استقرار روی دامنه"
                   onSuccess={load}
-                  style="secondary"
-                  successMessage="پوسته برای این سایت ثبت شد."
+                  style="primary"
+                  successMessage="پوسته انتخاب شد و استقرار روی دامنه در صف قرار گرفت."
                   url={`/api/platform/sites/${siteId}/theme-assignment`}
                 />
               </div>
@@ -503,63 +462,30 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
       </Step>
 
       {/* ---------------------------------------------------------------- */}
-      {/* Step 2 — preview */}
-      {/* ---------------------------------------------------------------- */}
-      <Step
-        description="آخرین نسخهٔ پوسته روی زیردامنهٔ جداگانه‌ای ساخته می‌شود تا با محتوای واقعی این سایت بررسی شود. دامنه و DNS مشتری دست نمی‌خورد."
-        done={Boolean(previewLive && (!update?.updateAvailable || previewLive.commitSha === update.latestCommit))}
-        number={2}
-        title="پیش‌نمایش"
-      >
-        {previewRow && PENDING.has(previewRow.status) && (
-          <Banner type="info">
-            پیش‌نمایش در حال ساخت است ({STATUS_LABELS[previewRow.status]})؛ این صفحه خودکار به‌روز
-            می‌شود.
-          </Banner>
-        )}
-        <div className="theme-actions">
-          <ActionButton
-            body={{ lane: 'preview', package: selectedKey }}
-            disabled={!selectedKey || Boolean(previewRow && PENDING.has(previewRow.status))}
-            label={previewLive ? 'ساخت پیش‌نمایش تازه از آخرین نسخه' : 'ساخت پیش‌نمایش'}
-            onSuccess={load}
-            style="primary"
-            successMessage="ساخت پیش‌نمایش در صف قرار گرفت."
-            url={base}
-          />
-          {previewLive?.previewOpenUrl && (
-            <Button buttonStyle="secondary" el="anchor" newTab url={previewLive.previewOpenUrl}>
-              باز کردن پیش‌نمایش
-            </Button>
-          )}
-        </div>
-      </Step>
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Step 3 — publish */}
+      {/* Step 2 — deploy */}
       {/* ---------------------------------------------------------------- */}
       <Step
         description={
           <>
-            همان نسخه‌ای که در پیش‌نمایش بررسی کرده‌اید
+            آخرین نسخهٔ پوسته
             {publishCommit ? (
               <>
                 {' '}
                 (<code dir="ltr">{shortSha(publishCommit)}</code>)
               </>
             ) : null}{' '}
-            روی <code dir="ltr">{siteDomain}</code> منتشر می‌شود؛ پس از بررسی سلامت جایگزین نسخهٔ
+            روی <code dir="ltr">{siteDomain}</code> مستقر می‌شود؛ پس از بررسی سلامت جایگزین نسخهٔ
             فعلی می‌شود و تا آن لحظه سایت با نسخهٔ قبلی سرویس می‌دهد.
           </>
         }
-        done={Boolean(productionLive && (alreadyPublished || !previewLive))}
-        number={3}
-        title="انتشار روی دامنه"
+        done={Boolean(productionLive && alreadyPublished)}
+        number={2}
+        title="استقرار روی دامنه"
       >
         {productionBlocked && <Banner type="error">{productionBlocked}</Banner>}
         {alreadyPublished && (
           <Banner type="success">
-            روی دامنه همین نسخهٔ پیش‌نمایش در حال اجراست؛ برای همین «انتشار روی دامنه» غیرفعال است
+            روی دامنه همین نسخهٔ پوسته در حال اجراست؛ برای همین «استقرار روی دامنه» غیرفعال است
             و چیزی برای انتشار نمانده. برای اعمال دوبارهٔ «تنظیمات پوسته» یا متغیرهای محیطی (مانند
             نشانی CMS) روی همین نسخه، دکمهٔ «اجرای دوبارهٔ نسخهٔ فعلی» را در پایین همین بخش بزنید.
           </Banner>
@@ -572,20 +498,25 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
         <div className="theme-actions">
           <ActionButton
             body={{
-              artifact: reviewedPreview?.themeArtifact ?? undefined,
               lane: 'production',
-              ref: publishCommit ?? undefined,
               package: selectedKey,
             }}
-            confirm={`نسخهٔ ${publishCommit ? shortSha(publishCommit) : 'آخرین'} روی ${siteDomain} منتشر می‌شود و پس از بررسی سلامت جایگزین نسخهٔ فعلی خواهد شد. ادامه می‌دهید؟`}
+            confirm={`نسخهٔ ${publishCommit ? shortSha(publishCommit) : 'آخرین'} روی ${siteDomain} مستقر می‌شود و پس از بررسی سلامت جایگزین نسخهٔ فعلی خواهد شد. ادامه می‌دهید؟`}
             confirmHeading="انتشار روی دامنه"
             disabled={
               !selectedKey ||
               Boolean(productionBlocked) ||
               alreadyPublished ||
+              awaitingArtifact ||
               Boolean(productionRow && PENDING.has(productionRow.status))
             }
-            label={publishCommit ? `انتشار نسخهٔ ${shortSha(publishCommit)} روی دامنه` : 'انتشار روی دامنه'}
+            label={
+              awaitingArtifact
+                ? 'در انتظار آماده‌شدن تصویر نسخهٔ جدید'
+                : publishCommit
+                  ? `استقرار نسخهٔ ${shortSha(publishCommit)} روی دامنه`
+                  : 'استقرار روی دامنه'
+            }
             onSuccess={load}
             style="primary"
             successMessage="انتشار روی دامنه در صف قرار گرفت."
@@ -615,7 +546,7 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
       {/* ---------------------------------------------------------------- */}
       {/* Rarely needed */}
       {/* ---------------------------------------------------------------- */}
-      {(productionLive || previewLive || renderedBy === 'deployment') && (
+      {(productionLive || renderedBy === 'deployment') && (
         <Collapsible header="توقف و بازگشت" initCollapsed>
           <div className="theme-form__fields">
             <p className="theme-console__muted">
@@ -623,15 +554,6 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
               استقرارهای این سایت را متوقف می‌کند و دامنه را به سایت‌ساز داخلی برمی‌گرداند.
             </p>
             <div className="theme-actions">
-              {previewLive && (
-                <ActionButton
-                  body={{ deployment: previewLive.id }}
-                  label="توقف پیش‌نمایش"
-                  onSuccess={load}
-                  style="secondary"
-                  url={`${base}/stop`}
-                />
-              )}
               {productionLive && (
                 <ActionButton
                   body={{ deployment: productionLive.id }}
@@ -657,7 +579,7 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
         </Collapsible>
       )}
 
-      <Collapsible header={`تاریخچهٔ استقرارها (${formatNumber(deployments.length, 'fa')})`} initCollapsed>
+      <Collapsible header={`تاریخچهٔ استقرارها (${formatNumber(visibleDeployments.length, 'fa')})`} initCollapsed>
         <div className="theme-history">
           {pending.length > 0 && (
             <Banner type="info">
@@ -666,10 +588,10 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
             </Banner>
           )}
 
-          {deployments.length === 0 ? (
+          {visibleDeployments.length === 0 ? (
             <p className="theme-console__muted">هنوز هیچ استقراری برای این سایت انجام نشده است.</p>
           ) : (
-            deployments.map((row) => (
+            visibleDeployments.map((row) => (
               <div className="theme-history__row" key={row.id}>
                 <div className="theme-console__meta">
                   <StatusPill status={row.status} />
@@ -722,7 +644,7 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
                   {row.commitSha && row.status !== 'live' && rowIsRerunnable(row) && (
                     <ActionButton
                       body={{ deployment: row.id }}
-                      confirm={`یک استقرار تازه با نسخهٔ ${shortSha(row.commitSha)} ساخته می‌شود و پس از بررسی سلامت جایگزین نسخهٔ فعلی ${laneOf(row) === 'preview' ? 'پیش‌نمایش' : 'روی دامنه'} خواهد شد. ادامه می‌دهید؟`}
+                      confirm={`یک استقرار تازه با نسخهٔ ${shortSha(row.commitSha)} ساخته می‌شود و پس از بررسی سلامت جایگزین نسخهٔ فعلی روی دامنه خواهد شد. ادامه می‌دهید؟`}
                       confirmHeading="بازگشت به این نسخه"
                       label="بازگشت به این نسخه"
                       onSuccess={load}
@@ -742,10 +664,10 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
         </div>
       </Collapsible>
 
-      {(productionRow?.runtime || previewRow?.runtime) && (
+      {productionRow?.runtime && (
         <Collapsible header="جزئیات زیرساخت (Coolify)" initCollapsed>
           <div className="theme-lanes">
-            {[productionRow, previewRow].map((row) =>
+            {[productionRow].map((row) =>
               row?.runtime ? (
                 <dl className="theme-facts" key={row.id}>
                   <dt>مسیر (Lane)</dt>
