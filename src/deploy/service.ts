@@ -49,7 +49,7 @@ import { bindingAppName } from '@/lib/deploy/appIdentity'
 import { resolveDeployMode, type DeploymentLane } from '@/lib/deploy/lane'
 import { deployOrigin } from '@/lib/deploy/previewUrl'
 import { artifactByIdForPackage, readyArtifactForCommit } from './artifacts'
-import { resolveDeploymentPlan } from './plan'
+import { placementForLane, resolveDeploymentPlan } from './plan'
 
 /**
  * The deploy service — everything between "an operator picked a theme for a site"
@@ -169,7 +169,11 @@ const fail = async (
 }
 
 /** Load a target with its token decrypted. The only caller of `readDeployTargetToken`. */
-export const loadTarget = async (req: PayloadRequest, id: string): Promise<null | DeployTarget> => {
+export const loadTarget = async (
+  req: PayloadRequest,
+  id: string,
+  lane: DeploymentLane = 'production',
+): Promise<null | DeployTarget> => {
   if (!isUuid(id)) return null
 
   const doc = (await req.payload.findByID({
@@ -186,10 +190,16 @@ export const loadTarget = async (req: PayloadRequest, id: string): Promise<null 
   const apiToken = await readDeployTargetToken(req, id)
   if (!apiToken) return null
 
+  // A Coolify application is created in the project/environment/server this target
+  // chooses for the lane. The showcase lane is the dedicated `showcase` environment;
+  // tenant deployments use production. Callers that create an application must load
+  // the target for the same lane they planned with.
+  const placement = placementForLane(doc, lane)
+
   return {
     apiToken,
     baseUrl: String(doc.baseUrl ?? ''),
-    environmentName: String(doc.environmentName ?? 'production'),
+    environmentName: placement.environmentName || 'production',
     githubAppUuid: doc.githubAppUuid ? String(doc.githubAppUuid) : null,
     gitSource: (doc.gitSource as DeployTarget['gitSource']) ?? 'public',
     publicGitEnabled: doc.publicGitEnabled !== false || doc.gitSource === 'public',
@@ -209,8 +219,8 @@ export const loadTarget = async (req: PayloadRequest, id: string): Promise<null 
     previewProjectUuid: doc.previewProjectUuid ? String(doc.previewProjectUuid) : null,
     privateKeyUuid: doc.privateKeyUuid ? String(doc.privateKeyUuid) : null,
     productionProjectUuid: doc.productionProjectUuid ? String(doc.productionProjectUuid) : null,
-    projectUuid: String(doc.productionProjectUuid ?? doc.projectUuid ?? ''),
-    serverUuid: String(doc.defaultServerUuid ?? doc.serverUuid ?? ''),
+    projectUuid: placement.projectUuid,
+    serverUuid: placement.serverUuid,
   }
 }
 

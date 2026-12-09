@@ -410,7 +410,7 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
     where: { active: { equals: true } },
   })).docs[0] as unknown as Doc | undefined)
   if (!targetDoc) return fail(req, id, 'سرور استقرار فعالی وجود ندارد.')
-  const loadedTarget = await loadTarget(req, String(targetDoc.id))
+  const loadedTarget = await loadTarget(req, String(targetDoc.id), 'preview')
   if (!loadedTarget) return fail(req, id, 'توکن Coolify این سرور خوانا نیست.')
 
   const desired = await resolveDesired(req, pkg)
