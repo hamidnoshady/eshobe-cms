@@ -190,7 +190,7 @@ export const DeployTargets: CollectionConfig<'deploy-targets'> = {
     },
     {
       type: 'collapsible',
-      label: 'جایگاه‌های preview و production',
+      label: 'جایگاه‌های استقرار (production و نمایشگاه)',
       admin: { initCollapsed: false },
       fields: [
         {
@@ -205,20 +205,23 @@ export const DeployTargets: CollectionConfig<'deploy-targets'> = {
             {
               name: 'previewServerUuid',
               type: 'text',
-              label: 'سرور preview (اختیاری)',
+              label: 'سرور نمایشگاه (اختیاری)',
               admin: { width: '33' },
             },
             {
               name: 'previewEnvironmentName',
               type: 'text',
-              label: 'محیط preview',
-              defaultValue: 'preview',
-              admin: { width: '33' },
+              label: 'محیط نمایشگاه',
+              defaultValue: 'showcase',
+              admin: {
+                description: 'محیط Coolify دموها؛ برای همهٔ نمایشگاه‌ها باید showcase باشد.',
+                width: '33',
+              },
             },
             {
               name: 'previewWildcardDomain',
               type: 'text',
-              label: 'دامنهٔ preview',
+              label: 'دامنهٔ عام مسیر قدیمی (اختیاری)',
               validate: validateWildcard,
               admin: { width: '34' },
             },
@@ -293,10 +296,11 @@ export const DeployTargets: CollectionConfig<'deploy-targets'> = {
             {
               name: 'previewProjectUuid',
               type: 'text',
-              label: 'پروژهٔ پیش‌نمایش',
+              label: 'پروژهٔ نمایشگاه (preview سابق)',
               admin: {
                 width: '50',
-                description: 'UUID پروژهٔ Coolify برای استقرارهای پیش‌نمایش.',
+                description:
+                  'UUID پروژهٔ Coolify برای دموهای نمایشگاه؛ باید همان پروژهٔ سایت‌های مشتری باشد.',
               },
             },
             {
@@ -306,7 +310,7 @@ export const DeployTargets: CollectionConfig<'deploy-targets'> = {
               admin: {
                 width: '50',
                 description:
-                  'UUID پروژهٔ Coolify برای انتشار روی دامنهٔ مشتری. ترجیحاً با پروژهٔ پیش‌نمایش متفاوت باشد.',
+                  'UUID پروژهٔ Coolify برای انتشار روی دامنهٔ مشتری؛ محیط showcase دموها هم در همین پروژه است.',
               },
             },
           ],

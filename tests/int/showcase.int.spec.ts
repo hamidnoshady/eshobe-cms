@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { parseThemeManifest } from '@/lib/deploy/manifest'
-import { showcaseHostForKey, showcaseCandidateHost, domainsWithoutHost } from '@/showcase/deploy'
+import {
+  domainsWithoutHost,
+  showcaseCandidateHost,
+  showcaseHostForKey,
+  showcasePlacementProblem,
+} from '@/showcase/deploy'
 import {
   datasetMatchesManifest,
   loadDatasetFile,
@@ -185,6 +190,49 @@ describe('the showcase runtime', () => {
     const a = showcaseEtag(dataset, 'api/products', new URLSearchParams({ locale: 'fa' }))
     const b = showcaseEtag({ ...dataset, version: 3 }, 'api/products', new URLSearchParams({ locale: 'fa' }))
     expect(a).not.toBe(b)
+  })
+})
+
+describe('the showcase placement rule', () => {
+  const target = {
+    productionProjectUuid: 'customer-sites-project',
+    projectUuid: 'fallback-project',
+  }
+
+  it('accepts the dedicated showcase environment in the customer-sites project', () => {
+    expect(
+      showcasePlacementProblem(target, {
+        environmentName: 'showcase',
+        projectUuid: 'customer-sites-project',
+      }),
+    ).toBeNull()
+  })
+
+  it('refuses a showcase in the production environment', () => {
+    expect(
+      showcasePlacementProblem(target, {
+        environmentName: 'production',
+        projectUuid: 'customer-sites-project',
+      }),
+    ).toContain('showcase')
+  })
+
+  it('refuses a showcase in another project', () => {
+    expect(
+      showcasePlacementProblem(target, {
+        environmentName: 'showcase',
+        projectUuid: 'some-other-project',
+      }),
+    ).toContain('پروژه')
+  })
+
+  it('falls back to the target default project when production is unset', () => {
+    expect(
+      showcasePlacementProblem(
+        { projectUuid: 'fallback-project' },
+        { environmentName: 'showcase', projectUuid: 'fallback-project' },
+      ),
+    ).toBeNull()
   })
 })
 
