@@ -24,7 +24,7 @@ import {
 } from '@/endpoints/platformDeployments'
 import { readDeployTargetToken } from '@/collections/hooks/deploySecrets'
 import { buildEnvironment, storedTenantValues } from '@/deploy/environment'
-import { createDeployment, previewHostname, setDeploymentStatus } from '@/deploy/service'
+import { createDeployment, loadTarget, previewHostname, setDeploymentStatus } from '@/deploy/service'
 import { decryptDeploySecret } from '@/lib/deploy/crypto'
 import { parseThemeManifest, type ThemeManifest } from '@/lib/deploy/manifest'
 
@@ -905,6 +905,58 @@ describe('the status machine, in the database', () => {
       collection: 'sites',
       data: { domainVerified: before.domainVerified === true },
       id: siteId.acme,
+      overrideAccess: true,
+    })
+  })
+})
+
+describe('the deploy target placement', () => {
+  it('loads project, environment and server for the lane the caller plans with', async () => {
+    const req = await reqAsAdmin()
+    const target = await payload.create({
+      collection: 'deploy-targets',
+      data: {
+        active: false,
+        apiToken: 'coolify_lane_token_value',
+        baseUrl: 'https://coolify.lane.invalid',
+        defaultServerUuid: 'server-default',
+        environmentName: 'legacy-production',
+        gitSource: 'public',
+        key: 'lane-target',
+        name: 'سرور مسیرها',
+        previewEnvironmentName: 'showcase',
+        previewProjectUuid: 'project-showcase',
+        previewServerUuid: 'server-showcase',
+        productionEnvironmentName: 'production',
+        productionProjectUuid: 'project-production',
+        productionServerUuid: 'server-production',
+        projectUuid: 'project-legacy',
+        provider: 'coolify',
+        serverUuid: 'server-legacy',
+        wildcardDomain: '*.sites.lane.invalid',
+      },
+      overrideAccess: true,
+    })
+
+    const preview = await loadTarget(req, String(target.id), 'preview')
+    expect(preview).toMatchObject({
+      environmentName: 'showcase',
+      projectUuid: 'project-showcase',
+      serverUuid: 'server-showcase',
+    })
+
+    // The default stays production, so tenant deployments cannot drift into the
+    // showcase environment just because the target carries the fields.
+    const production = await loadTarget(req, String(target.id))
+    expect(production).toMatchObject({
+      environmentName: 'production',
+      projectUuid: 'project-production',
+      serverUuid: 'server-production',
+    })
+
+    await payload.delete({
+      collection: 'deploy-targets',
+      id: String(target.id),
       overrideAccess: true,
     })
   })

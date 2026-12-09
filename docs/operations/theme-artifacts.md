@@ -144,9 +144,11 @@ references (`GHCR_IMAGE_PATTERN`), so a pull-through mirror such as srv1's
 ## Placements and identity
 
 A deploy target has a default server and a production project/environment, with optional
-server override. The old preview placement fields are kept for historical rows only; new
-deployments always use the production placement. An omitted production server inherits
-the default.
+server override. The old preview placement fields are now the **showcase** placement:
+they point at the customer-sites project's `showcase` environment and are used by the
+theme-showcase candidate apps, not by tenant deployments. Historical preview rows are
+read-only. New tenant deployments always use the production placement. An omitted
+production server inherits the default.
 
 Bindings copy the resolved server, project, and environment when first created. Later edits to target defaults affect only new bindings. Application identity remains `site × package × lane`; it never includes domain, commit, tag, or digest.
 

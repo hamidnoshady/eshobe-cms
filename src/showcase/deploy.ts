@@ -25,6 +25,36 @@ type Doc = Record<string, unknown>
 const SHOWCASE_DOMAIN = (): string =>
   (process.env.SHOWCASE_DOMAIN || 'demo.bizamiz.ir').replace(/^\.+|\.+$/g, '').toLowerCase()
 
+/**
+ * The one Coolify environment every showcase application belongs to. Public and
+ * candidate demo apps are not tenant deployments, so they must never be created in a
+ * customer site's `production` environment. This is a platform rule, not a target
+ * default that a future deploy-target edit may silently change.
+ */
+export const SHOWCASE_ENVIRONMENT_NAME = 'showcase'
+
+/**
+ * Refuse a placement that would put a showcase outside the dedicated env.
+ *
+ * `productionProjectUuid` is the project the tenant sites deploy to; the showcase env
+ * lives in that same project (Coolify UI: customer sites → showcase). A target with no
+ * production project falls back to its default project. Exported so the rule is tested
+ * without touching Coolify.
+ */
+export const showcasePlacementProblem = (
+  target: Doc,
+  placement: { environmentName: string; projectUuid: string },
+): null | string => {
+  const project = text(target.productionProjectUuid) || text(target.projectUuid)
+  if (project && placement.projectUuid !== project) {
+    return 'دموهای نمایشگاه باید در همان پروژهٔ سایت‌های مشتری باشند.'
+  }
+  if (placement.environmentName !== SHOWCASE_ENVIRONMENT_NAME) {
+    return `محیط Coolify دموهای نمایشگاه باید «${SHOWCASE_ENVIRONMENT_NAME}» باشد؛ محیط فعلی «${placement.environmentName}» است.`
+  }
+  return null
+}
+
 export const showcaseHostForKey = (key: string): string =>
   `${boundedLabel(key, 60) || 'theme'}.${SHOWCASE_DOMAIN()}`
 
@@ -380,7 +410,7 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
     where: { active: { equals: true } },
   })).docs[0] as unknown as Doc | undefined)
   if (!targetDoc) return fail(req, id, 'سرور استقرار فعالی وجود ندارد.')
-  const loadedTarget = await loadTarget(req, String(targetDoc.id))
+  const loadedTarget = await loadTarget(req, String(targetDoc.id), 'preview')
   if (!loadedTarget) return fail(req, id, 'توکن Coolify این سرور خوانا نیست.')
 
   const desired = await resolveDesired(req, pkg)
@@ -402,6 +432,9 @@ const startBuild = async (req: PayloadRequest, id: string): Promise<void> => {
   })
   if (!planResult.ok) return fail(req, id, planResult.message)
   const plan = planResult.plan
+
+  const placementProblem = showcasePlacementProblem(targetDoc, plan.placement)
+  if (placementProblem) return fail(req, id, placementProblem)
 
   const client = new CoolifyClient(loadedTarget)
   const hostname = text(row.hostname)

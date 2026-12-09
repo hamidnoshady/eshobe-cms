@@ -102,6 +102,13 @@ Themes must, when `ESHOBE_SHOWCASE=true`:
 `theme-showcases` holds one row per package: hostname, desired/live commit, artifact
 and dataset revision, status, error and two Coolify application slots.
 
+**Placement rule:** every showcase application lives in the **customer sites** project
+(`tidxrlxroj1raimtgml3farc`) in its dedicated **`showcase`** environment
+(`4yozgjdfapxxcosonraaoeoc`) — never in a customer site's `production` environment.
+The deploy target's legacy `previewProjectUuid` / `previewEnvironmentName` fields point
+there, and `showcasePlacementProblem` refuses a reconciliation that would create or
+re-point an app anywhere else. Existing showcase apps were moved there on 2026-12-09.
+
 1. A package sync or a ready artifact stages `desired*` and queues reconcilation.
 2. The candidate is built in the **idle** slot on
    `candidate-<theme-key>.demo.bizamiz.ir`.
