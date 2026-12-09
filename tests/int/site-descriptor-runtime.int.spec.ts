@@ -163,7 +163,8 @@ beforeAll(async () => {
     collection: 'site-deployments',
     data: {
       domain: 'studio-descriptor.sites.descriptor.invalid',
-      domainMode: 'preview',
+      domainMode: 'direct',
+      lane: 'production',
       site: ids.site,
       status: 'failed',
       target: target.id,
