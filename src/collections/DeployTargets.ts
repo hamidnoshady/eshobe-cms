@@ -372,11 +372,11 @@ export const DeployTargets: CollectionConfig<'deploy-targets'> = {
     {
       name: 'wildcardDomain',
       type: 'text',
-      label: 'دامنهٔ عام پیش‌نمایش',
+      label: 'دامنهٔ عام برنامه (Coolify)',
       validate: validateWildcard,
       admin: {
         description:
-          'مثل *.sites.example.com — پیش از انتقال DNS مشتری، پوسته روی یک زیردامنه از این نام اجرا و بررسی می‌شود.',
+          'مثل *.sites.example.com — هر استقرار یک زیردامنه از این نام برای اجرا و بررسی سلامت می‌گیرد.',
       },
     },
     {

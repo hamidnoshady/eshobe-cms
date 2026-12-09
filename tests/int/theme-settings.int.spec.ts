@@ -158,7 +158,8 @@ beforeAll(async () => {
     collection: 'site-deployments',
     data: {
       domain: 'acme-settings.sites.settings.invalid',
-      domainMode: 'preview',
+      domainMode: 'direct',
+      lane: 'production',
       lastError: 'تنظیمات پوسته کامل نیست',
       site: siteId.acme,
       status: 'failed',

@@ -185,19 +185,19 @@ comes from `?site=`, a public body `siteId`, or a tenant query parameter. Public
 secrets, registry credentials, site API keys, revalidation secrets, tenant secret values or
 ciphertext.
 
-### C. Preview deployment
+### C. Deployment hostname
 
-A preview has its own Theme Binding and Coolify application, usually on a wildcard hostname
-such as:
+A theme deployment has its own Theme Binding and Coolify application, usually on a wildcard
+hostname such as:
 
 ```text
-https://<site>-<theme>-preview.sites.example.com
+https://<site>-<theme>.sites.example.com
 ```
 
-Preview uses CMS credentials injected by the platform, but `ESHOBE_PUBLIC_ORIGIN` is the
-preview origin, not the canonical site domain. Preview never changes production routing,
-`sites.renderedBy`, `sites.activeDeployment`, or the live site's design tokens. A failed
-preview is only a failed deployment row.
+The CMS health-checks that hostname before moving the customer's domain to the application.
+For a `direct` deployment `ESHOBE_PUBLIC_ORIGIN` is the customer's canonical domain; a theme
+must not assume the application hostname will remain the public origin. A failed deployment
+leaves the previous release and the live site untouched.
 
 ## 5. Public and private GitHub repositories
 
@@ -267,7 +267,7 @@ are execution-adjacent input from an untrusted repository.
 ### `deployment`
 
 Optional. When present, manifest sync copies these fields onto the theme package row so
-preview/production use immutable GHCR digests instead of Coolify source builds.
+deployments use immutable GHCR digests instead of Coolify source builds.
 
 | Key | Type | Required | Validation |
 |---|---|---:|---|

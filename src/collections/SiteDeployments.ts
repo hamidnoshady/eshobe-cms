@@ -123,7 +123,7 @@ export const SiteDeployments: CollectionConfig<'site-deployments'> = {
           name: 'domainMode',
           type: 'select',
           label: 'حالت دامنه (قدیمی)',
-          defaultValue: 'preview',
+          defaultValue: 'direct',
           required: true,
           options: DOMAIN_MODES.map((value) => ({ label: DOMAIN_MODE_LABELS[value], value })),
           admin: {
@@ -135,7 +135,7 @@ export const SiteDeployments: CollectionConfig<'site-deployments'> = {
           name: 'lane',
           type: 'select',
           label: 'مسیر',
-          defaultValue: 'preview',
+          defaultValue: 'production',
           index: true,
           options: DEPLOYMENT_LANES.map((value) => ({
             label: DEPLOYMENT_LANE_LABELS[value],
@@ -348,7 +348,7 @@ export const SiteDeployments: CollectionConfig<'site-deployments'> = {
     beforeValidate: [
       ({ data }) => {
         if (!data?.lane && data?.domainMode) {
-          data.lane = data.domainMode === 'preview' ? 'preview' : 'production'
+          data.lane = 'production'
         }
       },
     ],

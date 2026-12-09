@@ -4,8 +4,7 @@ import { platformEnvOutdated } from '@/deploy/environment'
 import { updateInfoFor, latestPackageCommit } from '@/deploy/service'
 import { readyArtifactForCommit } from '@/deploy/artifacts'
 import { idOf } from '@/lib/ids'
-import { previewHttpsUrl } from '@/lib/deploy/previewUrl'
-import { applicationHostOf, isProductionMode, needsRedeploy } from '@/lib/deploy/status'
+import { isProductionMode, needsRedeploy } from '@/lib/deploy/status'
 
 const laneOf = (row: Record<string, unknown>): 'preview' | 'production' =>
   row.lane === 'preview' || row.lane === 'production'
@@ -15,15 +14,13 @@ const laneOf = (row: Record<string, unknown>): 'preview' | 'production' =>
       : 'production'
 
 /**
- * The deployment a redeploy starts from: the one serving the customer's domain, else a
- * live preview, else the most recent attempt (a first deploy that failed is the case a
- * "try again" button exists for).
+ * The deployment a redeploy starts from: the one serving the customer's domain, else the
+ * most recent attempt (a first deploy that failed is the case a "try again" button
+ * exists for).
  *
- * With a `lane`, that lane's own rows come first. Without it, a «redeploy the preview»
- * started from the *production* row — the active deployment — and rebuilt production
- * with its current artifact: a production restart behind a preview label, and no
- * confirmation asked. Only when the lane has no row at all does the unscoped order apply,
- * so a site's first preview can still be built from what production runs.
+ * With a `lane`, that lane's own rows come first; without it the unscoped order applies.
+ * Production is the only lane new rows may use; preview rows are history and are filtered
+ * out by the callers that render or redeploy them.
  */
 export const redeploySource = (
   site: Record<string, unknown>,
@@ -67,6 +64,11 @@ export type SiteDeploymentSummary = {
   updateLatestCommit: null | string
 }
 
+/**
+ * The site's recent production rows, newest first. Preview rows are retired history:
+ * they are excluded here so no console, summary or redeploy can see one, even on a
+ * site whose last 25 deployments were all previews.
+ */
 export const recentDeployments = async (
   req: PayloadRequest,
   siteId: string,
@@ -79,7 +81,13 @@ export const recentDeployments = async (
     overrideAccess: true,
     req,
     sort: '-createdAt',
-    where: { site: { equals: siteId } },
+    where: {
+      and: [
+        { site: { equals: siteId } },
+        { or: [{ lane: { not_equals: 'preview' } }, { lane: { exists: false } }] },
+        { or: [{ domainMode: { not_equals: 'preview' } }, { domainMode: { exists: false } }] },
+      ],
+    },
   })
   return docs as unknown as Record<string, unknown>[]
 }
@@ -103,15 +111,6 @@ export const siteDeploymentSummaryFor = async (
     docs.find((row) => row.status === 'live' && isProductionMode(row.domainMode)) ??
     null
 
-  const previewLive =
-    docs.find((row) => row.status === 'live' && row.domainMode === 'preview') ??
-    docs.find(
-      (row) =>
-        row.domainMode === 'preview' &&
-        ['queued', 'creating', 'building', 'verifying'].includes(String(row.status)),
-    ) ??
-    null
-
   let packageDoc: null | Record<string, unknown> = null
   const themePackageId = idOf(productionLive?.themePackage ?? source?.themePackage)
   if (themePackageId) {
@@ -133,8 +132,6 @@ export const siteDeploymentSummaryFor = async (
   const update =
     productionLive && packageDoc ? updateInfoFor(productionLive, packageDoc, latestArtifact) : null
 
-  const previewHost = previewLive ? applicationHostOf(previewLive) : null
-
   return {
     activeCommit: productionLive?.commitSha ? String(productionLive.commitSha) : null,
     activePackageKey: packageDoc ? String(packageDoc.key ?? '') : null,
@@ -142,10 +139,10 @@ export const siteDeploymentSummaryFor = async (
     activeStatus: productionLive ? String(productionLive.status ?? '') : null,
     domainMode: productionLive ? String(productionLive.domainMode ?? '') : null,
     needsRedeploy: productionLive ? needsRedeploy(productionLive, site) : false,
-    platformEnvOutdated: [productionLive, previewLive].some((row) => row && platformEnvOutdated(row, site)),
-    previewCommit: previewLive?.commitSha ? String(previewLive.commitSha) : null,
-    previewOpenUrl: previewHttpsUrl(previewHost),
-    previewStatus: previewLive ? String(previewLive.status ?? '') : null,
+    platformEnvOutdated: productionLive ? platformEnvOutdated(productionLive, site) : false,
+    previewCommit: null,
+    previewOpenUrl: null,
+    previewStatus: null,
     renderedBy: String(site.renderedBy ?? 'platform'),
     repository: packageDoc?.repository ? String(packageDoc.repository) : null,
     updateAvailable: update?.updateAvailable === true,

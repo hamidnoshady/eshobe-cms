@@ -35,7 +35,7 @@ contract.
 | `eshobe.theme.json`, environment sources, settings, responsive typography, content slots, showcase declaration | [manifest-and-settings.md](./manifest-and-settings.md) |
 | Frontend read contracts: descriptor, collections, locale, media, caching, proxy, revalidation | [cms-api.md](./cms-api.md) |
 | Theme ↔ CMS ↔ Bizamiz POS ownership, auth, events, compatibility fixtures | [bizamiz-integration.md](./bizamiz-integration.md) |
-| Dockerfile baseline, GitHub Actions, GHCR publish/register, preview/promote/rollback | [docker-and-ci.md](./docker-and-ci.md) |
+| Dockerfile baseline, GitHub Actions, GHCR publish/register, deploy/rollback | [docker-and-ci.md](./docker-and-ci.md) |
 | Automatic public demos: dataset, runtime, cutover, demo safety | [showcases.md](./showcases.md) |
 
 Do not create a second page for a topic above. Profile guides link here instead of restating
@@ -126,7 +126,7 @@ Build in this order; each step is a gate for the next.
 8. **Tests** — manifest validation, unit/contract tests against recorded fixtures, one
    Docker smoke test that fetches a rendered route, an asset and `/api/site`.
 9. **Packaging** — multi-stage Dockerfile, non-root runtime, health endpoint, `.dockerignore`.
-10. **Release** — CI gate, GHCR digest, artifact registration, preview, promotion.
+10. **Release** — CI gate, GHCR digest, artifact registration, deployment.
 
 ---
 

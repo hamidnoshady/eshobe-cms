@@ -10,20 +10,20 @@ Repository visibility and image visibility are independent. A single deploy targ
 ## Which strategy to use
 
 **Prefer `registry_image` for anything a customer sees.** It is the only strategy where
-the bytes that run in production are provably the bytes that passed preview:
+the bytes that run in production are provably the bytes CI built and registered:
 
 | | `registry_image` | `coolify_build` |
 |---|---|---|
-| Production publish from the console | Ships the live preview's artifact (same digest) | Rebuilds the live preview's commit; same source, not the same bytes |
+| Deploy from the console | Ships the ready artifact's digest for the selected commit | Rebuilds that commit; same source, not the same bytes |
 | «اجرای دوبارهٔ نسخهٔ فعلی» (redeploy) | Reuses the current artifact, no build | Rebuilds the current row's commit |
 | Rollback | Pulls the old digest, no build | Rebuilds the old commit |
-| Build load on the Coolify server | None (a pull) | A full build per deploy, preview and production separately |
+| Build load on the Coolify server | None (a pull) | A full build per deploy |
 
 A `coolify_build` deployment resolves a *branch* only when it is asked for one: a
 `POST …/deployment` without `ref`, or a redeploy with `upgrade: true`, builds
 `effectiveRefFor` (explicit ref › `pinnedCommit` › `defaultRef` HEAD) at the moment the
-job runs. The console never does that for production: it sends the preview's commit.
-A caller of the API that omits `ref` for production gets HEAD, so pass the commit.
+job runs. The console deploys the package's pinned/synced commit; a caller of the API
+that omits `ref` gets HEAD, so pass the commit.
 
 ## Recommended repository workflow
 
@@ -143,15 +143,18 @@ references (`GHCR_IMAGE_PATTERN`), so a pull-through mirror such as srv1's
 
 ## Placements and identity
 
-A deploy target has a default server and separate preview/production project, environment, and optional server override. Both lanes may use the same project with different environments, different projects, or different servers. An omitted lane server inherits the default.
+A deploy target has a default server and a production project/environment, with optional
+server override. The old preview placement fields are kept for historical rows only; new
+deployments always use the production placement. An omitted production server inherits
+the default.
 
 Bindings copy the resolved server, project, and environment when first created. Later edits to target defaults affect only new bindings. Application identity remains `site × package × lane`; it never includes domain, commit, tag, or digest.
 
 ## Promotion, redeploy, and rollback
 
-A registry preview and production can both be queued with the same `artifact` ID. No build occurs between them. `site-deployments` stores the artifact, commit, repository, display tag, and immutable digest.
+A registry deployment runs the ready artifact for its commit; no build occurs. `site-deployments` stores the artifact, commit, repository, display tag, and immutable digest.
 
-- The console's production publish sends the live preview's `artifact`, so production runs the reviewed digest.
+- The deploy endpoint resolves the ready artifact for the package's pinned/synced commit, so production runs that registered digest.
 - Redeploy without `upgrade: true` reuses the current artifact.
 - Upgrade selects the ready artifact for the package's pinned commit, otherwise its synced commit.
 - Rollback selects the old deployment's artifact and digest; it does not rebuild.
@@ -185,26 +188,19 @@ manifest's `build.healthCheckPath` and port.
 
 A registry row that reaches the queue without its artifact link is repaired by
 `runDeployment` before anything plans from it: the ready artifact for its commit is
-resolved and written back (with `ref` and preview hostname if those are missing
-too). The refusal «برای این کامیت هنوز تصویر آماده و تأییدشده‌ای وجود ندارد» now
+resolved and written back (with `ref` and the application hostname if those are
+missing too). The refusal «برای این کامیت هنوز تصویر آماده و تأییدشده‌ای وجود ندارد» now
 means exactly what it says — no ready artifact exists for that commit.
 
 ## Deploy-target examples
 
-Same project, different environments:
+A production placement:
 
 ```text
-Project Bizamiz Themes / preview
 Project Bizamiz Themes / production
 ```
 
-Different projects:
-
-```text
-Bizamiz Preview / preview
-Bizamiz Production / production
-```
-
-Different servers use `previewServerUuid` or `productionServerUuid`; null inherits `defaultServerUuid`.
+Different servers use `productionServerUuid`; null inherits `defaultServerUuid`. The
+`preview*` fields are legacy and only read for old rows.
 
 For private repositories prefer GitHub App, then deploy key. For private GHCR, configure the credential in Coolify and store only its UUID in Bizamiz. No GitHub or GHCR token belongs on a theme package, artifact, or deployment row.

@@ -67,8 +67,8 @@ plain Node server, or any app that can answer HTTP.
 16. Build an immutable GHCR artifact (recommended; CI setup and its three repository
     secrets are in [`theme-artifacts.md`](../operations/theme-artifacts.md)) or let Coolify build from
     source.
-17. Deploy preview.
-18. Publish production only after health verification.
+17. Select the theme for the site; the CMS deploys the production Coolify application.
+18. Confirm the application's health check passed and the customer domain was taken over.
 
 Minimal repository layout:
 
@@ -191,8 +191,8 @@ fetch('https://cms.example.com/api/site', {
 > **A deployed theme uses the key, not `Host`.** `ESHOBE_CMS_URL` is the CMS's public
 > address, usually behind the same Coolify/Traefik proxy that serves the theme — and that
 > proxy routes by `Host`. Rewriting `Host` to the customer domain sends the request back
-> into the theme's own container (production) or to no router at all (preview): every
-> lookup times out and the site renders empty. Send `Authorization: Bearer
+> into the theme's own container: every lookup times out and the site renders empty. Send
+> `Authorization: Bearer
 > $ESHOBE_API_KEY` with the CMS's own `Host`. A site key scopes every public read —
 > pages, posts, categories, header, footer, media — to its site, and also reads drafts,
 > so filter `where[_status][equals]=published` yourself and never attach the key to

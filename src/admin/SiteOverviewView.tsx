@@ -210,11 +210,6 @@ export const SiteOverviewView: React.FC<DocumentViewServerProps> = async ({ doc,
           value={report.deployment.activeCommit ? report.deployment.activeCommit.slice(0, 8) : '—'}
         />
         <Stat
-          label="پیش‌نمایش"
-          note={report.deployment.previewStatus ?? undefined}
-          value={report.deployment.previewOpenUrl ? 'در دسترس' : '—'}
-        />
-        <Stat
           label="حالت دامنه"
           value={report.deployment.domainMode ?? '—'}
         />
@@ -225,19 +220,9 @@ export const SiteOverviewView: React.FC<DocumentViewServerProps> = async ({ doc,
           the hunt for the tab; the view behind it enforces who may act. */}
       <p style={{ margin: 0 }}>
         <a href={`/admin/collections/sites/${siteId}/deployment`}>
-          استقرار و پیش‌نمایش پوسته (تب «استقرار پوسته») — فقط برای کارکنان سکو
+          استقرار پوسته (تب «استقرار پوسته») — فقط برای کارکنان سکو
         </a>
       </p>
-
-      {report.deployment.previewOpenUrl ? (
-        <p style={{ margin: 0 }}>
-          <a href={report.deployment.previewOpenUrl} rel="noopener noreferrer" target="_blank">
-            باز کردن پیش‌نمایش
-          </a>
-          {' '}
-          (<code dir="ltr">{report.deployment.previewOpenUrl}</code>)
-        </p>
-      ) : null}
 
       <Section title="شناسه و وضعیت">
         <Stat accent={statusAccent} label="وضعیت" value={statusLabel} />

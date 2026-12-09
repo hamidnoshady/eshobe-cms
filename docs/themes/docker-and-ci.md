@@ -16,7 +16,7 @@ Use `deployment.strategy: "registry_image"` for anything a customer sees.
 
 | | `registry_image` | `coolify_build` |
 | --- | --- | --- |
-| Production runs the preview's bytes | Yes — same digest | No — same source, rebuilt |
+| Production runs the registered digest | Yes — same digest | No — same source, rebuilt |
 | Redeploy | Pull, no build | Rebuild |
 | Rollback | Pull an older digest | Rebuild an older commit |
 | Build load on the Coolify server | None | A full build per deploy |
@@ -195,9 +195,10 @@ docker buildx imagetools inspect ghcr.io/owner/theme@sha256:<digest>
 curl -s "$ESHOBE_CMS_URL/api/platform/theme-packages/$ID" | jq '.artifacts'
 ```
 
-Then pull it into **preview**, verify the routes/health, and promote the **same artifact id**
-to production. A failed candidate health check keeps the previous release; rollback selects
-an older deployment's artifact/digest and pulls it — it does not rebuild.
+Then deploy that **artifact** to the site's production Coolify application. The CMS runs its
+health check on the application's own hostname and only then moves the customer domain; a
+failed check keeps the previous release. Rollback selects an older deployment's
+artifact/digest and pulls it — it does not rebuild.
 
 Private images: visibility changes only how Coolify pulls. The deploy target needs
 `ghcrEnabled` and a Coolify registry credential UUID; the CMS stores only the UUID. A private
@@ -212,13 +213,13 @@ Record in the theme PR:
 - workflow run URL and final commit SHA;
 - image repository, tag and **digest**;
 - artifact id returned by the CMS;
-- preview URL and the routes/health checks that passed;
-- production promotion (artifact id/digest) and the post-promotion smoke;
+- application hostname and the routes/health checks that passed;
+- production deployment (artifact id/digest) and the post-promotion smoke;
 - rollback target (previous artifact/digest) and the result of a rehearsal, or why it was not
   possible.
 
-A digest that was never previewed must not be promoted. A promotion that re-tags `latest`
-without moving the CMS row is not a deployment.
+A digest that never passed the health check must not be promoted. A promotion that re-tags
+`latest` without moving the CMS row is not a deployment.
 
 ---
 

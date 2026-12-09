@@ -67,5 +67,5 @@ export const resolveDeployMode = (input: {
     return { message: 'حالت دامنه یا مسیر نامعتبر است.', ok: false }
   }
 
-  return { domainMode: 'preview', lane: 'preview' }
+  return { domainMode: 'direct', lane: 'production' }
 }

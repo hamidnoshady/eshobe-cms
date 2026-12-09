@@ -280,9 +280,9 @@ not declare a dataset whose site type or locales the theme does not support. See
 - [ ] `npm run verify` (manifest → typecheck → lint → tests → build) is green.
 - [ ] The theme runs from a clean clone with the documented commands and no secrets.
 - [ ] Home, one page, one post (if enabled), contact and 404 work in `fa` and `en`.
-- [ ] Published/preview behavior and cross-tenant isolation are tested, not assumed.
-- [ ] Manifest and dataset validate; a preview deployment renders from the CMS.
+- [ ] Published/deployed behavior and cross-tenant isolation are tested, not assumed.
+- [ ] Manifest and dataset validate; a deployment renders from the CMS.
 - [ ] Docker image is non-root, healthy and serves a rendered route + asset.
 - [ ] CI passes on the PR without secrets and publishes/registers only on the default branch.
-- [ ] The theme README states its minimum CMS contract and how to configure preview.
+- [ ] The theme README states its minimum CMS contract and how to configure a deployment.
 - [ ] A customer can change the bound content and see it without a code deploy.

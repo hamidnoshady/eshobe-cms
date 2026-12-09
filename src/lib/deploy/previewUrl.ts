@@ -3,8 +3,8 @@
  *
  * `https` always, except on a developer machine whose Coolify proxy has no certificate
  * authority to reach (`*.sslip.io` / `*.localhost` cannot be issued one): there
- * `DEPLOY_PUBLIC_SCHEME=http` makes the Coolify domains, the health check, the theme's
- * own `ESHOBE_PUBLIC_ORIGIN` and the «باز کردن پیش‌نمایش» link agree on plain http.
+ * `DEPLOY_PUBLIC_SCHEME=http` makes the Coolify domains, the health check and the
+ * theme's own `ESHOBE_PUBLIC_ORIGIN` agree on plain http.
  * Read per call, not at import — a constant captured at load is silently frozen.
  */
 export const deployScheme = (): 'http' | 'https' =>
@@ -16,8 +16,9 @@ export const deployOrigin = (hostname: string): string => `${deployScheme()}://$
 /**
  * Public URL for a theme deployment's application hostname.
  *
- * Preview and health checks always target the Coolify hostname (`previewDomain`),
- * never the customer's production domain.
+ * Health checks and the renderer webhook always target the Coolify hostname
+ * (`previewDomain`, a field name kept from the retired preview lane), never the
+ * customer's production domain.
  */
 export const previewHttpsUrl = (hostname: null | string | undefined): null | string => {
   const host = String(hostname ?? '').trim()

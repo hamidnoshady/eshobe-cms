@@ -140,10 +140,9 @@ test.describe('the deployment and theme-settings tabs', () => {
     await expect(page.getByRole('heading', { name: /استقرار پوسته/ }).first()).toBeVisible({
       timeout: 60_000,
     })
-    // The three steps, in order — the whole flow of getting a theme onto a domain.
+    // The two steps, in order — the whole flow of getting a theme onto a domain.
     await expect(page.getByRole('heading', { level: 2, name: /انتخاب پوسته/ })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: /پیش‌نمایش$/ })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: /انتشار روی دامنه/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: /استقرار روی دامنه/ })).toBeVisible()
     await expect(page.getByText('دامنه با رندرکنندهٔ داخلی سرویس می‌شود')).toBeVisible()
 
     await page.goto(`${base}/admin/collections/sites/${acme.id}/theme-settings`)

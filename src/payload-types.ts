@@ -551,7 +551,7 @@ export interface ThemePackage {
    */
   pinnedCommit?: string | null;
   /**
-   * تصویر آماده یک بار ساخته می‌شود و preview و production همان digest را اجرا می‌کنند.
+   * تصویر آماده یک بار ساخته می‌شود و استقرار روی دامنه همان digest را اجرا می‌کند.
    */
   deploymentStrategy?: ('coolify_build' | 'registry_image') | null;
   allowedDeploymentStrategies?: ('coolify_build' | 'registry_image')[] | null;
@@ -728,7 +728,7 @@ export interface DeployTarget {
   githubAppUuid?: string | null;
   privateKeyUuid?: string | null;
   /**
-   * مثل *.sites.example.com — پیش از انتقال DNS مشتری، پوسته روی یک زیردامنه از این نام اجرا و بررسی می‌شود.
+   * مثل *.sites.example.com — هر استقرار یک زیردامنه از این نام برای اجرا و بررسی سلامت می‌گیرد.
    */
   wildcardDomain?: string | null;
   notes?: string | null;

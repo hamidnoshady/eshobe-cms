@@ -18,6 +18,7 @@ import {
   siteDeploymentCreateEndpoint,
   siteDeploymentGetEndpoint,
   siteDeploymentRevertEndpoint,
+  siteThemeAssignmentEndpoint,
   themePackagePublishEndpoint,
   themePackagesListEndpoint,
 } from '@/endpoints/platformDeployments'
@@ -780,6 +781,19 @@ describe('the theme environment', () => {
 describe('the status machine, in the database', () => {
   it('refuses an illegal transition instead of writing it', async () => {
     const req = await reqAsAdmin()
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
+    // The default lane is production now, so the site must be deployable.
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
     const site = (await payload.findByID({
       collection: 'sites',
       depth: 0,
@@ -806,6 +820,12 @@ describe('the status machine, in the database', () => {
     await payload.delete({
       collection: 'site-deployments',
       id: created.deploymentId,
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: before.domainVerified === true },
+      id: siteId.acme,
       overrideAccess: true,
     })
   })
@@ -854,6 +874,18 @@ describe('the status machine, in the database', () => {
     expect(totalDocs).toBe(0)
 
     // The deploy service itself is unaffected: its create runs `overrideAccess`.
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
     const site = (await payload.findByID({
       collection: 'sites',
       depth: 0,
@@ -869,6 +901,12 @@ describe('the status machine, in the database', () => {
         overrideAccess: true,
       })
     }
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: before.domainVerified === true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
   })
 })
 
@@ -1059,10 +1097,22 @@ describe('creating through the endpoint', () => {
   it('answers 202 with a row id rather than waiting for a build', async () => {
     // A Coolify build takes minutes; a synchronous version of this route is a 504 at
     // the proxy and an operator who cannot tell slow from broken.
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
     const res = await siteDeploymentCreateEndpoint.handler!(
       await reqAsAdmin({
         ...withParams({ id: siteId.acme }),
-        ...withBody({ domainMode: 'preview', package: 'test-theme' }),
+        ...withBody({ lane: 'production', package: 'test-theme' }),
       }),
     )
 
@@ -1073,6 +1123,123 @@ describe('creating through the endpoint', () => {
     await payload.delete({
       collection: 'site-deployments',
       id: String(body.deployment),
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: before.domainVerified === true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
+  })
+
+  it('refuses the retired preview lane', async () => {
+    const res = await siteDeploymentCreateEndpoint.handler!(
+      await reqAsAdmin({
+        ...withParams({ id: siteId.acme }),
+        ...withBody({ lane: 'preview', package: 'test-theme' }),
+      }),
+    )
+
+    expect(res.status).toBe(410)
+    expect((await bodyOf(res)).message).toContain('پیش‌نمایش')
+  })
+
+  it('deploys the selected template on a verified domain', async () => {
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
+
+    const res = await siteThemeAssignmentEndpoint.handler!(
+      await reqAsAdmin({
+        ...withParams({ id: siteId.acme }),
+        ...withBody({ package: 'test-theme' }),
+      }),
+    )
+
+    expect(res.status).toBe(200)
+    const body = await bodyOf(res)
+    expect(body.assignedThemePackage).toBe(packageId)
+    expect(body.deployment).toBeTruthy()
+
+    const row = await payload.findByID({
+      collection: 'site-deployments',
+      depth: 0,
+      id: String(body.deployment),
+      overrideAccess: true,
+    })
+    expect(row.lane).toBe('production')
+    expect(row.domainMode).toBe('direct')
+    expect(row.status).toBe('queued')
+
+    await payload.delete({
+      collection: 'site-deployments',
+      id: String(body.deployment),
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'sites',
+      data: {
+        assignedThemePackage: before.assignedThemePackage
+          ? String(before.assignedThemePackage)
+          : null,
+        domainVerified: before.domainVerified === true,
+      },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
+  })
+
+  it('records the template but waits for DNS on an unverified domain', async () => {
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: false },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
+
+    const res = await siteThemeAssignmentEndpoint.handler!(
+      await reqAsAdmin({
+        ...withParams({ id: siteId.acme }),
+        ...withBody({ package: 'test-theme' }),
+      }),
+    )
+
+    expect(res.status).toBe(200)
+    const body = await bodyOf(res)
+    expect(body.assignedThemePackage).toBe(packageId)
+    expect(body.deployment).toBeUndefined()
+
+    const { totalDocs } = await payload.count({
+      collection: 'site-deployments',
+      where: { site: { equals: siteId.acme } },
+    })
+    expect(totalDocs).toBe(0)
+
+    await payload.update({
+      collection: 'sites',
+      data: {
+        assignedThemePackage: before.assignedThemePackage
+          ? String(before.assignedThemePackage)
+          : null,
+        domainVerified: before.domainVerified === true,
+      },
+      id: siteId.acme,
       overrideAccess: true,
     })
   })

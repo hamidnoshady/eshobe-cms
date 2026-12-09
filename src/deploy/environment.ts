@@ -38,7 +38,7 @@ export type EnvironmentInput = {
   req: PayloadRequest
   revalidateSecret: string
   site: Record<string, unknown>
-  /** The deployment's public origin host — the preview subdomain, or the customer's own domain in `edge`/`direct`. */
+  /** The deployment's public origin host — the customer domain, or a historical preview subdomain. */
   serviceDomain: string
   themePackageId: string
 }
@@ -223,10 +223,9 @@ export const buildEnvironment = async (input: EnvironmentInput): Promise<Environ
     { key: 'ESHOBE_SITE_DOMAIN', value: String(site.domain ?? '') },
     ...fromSite,
     /**
-     * The origin the theme's own code should use for links it emits — the hostname it
-     * is actually reachable at, which on a preview deployment is *not* the site's
-     * canonical domain. A theme that builds absolute URLs from `ESHOBE_SITE_DOMAIN`
-     * while running on a preview host emits links nobody can follow.
+     * The origin the theme's own code should use for links it emits. A production
+     * `direct` deployment passes the customer's canonical domain; only a historical
+     * preview row reaches its application hostname instead.
      */
     { key: 'ESHOBE_PUBLIC_ORIGIN', value: deployOrigin(serviceDomain) },
   ]
