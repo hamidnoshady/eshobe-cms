@@ -728,7 +728,7 @@ export interface DeployTarget {
   githubAppUuid?: string | null;
   privateKeyUuid?: string | null;
   /**
-   * مثل *.sites.example.com — پیش از انتقال DNS مشتری، پوسته روی یک زیردامنه از این نام اجرا و بررسی می‌شود.
+   * مثل *.sites.example.com — هر استقرار یک زیردامنه از این نام برای اجرا و بررسی سلامت می‌گیرد.
    */
   wildcardDomain?: string | null;
   notes?: string | null;

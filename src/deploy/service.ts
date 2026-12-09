@@ -308,16 +308,15 @@ export const updateInfoFor = (
 }
 
 /**
- * The preview hostname a deployment gets before any customer DNS moves.
+ * The application hostname a deployment gets before any customer DNS moves.
  *
  * `<site-key>-<theme-key>[-<variant>].sites.example.com`, where `<site-key>` is the
  * first 12 hex digits of the site id — the same stable key the Coolify application
  * name uses (`bindingAppName`). The full 36-character UUID made every name long
  * enough that the 50-character bound cut the theme key in half
- * (`…-cms-arch3-the`). Deterministic, so a redeploy of the same pair reuses it. An
- * `edge`/`direct` deployment uses the unsuffixed name (its staging host); a
- * `preview` deployment passes `'preview'` and gets a hostname — and an application —
- * of its own.
+ * (`…-cms-arch3-the`). Deterministic, so a redeploy of the same pair reuses it. All
+ * new deployments use the unsuffixed production name; the historical preview rows are
+ * the only ones that passed `'preview'` and got an application of their own.
  */
 export const previewHostname = (
   wildcardDomain: null | string | undefined,
@@ -334,7 +333,7 @@ export const previewHostname = (
   return label ? `${label}.${base}` : null
 }
 
-/** Preview rehearsals get their own Coolify application and hostname; production modes share one. */
+/** Historical preview rows get their own application/hostname; production modes share one. */
 const variantFor = (mode: DomainMode): null | string => (mode === 'preview' ? 'preview' : null)
 
 export type StartDeploymentInput = {
@@ -484,10 +483,10 @@ export const createDeployment = async (
     variantFor(domainMode),
   )
 
-  // Every mode needs the wildcard hostname for health checks; preview is also served on it.
+  // Every deployment needs the wildcard hostname for the application and health checks.
   if (!preview) {
     return {
-      message: 'سرور استقرار باید «دامنهٔ عام پیش‌نمایش» داشته باشد.',
+      message: 'سرور استقرار باید دامنهٔ عام Coolify داشته باشد.',
       ok: false,
       status: 409,
     }
