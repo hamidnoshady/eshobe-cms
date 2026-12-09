@@ -23,7 +23,7 @@ for existing sites.
 ## 0. The short version
 
 Eight tables exist so that each thing has one owner. You do not need to think about most of
-them. A site goes live in six steps, and the **«آمادگی پوسته»** checklist at the top of the
+them. A site goes live in five steps, and the **«آمادگی پوسته»** checklist at the top of the
 site's «استقرار پوسته» tab tells you which one is open (`GET …/deployment/readiness`):
 
 | # | Step | Who | Where |

@@ -100,12 +100,17 @@ export const themePackageForSite = async (
     pagination: false,
     req,
     sort: '-createdAt',
-    where: { and: [{ site: { equals: siteId } }, { status: { not_equals: 'removed' } }] },
+    where: {
+      and: [
+        { site: { equals: siteId } },
+        { status: { not_equals: 'removed' } },
+        { or: [{ lane: { not_equals: 'preview' } }, { lane: { exists: false } }] },
+        { or: [{ domainMode: { not_equals: 'preview' } }, { domainMode: { exists: false } }] },
+      ],
+    },
   })
 
-  const rows = (docs as unknown as Record<string, unknown>[]).filter(
-    (doc) => doc.lane !== 'preview' && doc.domainMode !== 'preview',
-  )
+  const rows = docs as unknown as Record<string, unknown>[]
   const row =
     rows.find((doc) => doc.status === 'live' && isProductionMode(doc.domainMode)) ??
     rows.find((doc) => doc.status === 'live') ??
