@@ -6,7 +6,7 @@ the platform/host credentials described in the host runbook; they are not theme-
 | Page | Covers |
 | --- | --- |
 | [deployment.md](./deployment.md) | CMS production deployment on srv1/Coolify, pre-deploy dump, health/smoke, rollback |
-| [theme-deployments.md](./theme-deployments.md) | Theme package → binding → preview/production lane, env injection, secrets |
+| [theme-deployments.md](./theme-deployments.md) | Theme package → binding → production deployment, env injection, secrets |
 | [theme-artifacts.md](./theme-artifacts.md) | Immutable GHCR images, artifact registration, digest pin, rollback |
 | [theme-showcases.md](./theme-showcases.md) | Showcase rows, candidate slot, cutover, failure handling |
 | [domains.md](./domains.md) | Tenant domains, DNS, TLS, CDN, aliases |

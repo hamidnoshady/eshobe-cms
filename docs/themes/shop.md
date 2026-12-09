@@ -375,6 +375,6 @@ GHCR image. Review the workflow triggers before editing; both run on `main`.
 - RTL/LTR, 375/768/1440, keyboard checkout, reduced motion.
 - Docker smoke: `/`, an asset, `/api/health`, `/api/site` contract.
 
-Done when the above pass on the exact image digest, the preview was verified with real
-catalogue data, and production promotes the **same digest** (see
+Done when the above pass on the exact image digest, the deployment was verified with real
+catalogue data, and production runs that **same digest** (see
 [docker-and-ci.md](./docker-and-ci.md)).
