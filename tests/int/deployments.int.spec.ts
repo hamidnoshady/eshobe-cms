@@ -1097,6 +1097,12 @@ describe('creating through the endpoint', () => {
   it('answers 202 with a row id rather than waiting for a build', async () => {
     // A Coolify build takes minutes; a synchronous version of this route is a 504 at
     // the proxy and an operator who cannot tell slow from broken.
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
     await payload.update({
       collection: 'sites',
       data: { domainVerified: true },
@@ -1119,6 +1125,12 @@ describe('creating through the endpoint', () => {
       id: String(body.deployment),
       overrideAccess: true,
     })
+    await payload.update({
+      collection: 'sites',
+      data: { domainVerified: before.domainVerified === true },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
   })
 
   it('refuses the retired preview lane', async () => {
@@ -1134,6 +1146,12 @@ describe('creating through the endpoint', () => {
   })
 
   it('deploys the selected template on a verified domain', async () => {
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
     await payload.update({
       collection: 'sites',
       data: { domainVerified: true },
@@ -1168,9 +1186,26 @@ describe('creating through the endpoint', () => {
       id: String(body.deployment),
       overrideAccess: true,
     })
+    await payload.update({
+      collection: 'sites',
+      data: {
+        assignedThemePackage: before.assignedThemePackage
+          ? String(before.assignedThemePackage)
+          : null,
+        domainVerified: before.domainVerified === true,
+      },
+      id: siteId.acme,
+      overrideAccess: true,
+    })
   })
 
   it('records the template but waits for DNS on an unverified domain', async () => {
+    const before = (await payload.findByID({
+      collection: 'sites',
+      depth: 0,
+      id: siteId.acme,
+      overrideAccess: true,
+    })) as unknown as Record<string, unknown>
     await payload.update({
       collection: 'sites',
       data: { domainVerified: false },
@@ -1198,7 +1233,12 @@ describe('creating through the endpoint', () => {
 
     await payload.update({
       collection: 'sites',
-      data: { domainVerified: true },
+      data: {
+        assignedThemePackage: before.assignedThemePackage
+          ? String(before.assignedThemePackage)
+          : null,
+        domainVerified: before.domainVerified === true,
+      },
       id: siteId.acme,
       overrideAccess: true,
     })
