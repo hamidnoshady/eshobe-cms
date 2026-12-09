@@ -449,6 +449,8 @@ export const DeploymentPanel: React.FC<DeploymentPanelProps> = ({
               <div className="theme-actions">
                 <ActionButton
                   body={{ package: selectedKey }}
+                  confirm={`پوستهٔ «${selected?.name ?? selectedKey}» روی ${siteDomain} مستقر می‌شود و پس از بررسی سلامت جایگزین نسخهٔ فعلی خواهد شد. ادامه می‌دهید؟`}
+                  confirmHeading="انتخاب پوسته و استقرار روی دامنه"
                   label="انتخاب پوسته و استقرار روی دامنه"
                   onSuccess={load}
                   style="primary"
