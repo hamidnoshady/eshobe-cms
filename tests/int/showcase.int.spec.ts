@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { parseThemeManifest } from '@/lib/deploy/manifest'
@@ -120,6 +123,35 @@ describe('the versioned datasets', () => {
   it('checksums are stable and version-scoped', () => {
     const first = { key: 'x', version: 1 } as never
     expect(showcaseChecksum(first)).toBe(showcaseChecksum(first))
+  })
+})
+
+/**
+ * A published revision is a contract: its bytes must not change without a version
+ * bump. Issue #263 was a seeded row whose checksum no longer matched the tracked
+ * file, so the seed failed on every boot. These pins turn that silent drift into a
+ * failing test *and* record the serialization the checksum depends on.
+ */
+describe('the checksum contract', () => {
+  it('hashes a recorded dataset fixture to a fixed value', () => {
+    const fixture = JSON.parse(
+      readFileSync(join(process.cwd(), 'tests/fixtures/showcase/recorded-dataset.json'), 'utf8'),
+    )
+    expect(showcaseChecksum(fixture)).toBe(
+      'af2bcaba395ad8c30cb580b25984acbedeeadcf1e75e42cb4e5bdd5c57b88484',
+    )
+  })
+
+  it.each([
+    ['architecture', 1, '9031c5429e096aadd573b8c316b5fe83397d2c94b0746fd2058a7db1e18a7956'],
+    ['business', 1, '54e837fad0b7eb3cd9f0f51ef7bbf29bb053207a076f7ee7387ac058c9a26f0e'],
+    ['cafe-menu', 2, '596e32279cdeabb3caf310ef6402331931d1d711a1a34edcb51ce15e42e4f0b6'],
+    ['portfolio', 1, 'd12c3cfbbae4779e64add599404505ee5694561df6c2b70ea09acff14a2eca71'],
+    ['retail', 1, 'c26d0a0ae114638d172b6f96a358b75232820a4b29eef26d7da2a5f89ccfecd4'],
+  ])('pins the tracked %s@v%d bytes', async (key, version, expected) => {
+    const data = await loadDatasetFile(key, version)
+    expect(data).not.toBeNull()
+    expect(showcaseChecksum(data!)).toBe(expected)
   })
 })
 
