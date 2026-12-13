@@ -80,6 +80,9 @@ describe('separate runtime and migration connections', () => {
       vi.stubEnv('MIGRATE_DATABASE_URL', migrateURL)
       vi.stubEnv('PAYLOAD_SECRET', 'migration-config-test-only-secret')
       vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://admin.example.com')
+      // The suite may run with the test-only opt-in set; the default behaviour is
+      // asserted with it unset.
+      vi.stubEnv('PAYLOAD_PUSH', '')
       const config = await (await import('@/payload.config')).default
       // Constructing an adapter does not connect, push or run migrations.
       const adapter = config.db.init({ payload: new BasePayload() }) as PostgresAdapter
@@ -88,6 +91,19 @@ describe('separate runtime and migration connections', () => {
       expect(adapter.push).toBeUndefined()
     },
   )
+
+  it('honours PAYLOAD_PUSH=false as the test-runner opt-out', async () => {
+    vi.resetModules()
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('DATABASE_URL', runtimeURL)
+    vi.stubEnv('MIGRATE_DATABASE_URL', migrateURL)
+    vi.stubEnv('PAYLOAD_SECRET', 'migration-config-test-only-secret')
+    vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://admin.example.com')
+    vi.stubEnv('PAYLOAD_PUSH', 'false')
+    const config = await (await import('@/payload.config')).default
+    const adapter = config.db.init({ payload: new BasePayload() }) as PostgresAdapter
+    expect(adapter.push).toBe(false)
+  })
 })
 
 describe('one-shot entrypoint fails closed', () => {

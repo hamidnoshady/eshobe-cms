@@ -55,7 +55,7 @@ export const CafeMenu = async ({ currency, heading, intro, locale, paymentMethod
   const categoryIds = new Set(categories.map(({ id }) => id))
   const products: CafeMenuItem[] = menuSort(productResult.docs.map((product) => ({
     id: String(product.id), sourceId: product.menuSourceId, title: product.title,
-    summary: product.summary, price: product.price, menuOrder: product.menuOrder,
+    summary: product.summary, price: product.price ?? 0, menuOrder: product.menuOrder,
     menuAvailability: product.menuAvailability, trackInventory: product.trackInventory,
     inventory: product.inventory, productType: product.productType,
     categoryIds: (product.terms ?? []).flatMap((term) => {

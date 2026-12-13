@@ -27,7 +27,6 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { JalaliDateField as JalaliDateField_7b72905b5c99e8267219d933b2482262 } from '@/fields/JalaliDateField'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { MigrationDetails as MigrationDetails_5b23499f678e1432c848a18138f106dd } from '@/admin/fields/MigrationDetails'
-import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
@@ -47,6 +46,11 @@ import { default as default_6b8c73566a4ddd815f05da037b04f522 } from '@/backups/a
 import { default as default_33892ec733a29445f543d750cd1e6be4 } from '@/deploy/admin/ThemeDesignSettingsField'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
+import { default as default_fecb048c54984c6c7612d9b1befc8117 } from '@/admin/fields/VariationWorkspace'
+import { default as default_980dd1f0f84ed0853a57ad7d3bdbad8d } from '@/admin/fields/VariationAttributesField'
+import { default as default_c9ff9456a8738cc8265273686bb70760 } from '@/admin/fields/CommerceAccessNote'
+import { default as default_21469930beddd9686fcafae5c21aaf27 } from '@/admin/fields/LegacyPriceNote'
+import { default as default_61aba2050c8dde9dda6e7f4fcd639947 } from '@/admin/fields/BizamizConnectionPanel'
 import { default as default_7dc1a31bf62159e94c66a5f7a883d99d } from '@/shipping/admin/StoreShippingLink'
 import { default as default_db01ba211de28ef4d13b80f36bcb94c5 } from '@/shipping/admin/ShippingMethodTools'
 import { default as default_8b13fdf8fb3c10105961bfc1f3e1d17d } from '@/shipping/admin/ShippingMethodPreview'
@@ -100,7 +104,6 @@ export const importMap = {
   "@/fields/JalaliDateField#JalaliDateField": JalaliDateField_7b72905b5c99e8267219d933b2482262,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/admin/fields/MigrationDetails#MigrationDetails": MigrationDetails_5b23499f678e1432c848a18138f106dd,
-  "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
@@ -120,6 +123,11 @@ export const importMap = {
   "@/deploy/admin/ThemeDesignSettingsField#default": default_33892ec733a29445f543d750cd1e6be4,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
+  "@/admin/fields/VariationWorkspace#default": default_fecb048c54984c6c7612d9b1befc8117,
+  "@/admin/fields/VariationAttributesField#default": default_980dd1f0f84ed0853a57ad7d3bdbad8d,
+  "@/admin/fields/CommerceAccessNote#default": default_c9ff9456a8738cc8265273686bb70760,
+  "@/admin/fields/LegacyPriceNote#default": default_21469930beddd9686fcafae5c21aaf27,
+  "@/admin/fields/BizamizConnectionPanel#default": default_61aba2050c8dde9dda6e7f4fcd639947,
   "@/shipping/admin/StoreShippingLink#default": default_7dc1a31bf62159e94c66a5f7a883d99d,
   "@/shipping/admin/ShippingMethodTools#default": default_db01ba211de28ef4d13b80f36bcb94c5,
   "@/shipping/admin/ShippingMethodPreview#default": default_8b13fdf8fb3c10105961bfc1f3e1d17d,

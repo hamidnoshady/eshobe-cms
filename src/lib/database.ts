@@ -12,6 +12,12 @@ export const runtimeDatabaseOptions = (env: Env = process.env): PostgresOptions 
   pool: { connectionString: env.DATABASE_URL },
   // No prodMigrations. Payload's default push behaviour is unchanged in dev;
   // production never pushes and migrations belong to `pnpm migrate` only.
+  //
+  // `PAYLOAD_PUSH=false` is an opt-in for a test run against a database that is
+  // already migrated (or already pushed once). Without it, every spec's first
+  // `getPayload()` re-introspects ~220 tables, which is minutes per file on a
+  // Windows dev machine. CI leaves it unset and keeps the push/seed path.
+  ...(env.PAYLOAD_PUSH === 'false' ? { push: false } : {}),
 })
 
 export const migrationDatabaseOptions = (env: Env = process.env): PostgresOptions => {

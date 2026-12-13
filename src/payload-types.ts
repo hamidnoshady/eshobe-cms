@@ -694,6 +694,9 @@ export interface DeployTarget {
    */
   defaultServerUuid?: string | null;
   previewServerUuid?: string | null;
+  /**
+   * محیط Coolify دموها؛ برای همهٔ نمایشگاه‌ها باید showcase باشد.
+   */
   previewEnvironmentName?: string | null;
   previewWildcardDomain?: string | null;
   productionServerUuid?: string | null;
@@ -709,11 +712,11 @@ export interface DeployTarget {
    */
   projectUuid?: string | null;
   /**
-   * UUID پروژهٔ Coolify برای استقرارهای پیش‌نمایش.
+   * UUID پروژهٔ Coolify برای دموهای نمایشگاه؛ باید همان پروژهٔ سایت‌های مشتری باشد.
    */
   previewProjectUuid?: string | null;
   /**
-   * UUID پروژهٔ Coolify برای انتشار روی دامنهٔ مشتری. ترجیحاً با پروژهٔ پیش‌نمایش متفاوت باشد.
+   * UUID پروژهٔ Coolify برای انتشار روی دامنهٔ مشتری؛ محیط showcase دموها هم در همین پروژه است.
    */
   productionProjectUuid?: string | null;
   /**
@@ -1835,27 +1838,6 @@ export interface Product {
    * زیر عنوان در کارت محصول نمایش داده می‌شود.
    */
   summary?: string | null;
-  image?: (string | null) | Media;
-  /**
-   * عدد صحیح، بر حسب واحد پول این سایت (پیش‌فرض: تومان).
-   */
-  price: number;
-  /**
-   * اختیاری؛ با خط‌خوردگی کنار قیمت نمایش داده می‌شود.
-   */
-  compareAtPrice?: number | null;
-  /**
-   * برای خودتان؛ روی سایت نمایش داده نمی‌شود.
-   */
-  sku?: string | null;
-  /**
-   * خاموش یعنی «همیشه موجود».
-   */
-  trackInventory?: boolean | null;
-  /**
-   * برای کالاهای عادی با پرداخت کم می‌شود؛ موجودی منوی مبدأ فقط همگام‌سازی می‌شود.
-   */
-  inventory?: number | null;
   body?: {
     root: {
       type: string;
@@ -1872,6 +1854,20 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
+   * برای خودتان؛ روی سایت نمایش داده نمی‌شود.
+   */
+  sku?: string | null;
+  /**
+   * EAN/UPC یا بارکد داخلی فروشگاه.
+   */
+  barcode?: string | null;
+  /**
+   * دسته/برچسب محصول و دیگر طبقه‌بندی‌ها.
+   */
+  terms?: (string | TaxonomyTerm)[] | null;
+  upsells?: (string | Product)[] | null;
+  crossSells?: (string | Product)[] | null;
+  /**
    * ساده مستقیم خریده می‌شود؛ متغیر از روی تنوع‌ها؛ گروهی چند محصول را کنار هم می‌گذارد؛ خارجی به نشانی بیرونی می‌رود و در سبد بیزامیز فروخته نمی‌شود.
    */
   productType?: ('simple' | 'variable' | 'grouped' | 'external') | null;
@@ -1880,9 +1876,14 @@ export interface Product {
   externalUrl?: string | null;
   buttonText?: string | null;
   groupedProducts?: (string | Product)[] | null;
-  gallery?: (string | Media)[] | null;
+  /**
+   * ویژگی‌هایی که در تنوع استفاده می‌شوند، محورهای ساخت تنوع هستند.
+   */
   attributes?:
     | {
+        /**
+         * مثل color یا size؛ با تغییر ترتیب ویژگی‌ها عوض نمی‌شود.
+         */
         key: string;
         name: string;
         visible?: boolean | null;
@@ -1897,20 +1898,25 @@ export interface Product {
       }[]
     | null;
   /**
+   * از جدول تنوع‌ها انتخاب می‌شود؛ اولین تنوعی که خریدار بدون انتخاب می‌بیند.
+   */
+  defaultVariationKey?: string | null;
+  /**
    * خرید با «کلید» هر تنوع انجام می‌شود و سطر سفارش همان کلید و قیمت زمان خرید را نگه می‌دارد.
    */
   variations?:
     | {
+        /**
+         * از ترکیب ویژگی‌ها ساخته می‌شود و با تغییر ترتیب ویژگی‌ها عوض نمی‌شود.
+         */
         key?: string | null;
         label?: string | null;
         sku?: string | null;
-        price: number;
-        compareAtPrice?: number | null;
-        trackInventory?: boolean | null;
-        inventory?: number | null;
+        barcode?: string | null;
+        active?: boolean | null;
         image?: (string | null) | Media;
         /**
-         * نگاشت کلید ویژگی به گزینه انتخاب‌شده؛ مثل {"color":"قرمز"}.
+         * نگاشت کلید ویژگی به گزینه انتخاب‌شده.
          */
         attributeValues?:
           | {
@@ -1921,17 +1927,209 @@ export interface Product {
           | number
           | boolean
           | null;
-        active?: boolean | null;
-        weight?: string | null;
         /**
          * اگر خالی بماند وزن خود محصول یا وزن پیش‌فرض فروشگاه استفاده می‌شود.
          */
         weightGrams?: number | null;
+        weight?: string | null;
         sourceId?: string | null;
         sourceStatus?: string | null;
+        price: number;
+        /**
+         * فقط برای نمایش خط‌خورده است و به‌عنوان فروش ویژه تفسیر نمی‌شود.
+         */
+        compareAtPrice?: number | null;
+        salePrice?: number | null;
+        saleStart?: string | null;
+        saleEnd?: string | null;
+        /**
+         * قیمت فروش فعال اگر در بازه باشد؛ وگرنه قیمت عادی. هنگام خواندن محاسبه می‌شود.
+         */
+        effectivePrice?: number | null;
+        saleActive?: boolean | null;
+        discountAmount?: number | null;
+        discountPercent?: number | null;
+        /**
+         * خاموش یعنی «همیشه موجود».
+         */
+        trackInventory?: boolean | null;
+        /**
+         * موجودی فیزیکی. تغییر آن با دلیل، در تاریخچه ثبت می‌شود.
+         */
+        inventory?: number | null;
+        /**
+         * واحدهایی که سفارش‌های در انتظار نگه داشته‌اند؛ سامانه می‌نویسد.
+         */
+        reserved?: number | null;
+        lowStockThreshold?: number | null;
+        backorders?: ('no' | 'notify' | 'yes') | null;
+        /**
+         * موجودی منهای رزروشده.
+         */
+        available?: number | null;
+        stockStatus?: ('in_stock' | 'low_stock' | 'out_of_stock' | 'backorder' | 'not_tracked' | 'unknown') | null;
+        /**
+         * هر تغییر موجودی با دلیل، مقدار قبلی و بعدی و کاربر ثبت می‌شود. فقط با ذخیرهٔ خودِ محصول نوشته می‌شود.
+         */
+        adjustments?:
+          | {
+              at?: string | null;
+              before?: number | null;
+              after?: number | null;
+              delta?: number | null;
+              reason?: string | null;
+              note?: string | null;
+              actor?: string | null;
+              type?: ('manual' | 'order' | 'sync' | 'system') | null;
+              id?: string | null;
+            }[]
+          | null;
+        bizamizVariationId?: string | null;
+        sourceRevision?: string | null;
+        syncStatus?: ('synced' | 'pending' | 'syncing' | 'failed' | 'conflict' | 'disconnected') | null;
+        priceProjection?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        inventoryProjection?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * عدد صحیح، بر حسب واحد پول این سایت (پیش‌فرض: تومان).
+   */
+  price?: number | null;
+  /**
+   * اختیاری؛ با خط‌خوردگی کنار قیمت نمایش داده می‌شود و فروش ویژه محسوب نمی‌شود.
+   */
+  compareAtPrice?: number | null;
+  /**
+   * اگر کمتر از قیمت عادی باشد و در بازهٔ زمانی زیر قرار بگیرد، قیمت مؤثر همین است.
+   */
+  salePrice?: number | null;
+  saleStart?: string | null;
+  saleEnd?: string | null;
+  /**
+   * قیمت فروش فعال اگر در بازه باشد؛ وگرنه قیمت عادی. هنگام خواندن محاسبه می‌شود.
+   */
+  effectivePrice?: number | null;
+  saleActive?: boolean | null;
+  discountAmount?: number | null;
+  discountPercent?: number | null;
+  /**
+   * خاموش یعنی «همیشه موجود».
+   */
+  trackInventory?: boolean | null;
+  /**
+   * موجودی فیزیکی. برای کالاهای عادی با پرداخت کم می‌شود؛ موجودی منوی مبدأ فقط همگام می‌شود.
+   */
+  inventory?: number | null;
+  /**
+   * واحدهایی که سفارش‌های در انتظار نگه داشته‌اند؛ سامانه می‌نویسد.
+   */
+  reserved?: number | null;
+  lowStockThreshold?: number | null;
+  backorders?: ('no' | 'notify' | 'yes') | null;
+  /**
+   * موجودی منهای رزروشده.
+   */
+  available?: number | null;
+  stockStatus?: ('in_stock' | 'low_stock' | 'out_of_stock' | 'backorder' | 'not_tracked' | 'unknown') | null;
+  /**
+   * اگر موجودی را تغییر می‌دهید، دلیلش را بنویسید؛ در تاریخچه ثبت می‌شود و خودش پاک می‌شود.
+   */
+  adjustmentReason?: string | null;
+  adjustmentNote?: string | null;
+  /**
+   * هر تغییر موجودی با دلیل، مقدار قبلی و بعدی و کاربر ثبت می‌شود. فقط با ذخیرهٔ خودِ محصول نوشته می‌شود.
+   */
+  adjustments?:
+    | {
+        at?: string | null;
+        before?: number | null;
+        after?: number | null;
+        delta?: number | null;
+        reason?: string | null;
+        note?: string | null;
+        actor?: string | null;
+        type?: ('manual' | 'order' | 'sync' | 'system') | null;
+        id?: string | null;
+      }[]
+    | null;
+  length?: string | null;
+  width?: string | null;
+  height?: string | null;
+  weight?: string | null;
+  /**
+   * برای محاسبهٔ نرخ زندهٔ پست‌ریت. اگر خالی بماند، از فیلد «وزن» قدیمی یا وزن پیش‌فرض فروشگاه استفاده می‌شود.
+   */
+  weightGrams?: number | null;
+  image?: (string | null) | Media;
+  gallery?: (string | Media)[] | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  canonicalUrl?: string | null;
+  noindex?: boolean | null;
+  /**
+   * این گروه را سامانهٔ بیزامیز با کلید همین سایت می‌نویسد. قیمت و موجودی محصول متصل، تصویرِ سامانهٔ مبدأ است.
+   */
+  bizamiz?: {
+    connected?: boolean | null;
+    productId?: string | null;
+    growthEnabled?: boolean | null;
+    inventoryEnabled?: boolean | null;
+    priceSource?: ('accounting' | 'growth' | 'cms') | null;
+    inventorySource?: ('bizamiz' | 'cms') | null;
+    syncStatus?: ('synced' | 'pending' | 'syncing' | 'failed' | 'conflict' | 'disconnected') | null;
+    lastSyncedAt?: string | null;
+    syncError?: string | null;
+    priceProjection?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    inventoryProjection?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    activePromotions?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    request?: {
+      salePrice?: number | null;
+      note?: string | null;
+      requestedAt?: string | null;
+      requestedBy?: string | null;
+    };
+  };
   /**
    * برای منوی همگام‌شده: biza_miz.
    */
@@ -1970,24 +2168,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  /**
-   * دسته/برچسب محصول و دیگر طبقه‌بندی‌ها؛ هر واژه طبقه‌بندی خودش را دارد و با دسته نوشته‌ها قاطی نمی‌شود.
-   */
-  terms?: (string | TaxonomyTerm)[] | null;
-  upsells?: (string | Product)[] | null;
-  crossSells?: (string | Product)[] | null;
-  weight?: string | null;
-  length?: string | null;
-  width?: string | null;
-  height?: string | null;
-  /**
-   * برای محاسبهٔ نرخ زندهٔ پست‌ریت. اگر خالی بماند، از فیلد «وزن» قدیمی یا وزن پیش‌فرض فروشگاه استفاده می‌شود.
-   */
-  weightGrams?: number | null;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  canonicalUrl?: string | null;
-  noindex?: boolean | null;
   /**
    * رد مبدأ این سند. برای محتوای ساخته‌شده در همین‌جا سامانه «بیزامیز» می‌ماند؛ رکورد مهاجر، شناسه و نشانی اصلی وردپرس/ووکامرس را این‌جا نگه می‌دارد تا ورود مجدد بدون تکرار و قابل تطبیق باشد.
    */
@@ -8961,20 +9141,18 @@ export interface ProductsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   summary?: T;
-  image?: T;
-  price?: T;
-  compareAtPrice?: T;
-  sku?: T;
-  trackInventory?: T;
-  inventory?: T;
   body?: T;
+  sku?: T;
+  barcode?: T;
+  terms?: T;
+  upsells?: T;
+  crossSells?: T;
   productType?: T;
   virtual?: T;
   downloadable?: T;
   externalUrl?: T;
   buttonText?: T;
   groupedProducts?: T;
-  gallery?: T;
   attributes?:
     | T
     | {
@@ -8990,24 +9168,122 @@ export interface ProductsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  defaultVariationKey?: T;
   variations?:
     | T
     | {
         key?: T;
         label?: T;
         sku?: T;
-        price?: T;
-        compareAtPrice?: T;
-        trackInventory?: T;
-        inventory?: T;
+        barcode?: T;
+        active?: T;
         image?: T;
         attributeValues?: T;
-        active?: T;
-        weight?: T;
         weightGrams?: T;
+        weight?: T;
         sourceId?: T;
         sourceStatus?: T;
+        price?: T;
+        compareAtPrice?: T;
+        salePrice?: T;
+        saleStart?: T;
+        saleEnd?: T;
+        effectivePrice?: T;
+        saleActive?: T;
+        discountAmount?: T;
+        discountPercent?: T;
+        trackInventory?: T;
+        inventory?: T;
+        reserved?: T;
+        lowStockThreshold?: T;
+        backorders?: T;
+        available?: T;
+        stockStatus?: T;
+        adjustments?:
+          | T
+          | {
+              at?: T;
+              before?: T;
+              after?: T;
+              delta?: T;
+              reason?: T;
+              note?: T;
+              actor?: T;
+              type?: T;
+              id?: T;
+            };
+        bizamizVariationId?: T;
+        sourceRevision?: T;
+        syncStatus?: T;
+        priceProjection?: T;
+        inventoryProjection?: T;
         id?: T;
+      };
+  price?: T;
+  compareAtPrice?: T;
+  salePrice?: T;
+  saleStart?: T;
+  saleEnd?: T;
+  effectivePrice?: T;
+  saleActive?: T;
+  discountAmount?: T;
+  discountPercent?: T;
+  trackInventory?: T;
+  inventory?: T;
+  reserved?: T;
+  lowStockThreshold?: T;
+  backorders?: T;
+  available?: T;
+  stockStatus?: T;
+  adjustmentReason?: T;
+  adjustmentNote?: T;
+  adjustments?:
+    | T
+    | {
+        at?: T;
+        before?: T;
+        after?: T;
+        delta?: T;
+        reason?: T;
+        note?: T;
+        actor?: T;
+        type?: T;
+        id?: T;
+      };
+  length?: T;
+  width?: T;
+  height?: T;
+  weight?: T;
+  weightGrams?: T;
+  image?: T;
+  gallery?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  canonicalUrl?: T;
+  noindex?: T;
+  bizamiz?:
+    | T
+    | {
+        connected?: T;
+        productId?: T;
+        growthEnabled?: T;
+        inventoryEnabled?: T;
+        priceSource?: T;
+        inventorySource?: T;
+        syncStatus?: T;
+        lastSyncedAt?: T;
+        syncError?: T;
+        priceProjection?: T;
+        inventoryProjection?: T;
+        activePromotions?: T;
+        request?:
+          | T
+          | {
+              salePrice?: T;
+              note?: T;
+              requestedAt?: T;
+              requestedBy?: T;
+            };
       };
   menuSourceSystem?: T;
   menuSourceId?: T;
@@ -9035,18 +9311,6 @@ export interface ProductsSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  terms?: T;
-  upsells?: T;
-  crossSells?: T;
-  weight?: T;
-  length?: T;
-  width?: T;
-  height?: T;
-  weightGrams?: T;
-  metaTitle?: T;
-  metaDescription?: T;
-  canonicalUrl?: T;
-  noindex?: T;
   source?:
     | T
     | {
