@@ -49,6 +49,7 @@ import * as migration_20261205_120000_theme_showcases from './20261205_120000_th
 import * as migration_20261205_210000_showcase_job_slug from './20261205_210000_showcase_job_slug';
 import * as migration_20261206_074858_shipping_methods from './20261206_074858_shipping_methods';
 import * as migration_20261206_172723_postrate_rates from './20261206_172723_postrate_rates';
+import * as migration_20261213_075009 from './20261213_075009';
 export const migrations = [
   {
     up: migration_20260826_215740_initial_schema.up,
@@ -304,5 +305,10 @@ export const migrations = [
     up: migration_20261206_172723_postrate_rates.up,
     down: migration_20261206_172723_postrate_rates.down,
     name: '20261206_172723_postrate_rates',
+  },
+  {
+    up: migration_20261213_075009.up,
+    down: migration_20261213_075009.down,
+    name: '20261213_075009',
   },
 ];

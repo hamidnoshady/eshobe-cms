@@ -12,6 +12,7 @@ import { menuAvailability } from '@/lib/cafe-menu'
 import { formatPrice } from '@/lib/format'
 import { idOf } from '@/lib/ids'
 import { localeHref } from '@/lib/locales'
+import { effectivePriceOf } from '@/lib/product-commerce'
 import { getSiteContext } from '@/lib/site-context'
 import { findForSite } from '@/lib/site-query'
 import { paymentMethodsForSite, storeSettingsForSite } from '@/lib/store'
@@ -111,6 +112,12 @@ export const ProductGridBlock: React.FC<BlockProps> = async ({
           const state = menuAvailability(product)
           const soldOut = state !== 'available'
           const hasModifiers = (product.modifierGroups ?? []).some((group) => group.active !== false)
+          const pricing = effectivePriceOf(product as never)
+          const strikePrice = pricing.saleActive
+            ? Number(product.price ?? 0)
+            : typeof product.compareAtPrice === 'number'
+              ? product.compareAtPrice
+              : null
 
           return (
             <article
@@ -147,14 +154,13 @@ export const ProductGridBlock: React.FC<BlockProps> = async ({
 
                 <p className="mt-auto flex flex-wrap items-baseline gap-x-2">
                   <span className="text-xl font-bold">
-                    {formatPrice(product.price, currency, locale)}
+                    {formatPrice(pricing.effectivePrice, currency, locale)}
                   </span>
-                  {typeof product.compareAtPrice === 'number' &&
-                    product.compareAtPrice > Number(product.price ?? 0) && (
-                      <s className="text-sm text-muted-foreground">
-                        {formatPrice(product.compareAtPrice, currency, locale)}
-                      </s>
-                    )}
+                  {typeof strikePrice === 'number' && strikePrice > pricing.effectivePrice && (
+                    <s className="text-sm text-muted-foreground">
+                      {formatPrice(strikePrice, currency, locale)}
+                    </s>
+                  )}
                 </p>
 
                 {showBuyButton !== false && !soldOut && (
@@ -173,7 +179,7 @@ export const ProductGridBlock: React.FC<BlockProps> = async ({
                       paymentMethods={paymentMethods}
                       productId={String(product.id)}
                       shippingEnabled={shippingEnabled}
-                      unitPrice={product.price ?? undefined}
+                      unitPrice={pricing.effectivePrice || undefined}
                     />
                   )
                 )}

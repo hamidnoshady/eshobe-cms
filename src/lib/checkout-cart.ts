@@ -3,6 +3,7 @@ import type { PayloadRequest } from 'payload'
 import type { Order, Product, Site } from '@/payload-types'
 
 import { resolveModifiers } from '@/lib/cafe-menu'
+import { availableStockOf, effectivePriceOf } from '@/lib/product-commerce'
 import { findForSite } from '@/lib/site-query'
 import { parseWeightGrams } from '@/lib/shipping-weight'
 
@@ -139,7 +140,18 @@ export const resolveCheckoutCart = async ({
 
     const stockRow = variation?.trackInventory ? variation : product
     if (stockRow.trackInventory) {
-      if (!Number.isSafeInteger(stockRow.inventory) || Number(stockRow.inventory) < 0) {
+      // A connected row's authoritative availability is the platform projection;
+      // a standalone row's is on hand minus reserved units.
+      const projected = (stockRow as { inventoryProjection?: { available?: unknown } })
+        .inventoryProjection?.available
+      const available =
+        typeof projected === 'number'
+          ? projected
+          : availableStockOf(
+              (stockRow as { inventory?: unknown }).inventory,
+              (stockRow as { reserved?: unknown }).reserved,
+            )
+      if (available === null) {
         return {
           ok: false,
           refusal: refusal('not_purchasable', `tracked stock for product ${requested.productId} is unknown`),
@@ -147,7 +159,7 @@ export const resolveCheckoutCart = async ({
       }
 
       const key = `${requested.productId}:${variation?.trackInventory ? variation.key : ''}`
-      const pool = stockPools.get(key) ?? { available: Number(stockRow.inventory), quantity: 0 }
+      const pool = stockPools.get(key) ?? { available, quantity: 0 }
       pool.quantity += requested.quantity
       stockPools.set(key, pool)
     }
@@ -160,7 +172,9 @@ export const resolveCheckoutCart = async ({
       }
     }
 
-    const basePrice = Number(variation?.price ?? product.price ?? 0)
+    // The server-side answer to "what does this cost now": sale window, or the
+    // connected projection. A client price never enters this.
+    const basePrice = effectivePriceOf(product as never, (variation ?? null) as never).effectivePrice
     const unitPrice = basePrice + selection.priceDelta
     const lineSubtotal = unitPrice * requested.quantity
 

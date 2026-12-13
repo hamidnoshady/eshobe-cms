@@ -47,6 +47,11 @@ import { default as default_6b8c73566a4ddd815f05da037b04f522 } from '@/backups/a
 import { default as default_33892ec733a29445f543d750cd1e6be4 } from '@/deploy/admin/ThemeDesignSettingsField'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
+import { default as default_fecb048c54984c6c7612d9b1befc8117 } from '@/admin/fields/VariationWorkspace'
+import { default as default_980dd1f0f84ed0853a57ad7d3bdbad8d } from '@/admin/fields/VariationAttributesField'
+import { default as default_c9ff9456a8738cc8265273686bb70760 } from '@/admin/fields/CommerceAccessNote'
+import { default as default_21469930beddd9686fcafae5c21aaf27 } from '@/admin/fields/LegacyPriceNote'
+import { default as default_61aba2050c8dde9dda6e7f4fcd639947 } from '@/admin/fields/BizamizConnectionPanel'
 import { default as default_7dc1a31bf62159e94c66a5f7a883d99d } from '@/shipping/admin/StoreShippingLink'
 import { default as default_db01ba211de28ef4d13b80f36bcb94c5 } from '@/shipping/admin/ShippingMethodTools'
 import { default as default_8b13fdf8fb3c10105961bfc1f3e1d17d } from '@/shipping/admin/ShippingMethodPreview'
@@ -120,6 +125,11 @@ export const importMap = {
   "@/deploy/admin/ThemeDesignSettingsField#default": default_33892ec733a29445f543d750cd1e6be4,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
+  "@/admin/fields/VariationWorkspace#default": default_fecb048c54984c6c7612d9b1befc8117,
+  "@/admin/fields/VariationAttributesField#default": default_980dd1f0f84ed0853a57ad7d3bdbad8d,
+  "@/admin/fields/CommerceAccessNote#default": default_c9ff9456a8738cc8265273686bb70760,
+  "@/admin/fields/LegacyPriceNote#default": default_21469930beddd9686fcafae5c21aaf27,
+  "@/admin/fields/BizamizConnectionPanel#default": default_61aba2050c8dde9dda6e7f4fcd639947,
   "@/shipping/admin/StoreShippingLink#default": default_7dc1a31bf62159e94c66a5f7a883d99d,
   "@/shipping/admin/ShippingMethodTools#default": default_db01ba211de28ef4d13b80f36bcb94c5,
   "@/shipping/admin/ShippingMethodPreview#default": default_8b13fdf8fb3c10105961bfc1f3e1d17d,

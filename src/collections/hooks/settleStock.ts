@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 
 import type { Coupon, Order, Product } from '@/payload-types'
 import { isMigrationWrite } from '@/lib/migration-context'
+import { STOCK_ADJUSTMENT_REASON_CONTEXT } from './recordStockAdjustments'
 
 const idOf = (value: unknown): null | string => {
   if (!value) return null
@@ -159,14 +160,21 @@ export const settleStock: CollectionAfterChangeHook<Order> = async ({
     if (variationsChanged) data.variations = variations
 
     if (Object.keys(data).length > 0) {
-      await req.payload.update({
-        id: productId,
-        collection: 'products',
-        data: data as never,
-        depth: 0,
-        overrideAccess: true,
-        req,
-      })
+      // The product write appends its own audit row (`recordStockAdjustments`);
+      // this context is the "why" for a change nobody typed.
+      req.context[STOCK_ADJUSTMENT_REASON_CONTEXT] = after ? 'order_paid' : 'refund'
+      try {
+        await req.payload.update({
+          id: productId,
+          collection: 'products',
+          data: data as never,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+      } finally {
+        delete req.context[STOCK_ADJUSTMENT_REASON_CONTEXT]
+      }
     }
   }
 

@@ -7,6 +7,7 @@ import { Media } from '@/components/Media'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { formatPrice } from '@/lib/format'
 import { menuAvailability } from '@/lib/cafe-menu'
+import { availableStockOf, effectivePriceOf } from '@/lib/product-commerce'
 import { getSiteContext } from '@/lib/site-context'
 import { paymentMethodsForSite, storeSettingsForSite } from '@/lib/store'
 import { uiString } from '@/lib/ui-strings'
@@ -44,13 +45,19 @@ export const ProductDetail: React.FC<{ slug: string; variantKey?: string }> = as
     : undefined
   if (isVariable && !variation) notFound()
 
-  const price = variation?.price ?? product.price
-  const compareAtPrice = variation?.compareAtPrice ?? product.compareAtPrice
+  const pricing = effectivePriceOf(product as never, (variation ?? null) as never)
+  const price = pricing.effectivePrice
+  const compareAtPrice = pricing.saleActive
+    ? Number(variation?.price ?? product.price ?? 0)
+    : (variation?.compareAtPrice ?? product.compareAtPrice)
   const image = variation?.image ?? product.image
   const stockRow = variation?.trackInventory ? variation : product
   const stock =
-    stockRow.trackInventory && typeof stockRow.inventory === 'number'
-      ? Math.max(0, stockRow.inventory)
+    stockRow.trackInventory
+      ? availableStockOf(
+          (stockRow as { inventory?: unknown }).inventory,
+          (stockRow as { reserved?: unknown }).reserved,
+        )
       : null
   const availability = menuAvailability({ menuAvailability: product.menuAvailability, inventory: stockRow.inventory, trackInventory: stockRow.trackInventory })
   const soldOut = availability !== 'available'
@@ -134,7 +141,7 @@ export const ProductDetail: React.FC<{ slug: string; variantKey?: string }> = as
                   locale={locale}
                   paymentMethods={paymentMethods}
                   products={[{
-                    id: String(product.id), title: product.title, price: product.price,
+                    id: String(product.id), title: product.title, price: product.price ?? 0,
                     image: null, menuAvailability: product.menuAvailability, productType: product.productType,
                     trackInventory: product.trackInventory, inventory: product.inventory, categoryIds: [],
                     modifierGroups: product.modifierGroups ?? [],
