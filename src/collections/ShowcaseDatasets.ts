@@ -4,6 +4,12 @@ import { platformAdmin } from '@/access/platformAdmin'
 import { hiddenFromCustomers, PLATFORM_GROUPS } from '@/admin/visibility'
 
 /**
+ * Set by the boot seed on the one write that realigns a drifted row with its tracked
+ * file. Every other update stays behind the immutable-revision guard below.
+ */
+export const SHOWCASE_DATASET_REPAIR_CONTEXT_KEY = 'bizamizShowcaseDatasetRepair'
+
+/**
  * A versioned, platform-owned demo dataset.
  *
  * One row per (key, version). Themes never own a copy: every theme that declares
@@ -166,7 +172,8 @@ export const ShowcaseDatasets: CollectionConfig<'showcase-datasets'> = {
         if (!data) return data
         // A dataset revision is immutable once written. Changing it in place would
         // silently move every showcase that reads it; a new version is a new row.
-        if (operation === 'update' && originalDoc) {
+        // The seed's own drift repair is the one deliberate exception, and it warns.
+        if (operation === 'update' && originalDoc && req.context?.[SHOWCASE_DATASET_REPAIR_CONTEXT_KEY] !== true) {
           for (const field of ['key', 'version', 'checksum', 'data', 'siteType']) {
             if (data[field] !== undefined && JSON.stringify(data[field]) !== JSON.stringify(originalDoc[field])) {
               throw new Error('محتوای یک نسخهٔ داده نمایشی تغییرناپذیر است؛ نسخهٔ تازه بسازید.')

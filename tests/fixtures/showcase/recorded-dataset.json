@@ -1,0 +1,72 @@
+{
+  "key": "recorded-fixture",
+  "version": 1,
+  "siteType": "store",
+  "locales": ["fa", "en"],
+  "defaultLocale": "fa",
+  "currency": "IRT",
+  "name": { "fa": "فروشگاه ثبت‌شده", "en": "Recorded Shop" },
+  "slug": "recorded-shop",
+  "branding": {
+    "displayName": { "fa": "فروشگاه ثبت‌شده", "en": "Recorded Shop" },
+    "shortName": { "fa": "ثبت‌شده", "en": "Recorded" },
+    "tagline": { "fa": "یک قاب ثابت", "en": "One fixed frame" },
+    "logo": "logo.svg"
+  },
+  "design": { "primary": "#4b3a2f", "accent": "#8a6a4f", "radius": "md", "lineHeight": 1.8 },
+  "bindings": {
+    "home": { "type": "page", "id": "page-home" },
+    "contact": { "type": "page", "id": "page-contact" },
+    "heroImage": { "type": "media", "id": "hero.jpg" }
+  },
+  "verifyPaths": ["/", "/about", "/products/clay-vase"],
+  "collections": {
+    "pages": {
+      "fa": [
+        {
+          "id": "page-home",
+          "slug": "home",
+          "title": "خانه",
+          "_status": "published",
+          "layout": [{ "blockType": "content", "columns": [{ "size": "full" }] }]
+        },
+        {
+          "id": "page-contact",
+          "slug": "contact",
+          "title": "تماس",
+          "_status": "published",
+          "layout": []
+        }
+      ],
+      "en": [
+        {
+          "id": "page-home",
+          "slug": "home",
+          "title": "Home",
+          "_status": "published",
+          "layout": [{ "blockType": "content", "columns": [{ "size": "full" }] }]
+        },
+        {
+          "id": "page-contact",
+          "slug": "contact",
+          "title": "Contact",
+          "_status": "published",
+          "layout": []
+        }
+      ]
+    },
+    "products": {
+      "fa": [
+        { "id": "product-clay-vase", "slug": "clay-vase", "title": "گلدان سفالی", "price": 480000, "inventory": 12 }
+      ],
+      "en": [
+        { "id": "product-clay-vase", "slug": "clay-vase", "title": "Clay Vase", "price": 480000, "inventory": 12 }
+      ]
+    }
+  },
+  "media": {
+    "logo.svg": { "alt": { "fa": "نشان", "en": "Mark" }, "mimeType": "image/svg+xml", "width": 256, "height": 256 },
+    "hero.jpg": { "alt": { "fa": "تصویر", "en": "Image" }, "mimeType": "image/jpeg", "width": 900, "height": 675 }
+  },
+  "notes": "Recorded fixture for the checksum contract. Do not edit; add a new fixture instead."
+}

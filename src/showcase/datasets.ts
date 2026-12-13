@@ -4,6 +4,7 @@ import path from 'node:path'
 
 import type { Payload } from 'payload'
 
+import { SHOWCASE_DATASET_REPAIR_CONTEXT_KEY } from '@/collections/ShowcaseDatasets'
 import type { ThemeManifest } from '@/lib/deploy/manifest'
 
 /**
@@ -54,6 +55,7 @@ export type ShowcaseDatasetData = {
 export type SeedSummary = {
   activated: string[]
   created: string[]
+  repaired: string[]
   skipped: number
   versions: { key: string; version: number }[]
 }
@@ -253,13 +255,39 @@ const listDatasetFiles = async (): Promise<{ key: string; version: number }[]> =
   return found
 }
 
+/** The row fields a dataset file owns. Shared by create and the same-version repair. */
+const rowFieldsFor = (
+  key: string,
+  entry: { checksum: string; data: ShowcaseDatasetData; version: number },
+): Record<string, unknown> => ({
+  checksum: entry.checksum,
+  currency: entry.data.currency,
+  data: entry.data as unknown as Record<string, unknown>,
+  defaultLocale: entry.data.defaultLocale,
+  immutableKey: `${key}@v${entry.version}`,
+  key,
+  locales: entry.data.locales,
+  mediaManifest: entry.data.media,
+  notes: entry.data.notes ?? null,
+  siteType: entry.data.siteType,
+  verifyPaths: entry.data.verifyPaths,
+  version: entry.version,
+})
+
 /**
  * Idempotent seed. Writes a row only when its `(key, version)` does not exist, and
  * activates the highest version unless it is already active. A partial run is
  * repaired by running it again: checksums make a half-created row detectable.
+ *
+ * The checksum is a change detector, not the identity: a row whose tracked file
+ * changed under the same version (which the earlier deployments did before the
+ * immutable-revision rule was enforced) is repaired in place with a warning. A
+ * *different* version is still a new row, and a legitimate content change still
+ * needs one — the repair only keeps a drifted row aligned with the file the repo
+ * ships instead of blocking every future seed behind a dead-end error.
  */
 export const seedShowcaseDatasets = async (payload: Payload): Promise<SeedSummary> => {
-  const summary: SeedSummary = { activated: [], created: [], skipped: 0, versions: [] }
+  const summary: SeedSummary = { activated: [], created: [], repaired: [], skipped: 0, versions: [] }
   const files = await listDatasetFiles()
   const byKey = new Map<string, { data: ShowcaseDatasetData; checksum: string; version: number }[]>()
 
@@ -293,7 +321,22 @@ export const seedShowcaseDatasets = async (payload: Payload): Promise<SeedSummar
       const row = existing.docs[0] as unknown as Record<string, unknown> | undefined
       if (row) {
         if (String(row.checksum ?? '') !== entry.checksum) {
-          payload.logger.error(`showcase dataset ${immutableKey} exists with a different checksum; bump the version.`)
+          // Reported, never silent: the row is rewritten to the tracked revision under
+          // its existing version, so a deployment that changed a published dataset in
+          // place does not block every later seed. Publishing a genuinely new revision
+          // still means a new version directory.
+          payload.logger.warn(
+            `showcase dataset ${immutableKey} changed under the same version; storing the tracked revision. Bump the version to publish a new revision.`,
+          )
+          await payload.update({
+            collection: 'showcase-datasets',
+            context: { [SHOWCASE_DATASET_REPAIR_CONTEXT_KEY]: true },
+            data: rowFieldsFor(key, entry) as never,
+            depth: 0,
+            id: String(row.id),
+            overrideAccess: true,
+          })
+          summary.repaired.push(immutableKey)
           continue
         }
         summary.skipped += 1
@@ -301,21 +344,7 @@ export const seedShowcaseDatasets = async (payload: Payload): Promise<SeedSummar
       }
       await payload.create({
         collection: 'showcase-datasets',
-        data: {
-          checksum: entry.checksum,
-          currency: entry.data.currency,
-          data: entry.data as unknown as Record<string, unknown>,
-          defaultLocale: entry.data.defaultLocale,
-          immutableKey,
-          key,
-          locales: entry.data.locales,
-          mediaManifest: entry.data.media,
-          notes: entry.data.notes ?? null,
-          siteType: entry.data.siteType,
-          status: 'draft',
-          verifyPaths: entry.data.verifyPaths,
-          version: entry.version,
-        } as never,
+        data: { ...rowFieldsFor(key, entry), status: 'draft' } as never,
         depth: 0,
         overrideAccess: true,
       })
