@@ -107,6 +107,41 @@ describe('Caddy domain authorization', () => {
     expect(response.headers.get('cache-control')).toBe('no-store')
   })
 
+  it('refuses an ambiguous verified alias claimed by two active sites', async () => {
+    const { req } = request('shared.example.com', [
+      {
+        domain: 'one.example.com',
+        domainVerified: true,
+        domains: [{ hostname: 'shared.example.com', verified: true }],
+        id: '1',
+      },
+      {
+        domain: 'two.example.com',
+        domainVerified: true,
+        domains: [{ hostname: 'shared.example.com', verified: true }],
+        id: '2',
+      },
+    ])
+
+    const response = await domainCheck.handler!(req as never)
+    expect(response.status).toBe(404)
+  })
+
+  it('authorizes a verified alias while a direct-mode deployment holds only the primary', async () => {
+    const { req } = request('www.client.example.com', [
+      {
+        domain: 'client.example.com',
+        domainVerified: true,
+        domains: [{ hostname: 'www.client.example.com', verified: true }],
+        id: '1',
+        renderedBy: 'deployment',
+      },
+    ])
+    // The deployment hostname lookup is for the primary only, so the alias is not
+    // one of the direct-mode hosts taken off the edge.
+    expect((await domainCheck.handler!(req as never)).status).toBe(200)
+  })
+
   it('refuses the control-plane host without querying the database', async () => {
     vi.stubEnv('NEXT_PUBLIC_SERVER_URL', 'https://admin.example.com')
     const { req, find } = request('admin.example.com', [{ id: '1' }])
@@ -179,4 +214,3 @@ describe('Caddy domain authorization', () => {
     })
   })
 })
-

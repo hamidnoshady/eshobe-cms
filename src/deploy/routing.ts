@@ -1,6 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 
 import { idOf } from '@/lib/ids'
+import { verifiedAliasHostnames } from '@/lib/domains'
 import { renderThemeRoutes, writeThemeRoutes } from '@/lib/deploy/theme-routes.mjs'
 
 /**
@@ -97,11 +98,10 @@ export const buildRoutingTable = async (
 
     routes.push({ host, upstream })
 
-    for (const alias of Array.isArray(site.domains) ? site.domains : []) {
-      const entry = alias as { hostname?: unknown; verified?: unknown }
-      if (entry?.verified === true && entry.hostname) {
-        routes.push({ host: String(entry.hostname), upstream })
-      }
+    for (const alias of verifiedAliasHostnames(
+      site as unknown as Parameters<typeof verifiedAliasHostnames>[0],
+    )) {
+      routes.push({ host: alias, upstream })
     }
   }
 
@@ -109,8 +109,7 @@ export const buildRoutingTable = async (
 }
 
 export type RegenerationResult =
-  | { count: number; file: string; outcome: 'unchanged' | 'written' }
-  | { outcome: 'disabled' }
+  { count: number; file: string; outcome: 'unchanged' | 'written' } | { outcome: 'disabled' }
 
 const routesFile = (): null | string => process.env.THEME_ROUTES_FILE?.trim() || null
 
@@ -121,7 +120,8 @@ export const regenerateThemeRoutes = async (payload: Payload): Promise<Regenerat
 
   const routes = await buildRoutingTable(payload)
   const rendered = renderThemeRoutes(routes, { source: 'eshobe-cms (in-process)' })
-  for (const warning of rendered.skipped) payload.logger.warn({ msg: `theme routes: skipped ${warning}` })
+  for (const warning of rendered.skipped)
+    payload.logger.warn({ msg: `theme routes: skipped ${warning}` })
 
   return { count: rendered.count, file, outcome: writeThemeRoutes(file, rendered.text) }
 }

@@ -1,4 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { PayloadRequest, Where } from 'payload'
+
+import { normalizeDomain, siteHostnames, verifiedAliasHostnames } from '@/lib/domains'
 
 import {
   encryptDeploySecret,
@@ -1085,7 +1087,12 @@ export const runDeployment = async (
         )
       }
       if (holders.data.some((holder) => holder.uuid === appUuid)) {
-        domains = [deployOrigin(siteDomain), ...stagingDomains]
+        const aliases = await directBindingAliases(req, site, deployment)
+        domains = [
+          deployOrigin(siteDomain),
+          ...aliases.map((alias) => deployOrigin(alias)),
+          ...stagingDomains,
+        ]
       }
     }
 
@@ -1392,8 +1399,62 @@ const siteApplicationUuids = async (req: PayloadRequest, siteId: string): Promis
   return owned
 }
 
-const withoutHost = (domains: string[], host: string): string[] =>
-  domains.filter((domain) => hostOfDomain(domain) !== host)
+const withoutHosts = (domains: string[], hosts: string[]): string[] =>
+  domains.filter((domain) => !hosts.includes(hostOfDomain(domain)))
+
+/**
+ * Verified alias hostnames a direct-mode application may also answer on.
+ *
+ * Derived from the site's persisted state at the moment of the write — never from a
+ * request — and only while the site is active, its canonical primary is verified
+ * and this deployment was built for that primary. An alias persisted on any other
+ * site (a legacy duplicate or a cross-tenant row) is dropped: alias binding fails
+ * closed rather than guessing an owner.
+ */
+export const directBindingAliases = async (
+  req: PayloadRequest,
+  site: Record<string, unknown>,
+  deployment: Record<string, unknown>,
+): Promise<string[]> => {
+  if (String(site.status ?? '') !== 'active') return []
+  if (site.domainVerified !== true) return []
+
+  const primary = normalizeDomain(String(site.domain ?? ''))
+  if (!primary) return []
+  if (normalizeDomain(String(deployment.domain ?? '')) !== primary) return []
+
+  const aliases = verifiedAliasHostnames(
+    site as unknown as Parameters<typeof verifiedAliasHostnames>[0],
+  )
+  if (!aliases.length) return []
+
+  const { docs } = await req.payload.find({
+    collection: 'sites',
+    depth: 0,
+    limit: 100,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    where: {
+      and: [
+        { id: { not_equals: String(site.id) } },
+        {
+          or: aliases.flatMap((hostname) => [
+            { domain: { equals: hostname } },
+            { 'domains.hostname': { equals: hostname } },
+          ]) as unknown as Where[],
+        },
+      ],
+    },
+  })
+
+  const taken = new Set<string>()
+  for (const other of docs as unknown as Parameters<typeof siteHostnames>[0][]) {
+    for (const hostname of siteHostnames(other)) taken.add(hostname)
+  }
+
+  return aliases.filter((hostname) => !taken.has(hostname))
+}
 
 export type DomainMove =
   | { state: 'held' }
@@ -1428,20 +1489,43 @@ export const moveSiteDomain = async (
     return { message: 'دامنهٔ سایت یا اپلیکیشن این استقرار مشخص نیست.', state: 'refused' }
   }
   const host = hostOfDomain(siteDomain)
+  const aliases = await directBindingAliases(req, site, deployment)
+  const hosts = [host, ...aliases]
 
-  const holders = await client.applicationsHoldingHost(host)
-  if (!holders.ok) {
-    return { message: `خواندن دامنه‌های Coolify ناموفق بود: ${holders.message}`, state: 'refused' }
+  const holdersByHost = new Map<string, { domains: string[]; name: string; uuid: string }[]>()
+  for (const candidate of hosts) {
+    const holders = await client.applicationsHoldingHost(candidate)
+    if (!holders.ok) {
+      return {
+        message: `خواندن دامنه‌های Coolify ناموفق بود: ${holders.message}`,
+        state: 'refused',
+      }
+    }
+    holdersByHost.set(candidate, holders.data)
   }
-  if (holders.data.some((holder) => holder.uuid === appUuid)) return { state: 'held' }
 
   const owned = await siteApplicationUuids(req, String(site.id))
-  const foreign = holders.data.filter((holder) => !owned.has(holder.uuid))
-  if (foreign.length) {
+  for (const candidate of hosts) {
+    const foreign = (holdersByHost.get(candidate) ?? []).filter((holder) => !owned.has(holder.uuid))
+    if (foreign.length) {
+      return {
+        message: `دامنهٔ ${candidate} در Coolify به اپلیکیشن «${foreign
+          .map((holder) => holder.name || holder.uuid)
+          .join('، ')}» تعلق دارد که متعلق به این سایت نیست؛ انتقال خودکار انجام نشد.`,
+        state: 'refused',
+      }
+    }
+  }
+
+  const missing = hosts.filter(
+    (candidate) => !(holdersByHost.get(candidate) ?? []).some((holder) => holder.uuid === appUuid),
+  )
+  if (!missing.length) return { state: 'held' }
+
+  const existingApp = await client.applicationDomains(appUuid)
+  if (!existingApp.ok) {
     return {
-      message: `دامنهٔ ${host} در Coolify به اپلیکیشن «${foreign
-        .map((holder) => holder.name || holder.uuid)
-        .join('، ')}» تعلق دارد که متعلق به این سایت نیست؛ انتقال خودکار انجام نشد.`,
+      message: `خواندن دامنه‌های اپلیکیشن ناموفق بود: ${existingApp.message}`,
       state: 'refused',
     }
   }
@@ -1451,8 +1535,17 @@ export const moveSiteDomain = async (
     for (const holder of released) await client.setDomains(holder.uuid, holder.domains)
   }
 
-  for (const holder of holders.data) {
-    const result = await client.setDomains(holder.uuid, withoutHost(holder.domains, host))
+  // Release only the hostnames this application does not hold yet from the site's
+  // other applications.
+  const holdersToRelease = new Map<string, { domains: string[]; uuid: string }>()
+  for (const candidate of missing) {
+    for (const holder of holdersByHost.get(candidate) ?? []) {
+      if (holder.uuid === appUuid || holdersToRelease.has(holder.uuid)) continue
+      holdersToRelease.set(holder.uuid, { domains: holder.domains, uuid: holder.uuid })
+    }
+  }
+  for (const holder of holdersToRelease.values()) {
+    const result = await client.setDomains(holder.uuid, withoutHosts(holder.domains, missing))
     if (!result.ok) {
       await putBack()
       return {
@@ -1463,7 +1556,10 @@ export const moveSiteDomain = async (
     released.push(holder)
   }
 
-  const ownDomains = [deployOrigin(host), ...(ownHost ? [deployOrigin(ownHost)] : [])]
+  const ownDomains = [
+    ...hosts.map((candidate) => deployOrigin(candidate)),
+    ...(ownHost && !hosts.includes(ownHost) ? [deployOrigin(ownHost)] : []),
+  ]
   const assigned = await client.setDomains(appUuid, ownDomains)
   if (!assigned.ok) {
     await putBack()
@@ -1475,7 +1571,7 @@ export const moveSiteDomain = async (
 
   const restarted = await client.restart(appUuid)
   if (!restarted.ok) {
-    await client.setDomains(appUuid, withoutHost(ownDomains, host))
+    await client.setDomains(appUuid, existingApp.data)
     await putBack()
     return {
       message: `راه‌اندازی مجدد پوسته روی دامنه ناموفق بود: ${restarted.message}`,
@@ -1537,22 +1633,30 @@ export const returnSiteDomain = async (
   if (!target) return
   const client = new CoolifyClient(target)
   const host = hostOfDomain(String(site.domain))
+  const aliases = await directBindingAliases(req, site, deployment)
+  const hosts = [host, ...aliases]
 
-  const holders = await client.applicationsHoldingHost(host)
-  if (!holders.ok) return
-  const failedHolder = holders.data.find((holder) => holder.uuid === failedApp)
-  if (!failedHolder) return
+  const failed = await client.applicationDomains(failedApp)
+  if (!failed.ok) return
+  const failedDomains = failed.data
+  if (!failedDomains.some((domain) => hostOfDomain(domain) === host)) return
+  const movedHosts = hosts.filter((candidate) =>
+    failedDomains.some((domain) => hostOfDomain(domain) === candidate),
+  )
 
   const serving = await client.applicationDomains(servingApp)
   if (!serving.ok) return
   const servingDomains = serving.data
 
-  await client.setDomains(failedApp, withoutHost(failedHolder.domains, host))
-  await client.setDomains(servingApp, [deployOrigin(host), ...withoutHost(servingDomains, host)])
+  await client.setDomains(failedApp, withoutHosts(failedDomains, movedHosts))
+  await client.setDomains(servingApp, [
+    ...movedHosts.map((candidate) => deployOrigin(candidate)),
+    ...withoutHosts(servingDomains, movedHosts),
+  ])
   await client.stop(failedApp)
 
   req.payload.logger.warn({
-    msg: `deployment ${deploymentId}: failed after domain cut-over; ${host} returned to ${servingApp}`,
+    msg: `deployment ${deploymentId}: failed after domain cut-over; ${movedHosts.join(', ')} returned to ${servingApp}`,
   })
 }
 

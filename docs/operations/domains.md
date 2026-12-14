@@ -22,7 +22,10 @@ canonical tags, OG URLs, `robots.txt`, and sitemaps all use it. A verified alias
 preserves the requested path and query string but responds with a permanent 308
 redirect to the primary hostname. This prevents duplicate indexing and split
 analytics. Pending aliases do not resolve a tenant and cannot request a
-certificate.
+certificate. In `direct` (Coolify) mode the verified aliases are also attached to
+the site's theme application in Coolify so that it serves TLS for them; the
+application's own hostnames never include an unverified, stale, suspended,
+ambiguous or cross-tenant alias.
 
 Changing the primary hostname clears **دامنهٔ اصلی تأیید شده** automatically;
 changing the hostname in an existing alias clears that alias's verification. The
