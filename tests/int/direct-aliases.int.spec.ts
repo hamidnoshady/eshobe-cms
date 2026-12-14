@@ -400,6 +400,14 @@ afterAll(async () => {
   vi.unstubAllGlobals()
   const siteIds = [alphaId, betaId].filter(Boolean)
   if (siteIds.length) {
+    // A live deployment records one billing usage event for its site. Delete those rows
+    // before the fixtures go away, otherwise the site relation is nulled and the pending
+    // row is later leased by billing.int.spec.ts, which requires every outbox row to have a site.
+    await payload.delete({
+      collection: 'billing-usage-outbox',
+      overrideAccess: true,
+      where: { site: { in: siteIds } },
+    })
     await payload.delete({
       collection: 'site-deployments',
       overrideAccess: true,
