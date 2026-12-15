@@ -165,7 +165,7 @@ hand-made row (no artifact, no application hostname) is a row that can only fail
 | Mode | Customer DNS | Coolify app answers on | Caddy | `renderedBy` after success |
 |---|---|---|---|---|
 | `edge` *(legacy)* | Caddy | `<site-key>-<key>.<wildcard>` only | proxies **pages** of the customer domain to the app; `/api/*` stays on `web:3000` | `deployment` |
-| `direct` | Coolify | `<site-key>-<key>.<wildcard>`, plus the customer domain once healthy (§5 step 5) | not in the path any more | `deployment` |
+| `direct` | Coolify | `<site-key>-<key>.<wildcard>`, plus the customer domain and its verified aliases once healthy (§5 step 5) | not in the path any more | `deployment` |
 
 - The `preview` mode is retired. Rows that used it are history (`removed`/`stopped`), are
   not returned by the console API and can no longer be created, redeployed or rolled back
@@ -231,15 +231,19 @@ POST …/deployment ─► queued ─► creating ─► building ─► verifyi
 5. **Take the domain** (`direct` only, `moveSiteDomain`). A `direct` application is
    created on its own hostname only: the customer's domain usually still belongs to the
    theme being replaced, and Coolify refuses a hostname two applications claim
-   (`Domain conflicts detected`). Once the build is healthy, the domain is removed from
-   the configuration of the site's application that holds it — whose *running* container
-   keeps its routing labels and goes on serving — added to this one, and this one is
-   restarted (no rebuild). The row goes back to `building` to follow that restart, then
-   through the health check again, and only then is promoted. So switching a site from
-   one theme to another, and back, works every time and without a gap. A domain held by
-   an application that is not this site's is never taken: the row fails and says whose it
-   is. If the deployment fails after taking the domain, `returnSiteDomain` gives the
-   domain back to the site's active application and stops the failed one.
+   (`Domain conflicts detected`). Once the build is healthy, the domain — plus the site's
+   *verified* aliases, which are persisted on the active site and not claimed by any
+   other tenant — is removed from the configuration of the site's application that holds
+   it (whose *running* container keeps its routing labels and goes on serving), added to
+   this one, and this one is restarted (no rebuild). The row goes back to `building` to
+   follow that restart, then through the health check again, and only then is promoted.
+   Unverified, stale, suspended, ambiguous and cross-tenant aliases are never attached.
+   So switching a site from one theme to another, and back, works every time and without
+   a gap. A domain or alias held by an application that is not this site's is never
+   taken: the row fails and says whose it is. If the deployment fails after taking the
+   domain, `returnSiteDomain` gives the moved domains back to the site's active
+   application and stops the failed one. A redeploy that reuses an application already
+   holding the domain re-points it with the same verified aliases.
 6. **Promote** — the row becomes `live` first, then what it replaces is stopped (every
    other production row of the site), then the package's design defaults are copied only
    if this is the first successful adoption of a different theme, then

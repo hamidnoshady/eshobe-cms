@@ -85,6 +85,64 @@ export const siteHostMatch = (
   return { canonical: false, hostname: normalized, verified: true }
 }
 
+export type HostOwner<T> = { match: SiteHostMatch; site: T }
+
+/**
+ * Resolve one hostname to exactly one owning site.
+ *
+ * A hostname is owned by at most one site (global uniqueness), so more than one
+ * match is corrupt or legacy data, not a tie to break: fail closed by returning
+ * `null` rather than serving whichever row Postgres happened to return first.
+ * A single site with both its primary and alias spelling of the host resolves to
+ * the canonical match.
+ */
+export const ownerOfHost = <T extends DomainSite & { domainVerified?: boolean | null }>(
+  sites: T[],
+  host: string,
+): HostOwner<T> | null => {
+  const normalized = hostFromHeader(host)
+  if (!normalized) return null
+
+  const matches: HostOwner<T>[] = []
+  for (const site of sites) {
+    const match = siteHostMatch(site, normalized)
+    if (match) matches.push({ match, site })
+  }
+
+  if (!matches.length) return null
+
+  const distinct = new Set(
+    matches.map(({ site }) => {
+      const id = (site as { id?: unknown }).id
+      return id !== undefined && id !== null ? `id:${String(id)}` : site
+    }),
+  )
+  if (distinct.size !== 1) return null
+
+  return matches.find(({ match }) => match.canonical) ?? matches[0]!
+}
+
+/**
+ * Canonical persisted alias hostnames a site is allowed to serve: normalized,
+ * valid, individually verified, deduplicated, and never the primary's spelling.
+ * Sorted so the Coolify domain list it feeds is deterministic.
+ */
+export const verifiedAliasHostnames = (site: DomainSite): string[] => {
+  const primary = normalizeDomain(String(site.domain ?? ''))
+  const seen = new Set<string>()
+  const hosts: string[] = []
+
+  for (const alias of site.domains ?? []) {
+    if (alias?.verified !== true || typeof alias.hostname !== 'string') continue
+    const host = normalizeDomain(alias.hostname)
+    if (!host || host === primary || !isValidDomain(host) || seen.has(host)) continue
+    seen.add(host)
+    hosts.push(host)
+  }
+
+  return hosts.sort()
+}
+
 /** All persisted hosts for friendly validation and collision diagnostics. */
 export const siteHostnames = (site: DomainSite): string[] => [
   normalizeDomain(site.domain),

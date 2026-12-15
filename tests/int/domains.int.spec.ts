@@ -4,8 +4,10 @@ import {
   domainAliasForHost,
   isValidDomain,
   normalizeDomain,
+  ownerOfHost,
   siteHostMatch,
   siteHostnames,
+  verifiedAliasHostnames,
 } from '@/lib/domains'
 
 const site = {
@@ -49,5 +51,33 @@ describe('tenant domain helpers', () => {
       'www.acme.example.com',
       'shop.acme.example.com',
     ])
+  })
+
+  it('returns canonical, persisted verified aliases only', () => {
+    expect(
+      verifiedAliasHostnames({
+        domain: 'Acme.Example.Com.',
+        domains: [
+          { hostname: 'WWW.Acme.Example.Com.', verified: true },
+          { hostname: 'acme.example.com', verified: true },
+          { hostname: 'shop.acme.example.com', verified: false },
+          { hostname: 'bad_host.example.com', verified: true },
+          { hostname: 'www.acme.example.com', verified: true },
+        ],
+      }),
+    ).toEqual(['www.acme.example.com'])
+  })
+
+  it('resolves one hostname to exactly one owner and fails closed when two sites match', () => {
+    const other = {
+      domain: 'other.example.com',
+      domainVerified: true,
+      domains: [{ hostname: 'www.acme.example.com', id: 'x', verified: true }],
+      id: 'other',
+    }
+
+    expect(ownerOfHost([{ ...site, id: 'acme' }], 'WWW.ACME.EXAMPLE.COM')?.site.id).toBe('acme')
+    expect(ownerOfHost([{ ...site, id: 'acme' }], 'shop.acme.example.com')).toBeNull()
+    expect(ownerOfHost([{ ...site, id: 'acme' }, other], 'www.acme.example.com')).toBeNull()
   })
 })

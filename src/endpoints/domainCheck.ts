@@ -1,6 +1,6 @@
 import type { Endpoint } from 'payload'
 
-import { isValidDomain, normalizeDomain, siteHostMatch } from '@/lib/domains'
+import { isValidDomain, normalizeDomain, ownerOfHost } from '@/lib/domains'
 
 /**
  * Caddy's on-demand TLS ask contract: it sends GET ?domain=example.com and
@@ -81,27 +81,28 @@ export const domainCheck: Endpoint = {
       }
     }
 
-    const authorised = docs.some((site) => {
-      const match = siteHostMatch(site, domain)
+    const owner = ownerOfHost(
+      docs as unknown as {
+        domain: string
+        domainVerified?: boolean | null
+        renderedBy?: unknown
+        domains?: { hostname?: null | string; verified?: boolean | null }[] | null
+        id?: unknown
+      }[],
+      domain,
+    )
+    const authorised =
+      Boolean(owner?.match.verified) &&
+      !(owner?.site.renderedBy === 'deployment' && directModeHosts.has(domain))
 
-      if (!match || !match.verified) return false
-
-      /**
-       * Wave 11 — a site whose traffic has left this edge must not burn a
-       * certificate here.
-       *
-       * `renderedBy: 'deployment'` in `direct` mode means the customer's DNS points
-       * at Coolify, which terminates TLS itself. An ask still arriving for that
-       * hostname is either a stale DNS record or a stranger pointing a name at this
-       * server — and issuing for it would spend the CA rate limit on a certificate
-       * nothing will ever present. `edge` mode is unaffected: Caddy is still the
-       * edge there and still needs the certificate, which is exactly why that mode
-       * is the recommended one (`docs/operations/theme-deployments.md` §5).
-       */
-      if (site.renderedBy === 'deployment' && directModeHosts.has(domain)) return false
-
-      return true
-    })
+    /**
+     * A matching row is not enough: an ambiguous hostname owned by more than one
+     * active site `ownerOfHost` refuses (null), and an unverified alias never matched.
+     *
+     * A site whose traffic has left this edge (`renderedBy: 'deployment'` with a live
+     * direct deployment holding the hostname) must not burn a certificate here; in
+     * direct mode Coolify/Traefik terminates TLS for the app's domains instead.
+     */
 
     return authorised
       ? Response.json(

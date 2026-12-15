@@ -1,6 +1,6 @@
 import type { CollectionAfterChangeHook } from 'payload'
 
-import { normalizeDomain } from '@/lib/domains'
+import { normalizeDomain, verifiedAliasHostnames } from '@/lib/domains'
 import { idOf } from '@/lib/ids'
 
 import { requestThemeRoutesRegeneration } from './routing'
@@ -57,11 +57,7 @@ type SiteShape = {
 }
 
 const verifiedAliases = (site: SiteShape): string =>
-  (Array.isArray(site.domains) ? site.domains : [])
-    .filter((row) => (row as { verified?: unknown })?.verified === true)
-    .map((row) => normalizeDomain(String((row as { hostname?: unknown })?.hostname ?? '')))
-    .sort()
-    .join(',')
+  verifiedAliasHostnames(site as unknown as Parameters<typeof verifiedAliasHostnames>[0]).join(',')
 
 export const siteDeploymentLifecycle: CollectionAfterChangeHook = async ({
   doc,
@@ -89,7 +85,9 @@ export const siteDeploymentLifecycle: CollectionAfterChangeHook = async ({
           msg: `site ${siteId} ${String(next.status)}: could not stop deployments ${failed.join(', ')} — stop them from the deployment console`,
         })
       } else if (stopped.length) {
-        req.payload.logger.info({ msg: `site ${siteId} ${String(next.status)}: stopped ${stopped.length} deployment(s)` })
+        req.payload.logger.info({
+          msg: `site ${siteId} ${String(next.status)}: stopped ${stopped.length} deployment(s)`,
+        })
       }
     } catch (error) {
       req.payload.logger.error({
@@ -106,7 +104,10 @@ export const siteDeploymentLifecycle: CollectionAfterChangeHook = async ({
     verifiedAliases(previous) !== verifiedAliases(next) ||
     previous.renderedBy !== next.renderedBy
 
-  if (routingChanged && (previous.renderedBy === 'deployment' || next.renderedBy === 'deployment')) {
+  if (
+    routingChanged &&
+    (previous.renderedBy === 'deployment' || next.renderedBy === 'deployment')
+  ) {
     requestThemeRoutesRegeneration(req, `site ${siteId} lifecycle/domain change`)
   }
 

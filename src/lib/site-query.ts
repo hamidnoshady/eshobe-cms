@@ -16,7 +16,7 @@ import { cache } from 'react'
 
 import type { Site } from '@/payload-types'
 
-import { hostFromHeader, siteHostMatch } from './domains'
+import { hostFromHeader, ownerOfHost } from './domains'
 import { PUBLIC_SITE_DATA_REVALIDATE_SECONDS, siteTag } from './site-cache'
 
 export { siteTag }
@@ -107,12 +107,9 @@ const findSiteByHost = async (
     },
   })
 
-  for (const site of docs) {
-    const match = siteHostMatch(site, normalized)
-    if (match) return { canonical: match.canonical, site }
-  }
+  const owner = ownerOfHost(docs as (Site & { domainVerified?: boolean | null })[], normalized)
 
-  return null
+  return owner ? { canonical: owner.match.canonical, site: owner.site } : null
 }
 
 /**
