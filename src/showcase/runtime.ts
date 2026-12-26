@@ -393,7 +393,11 @@ export const showcaseRuntime = async (input: ShowcaseRuntimeInput): Promise<Resp
 
   if (!locale) return respond({ error: 'unknown-locale' }, 404, noStore)
 
-  for (const forbidden of ['draft', 'overrideAccess', 'site', 'siteId', 'tenant']) {
+  if (params.getAll('draft').some((value) => value !== 'false')) {
+    return respond({ error: 'unsupported-parameter' }, 400, noStore)
+  }
+
+  for (const forbidden of ['overrideAccess', 'site', 'siteId', 'tenant']) {
     if (params.has(forbidden)) return respond({ error: 'unsupported-parameter' }, 400, noStore)
   }
 
