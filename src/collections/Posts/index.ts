@@ -25,6 +25,7 @@ import { Code } from '../../blocks/Code/config'
 import { MediaBlockInline } from '../../blocks/MediaBlock/config'
 import { MediaGrid } from '../../blocks/MediaGrid/config'
 import { revalidateSiteDoc, revalidateSiteDocDelete } from '../../hooks/revalidateSiteDoc'
+import { generateSlugBeforeValidation } from '../../hooks/generateSlugBeforeValidation'
 import { uniqueSlugPerSite } from '../../hooks/uniqueSlugPerSite'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
@@ -303,7 +304,7 @@ export const Posts: CollectionConfig<'posts'> = {
     // Access only checked that a site key exists — never trust the payload's own
     // `site` value on a key-authorized write.
     beforeChange: [forceApiKeySite],
-    beforeValidate: [enforceQuota('posts'), uniqueSlugPerSite, validatePostRelations],
+    beforeValidate: [enforceQuota('posts'), generateSlugBeforeValidation, uniqueSlugPerSite, validatePostRelations],
   },
   versions: {
     drafts: {
