@@ -21,21 +21,25 @@ const CONFIG_KEYS = [
   'forcePathStyle',
   'provider',
   'region',
-  'secretAccessKey',
   'storageMode',
 ] as const
 
 const changedConfig = (data: Row, originalDoc: Row | undefined): boolean => {
   if (data.clearCredentials === true) return true
   const typedSecret = data.secretAccessKey
-  if (typeof typedSecret === 'string' && typedSecret.trim()) return true
+  if (
+    typeof typedSecret === 'string' &&
+    typedSecret.trim() &&
+    typedSecret !== originalDoc?.secretAccessKey
+  ) {
+    return true
+  }
 
-  return CONFIG_KEYS.some((key) => {
-    if (key === 'secretAccessKey') return false
-    if (!(key in data)) return false
-    return data[key] !== originalDoc?.[key]
-  })
+  return CONFIG_KEYS.some((key) => key in data && data[key] !== originalDoc?.[key])
 }
+
+const hasFullStorageAccess = (row: Row): boolean =>
+  row.writeAccessOk === true && row.readAccessOk === true && row.deleteAccessOk === true
 
 /** Normalise provider defaults and vet the endpoint before save. */
 export const normaliseStorageConnection: CollectionBeforeChangeHook = async ({ data }) => {
@@ -135,7 +139,13 @@ export const requireFullHealthBeforeEnable: CollectionBeforeChangeHook = async (
 
   // A scheduled check recording degraded health on an active connection is not an activation.
   const patch = req.context?.[STORAGE_HEALTH_PATCH_CONTEXT_KEY] as Row | undefined
-  if (originalDoc?.enabled === true && patch?.healthStatus === 'degraded') return data
+  if (
+    originalDoc?.enabled === true &&
+    patch?.healthStatus === 'degraded' &&
+    hasFullStorageAccess({ ...originalDoc, ...data })
+  ) {
+    return data
+  }
 
   const id = originalDoc?.id as string | undefined
   if (!id) return data
@@ -148,18 +158,8 @@ export const requireFullHealthBeforeEnable: CollectionBeforeChangeHook = async (
     req,
   })) as unknown as Row | null
 
-  const merged = { ...stored, ...(data as Row) } as Row
-  const healthStatus = String(merged?.healthStatus ?? '')
-  const writeOk = merged?.writeAccessOk
-  const readOk = merged?.readAccessOk
-  const deleteOk = merged?.deleteAccessOk
-
-  if (
-    healthStatus !== 'healthy' ||
-    writeOk !== true ||
-    readOk !== true ||
-    deleteOk !== true
-  ) {
+  const merged = { ...stored, ...(data as Row) }
+  if (merged.healthStatus !== 'healthy' || !hasFullStorageAccess(merged)) {
     throw new APIError(
       'برای فعال‌سازی، ابتدا «خودآزمایی کامل» را با موفقیت اجرا کنید (نوشتن، خواندن و حذف).',
       400,

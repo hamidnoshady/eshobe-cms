@@ -367,8 +367,9 @@ export const StorageConnections: CollectionConfig<'storage-connections'> = {
     afterDelete: [clearStorageCacheAfterDelete],
     beforeChange: [
       normaliseStorageConnection,
-      encryptStorageCredentials,
+      // Check the submitted key before encryption fills in the stored value on every save.
       invalidateStorageHealthOnChange,
+      encryptStorageCredentials,
       deactivateOtherStorageConnections,
       assertConnectionUsable,
       mergeContextStorageHealth,

@@ -151,7 +151,7 @@ describe('storage connections collection', () => {
     expect(second?.bucket).toBe(first?.bucket ?? undefined)
   })
 
-  it('skips an untested active row and records degradation once it is fully tested', async () => {
+  it('preserves the full test on quick checks and invalidates it when the secret rotates', async () => {
     const row = await payload.create({
       collection: 'storage-connections',
       data: {
@@ -200,6 +200,25 @@ describe('storage connections collection', () => {
         readAccessOk: true,
         writeAccessOk: true,
       })
+
+      const rotated = await payload.update({
+        collection: 'storage-connections',
+        data: { enabled: false, secretAccessKey: 'replacement-secret' },
+        id: row.id,
+        overrideAccess: true,
+      })
+      expect(rotated).toMatchObject({
+        deleteAccessOk: false,
+        healthStatus: 'retest_required',
+        readAccessOk: false,
+        writeAccessOk: false,
+      })
+      await expect(payload.update({
+        collection: 'storage-connections',
+        data: { enabled: true },
+        id: row.id,
+        overrideAccess: true,
+      })).rejects.toThrow(/خودآزمایی کامل/)
     } finally {
       await payload.update({
         collection: 'storage-connections', data: { enabled: false }, id: row.id, overrideAccess: true,
