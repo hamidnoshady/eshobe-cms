@@ -14,16 +14,18 @@ import { runQuickStorageTest } from './health'
  * Full Put/Get/Delete diagnostics run only manually (or before activation).
  */
 export const storageHealthCheck = async (req: PayloadRequest): Promise<{ checked: boolean }> => {
-  let connection
-  try {
-    connection = await getActiveConnection(req)
-  } catch {
-    return { checked: false }
-  }
-
-  if (!connection) return { checked: false }
+  const connection = await getActiveConnection(req)
+  if (!connection?.fullTestPassed) return { checked: false }
 
   const result = await runQuickStorageTest(connection, freshStorageClient(connection))
+  if (!result.ok) {
+    req.payload.logger.error({
+      msg: 'storage health check failed for the active connection',
+      connectionId: connection.id,
+      errorCode: result.errorCode,
+      errorCategory: result.errorCategory,
+    })
+  }
   const now = new Date().toISOString()
 
   await req.payload.update({

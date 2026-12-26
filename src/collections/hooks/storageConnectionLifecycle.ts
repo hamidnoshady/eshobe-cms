@@ -133,6 +133,10 @@ export const requireFullHealthBeforeEnable: CollectionBeforeChangeHook = async (
   const enabling = (data as Row)?.enabled === true
   if (!enabling) return data
 
+  // A scheduled check recording degraded health on an active connection is not an activation.
+  const patch = req.context?.[STORAGE_HEALTH_PATCH_CONTEXT_KEY] as Row | undefined
+  if (originalDoc?.enabled === true && patch?.healthStatus === 'degraded') return data
+
   const id = originalDoc?.id as string | undefined
   if (!id) return data
 

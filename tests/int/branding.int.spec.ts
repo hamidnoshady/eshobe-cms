@@ -107,6 +107,14 @@ describe('Bizamiz CMS branding', () => {
     expect(config.i18n.fallbackLanguage).toBe('fa')
   })
 
+  it('wires the Bizamiz graphics to the admin logo and icon slots', async () => {
+    const config = await configPromise
+    expect(config.admin.components?.graphics).toMatchObject({
+      Icon: '@/admin/BizamizGraphics#Icon',
+      Logo: '@/admin/BizamizGraphics#Logo',
+    })
+  })
+
   it('sends mail as Bizamiz CMS', () => {
     const source = readFileSync(path.join(root, 'src/payload.config.ts'), 'utf8')
     expect(source.match(/defaultFromName: 'Bizamiz CMS'/g)).toHaveLength(2)

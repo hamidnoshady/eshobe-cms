@@ -57,18 +57,19 @@ const buildClient = (connection: StorageConnection): S3Client => {
   return client
 }
 
-type CachedConnection = { connection: null | StorageConnection; fetchedAt: number }
+type ActiveConnection = StorageConnection & { fullTestPassed: boolean }
+type CachedConnection = { connection: null | ActiveConnection; fetchedAt: number }
 
 let cached: CachedConnection | undefined
 
 export const getActiveConnection = async (
   req: PayloadRequest,
-): Promise<null | StorageConnection> => {
+): Promise<null | ActiveConnection> => {
   const now = Date.now()
   if (cached && now - cached.fetchedAt < CONNECTION_TTL_MS) return cached.connection
 
   req.context[STORAGE_SECRET_READ_CONTEXT_KEY] = true
-  let connection: null | StorageConnection = null
+  let connection: null | ActiveConnection = null
   try {
     const { docs } = await req.payload.find({
       collection: 'storage-connections',
@@ -100,6 +101,8 @@ export const getActiveConnection = async (
         bucket: String(row.bucket ?? ''),
         endpoint: String(row.endpoint ?? ''),
         forcePathStyle: row.forcePathStyle !== false,
+        fullTestPassed:
+          row.writeAccessOk === true && row.readAccessOk === true && row.deleteAccessOk === true,
         id: String(row.id),
         name: String(row.name ?? ''),
         provider: isStorageProviderId(row.provider) ? row.provider : 'arvancloud',

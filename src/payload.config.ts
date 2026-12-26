@@ -244,6 +244,10 @@ export default buildConfig({
       // is an access boundary — both re-check the role and run tenant-scoped.
       beforeDashboard: ['@/admin/OperatorDashboard', '@/admin/CustomerDashboard'],
       beforeLogin: ['@/components/BeforeLogin'],
+      graphics: {
+        Icon: '@/admin/BizamizGraphics#Icon',
+        Logo: '@/admin/BizamizGraphics#Logo',
+      },
       // Drops the sidebar and app header for the POS's edit modal (cookie-keyed, SSR).
       header: ['@/admin/EmbedChrome'],
       /**
