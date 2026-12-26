@@ -203,6 +203,44 @@ describe('the showcase runtime', () => {
     expect(page.docs.map((doc) => doc.id).sort()).toEqual(['product-espresso', 'product-latte'])
   })
 
+  it.each(['draft=false', 'draft=false&draft=false'])('serves pages with %s', async (query) => {
+    const dataset = (await loadDatasetFile('cafe-menu', 2))!
+    const response = await showcaseRuntime({
+      dataset,
+      locale: 'fa',
+      origin: 'https://cms.bizamiz.ir',
+      params: new URLSearchParams(query),
+      path: 'api/pages',
+      payload: {} as never,
+      showcase: { id: 'x' },
+    })
+    expect(response.status).toBe(200)
+  })
+
+  it.each([
+    'draft=true',
+    'draft=1',
+    'draft=',
+    'draft=false&draft=true',
+    'overrideAccess=true',
+    'site=x',
+    'siteId=x',
+    'tenant=x',
+  ])('rejects unsupported page query %s', async (query) => {
+    const dataset = (await loadDatasetFile('cafe-menu', 2))!
+    const response = await showcaseRuntime({
+      dataset,
+      locale: 'fa',
+      origin: 'https://cms.bizamiz.ir',
+      params: new URLSearchParams(query),
+      path: 'api/pages',
+      payload: {} as never,
+      showcase: { id: 'x' },
+    })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'unsupported-parameter' })
+  })
+
   it('rejects writes and checkout', async () => {
     const dataset = (await loadDatasetFile('cafe-menu', 2))!
     const response = await showcaseRuntime({
