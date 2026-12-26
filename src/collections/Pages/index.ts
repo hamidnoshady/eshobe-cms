@@ -174,6 +174,9 @@ export const Pages: CollectionConfig<'pages'> = {
         interval: 375,
       },
       schedulePublish: true,
+      // Payload otherwise creates a blank draft just by opening /create. With validation,
+      // the first save is explicit; autosave resumes once the document has an ID.
+      validate: true,
     },
     maxPerDoc: 50,
   },

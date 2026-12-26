@@ -191,10 +191,14 @@ export const validateProductCommerce: CollectionBeforeValidateHook = async ({
     errors.push({ message: 'موجودی رزروشده باید عدد صحیح غیرمنفی باشد.', path: 'reserved' })
   }
 
-  const defaultKey =
-    (typeof row.defaultVariationKey === 'string' && row.defaultVariationKey.trim()) ||
-    (typeof stored.defaultVariationKey === 'string' && stored.defaultVariationKey.trim()) ||
-    ''
+  // A partial update may omit the field, but an explicit null/empty value clears it
+  // when the editor removes the default variation. Do not revive the deleted key.
+  const incomingDefault = row.defaultVariationKey
+  const defaultKey = typeof incomingDefault === 'string'
+    ? incomingDefault.trim()
+    : incomingDefault === null
+      ? ''
+      : typeof stored.defaultVariationKey === 'string' ? stored.defaultVariationKey.trim() : ''
   if (defaultKey) {
     const effectiveVariations = variations ??
       (Array.isArray(stored.variations) ? (stored.variations as Record<string, unknown>[]) : [])

@@ -1,9 +1,11 @@
 'use client'
 
 import { SelectInput, useField, useFormFields } from '@payloadcms/ui'
-import React from 'react'
+import React, { useMemo } from 'react'
 
-import { localizedText, variationAxes, type ProductAttribute } from '@/lib/product-commerce'
+import { localizedText, variationAxes } from '@/lib/product-commerce'
+
+import { readVariationAttributes } from './variationFormState'
 
 /**
  * The attribute combination of one variation, as selects instead of raw JSON.
@@ -16,7 +18,7 @@ import { localizedText, variationAxes, type ProductAttribute } from '@/lib/produ
  */
 export const VariationAttributesField: React.FC<{ path: string }> = ({ path }) => {
   const fields = useFormFields(([all]) => all)
-  const attributes = (fields.attributes?.value ?? []) as ProductAttribute[]
+  const attributes = useMemo(() => readVariationAttributes(fields), [fields])
   const valuesPath = path.replace(/\.attributeEditor$/, '.attributeValues')
   const { setValue, value } = useField<Record<string, unknown>>({ path: valuesPath })
   const current = value && typeof value === 'object' && !Array.isArray(value) ? value : {}

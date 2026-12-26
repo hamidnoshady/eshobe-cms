@@ -91,11 +91,129 @@ test.describe('Admin Panel', () => {
     await expect(page.getByText('مستاجر')).toHaveCount(0)
   })
 
-  test('can open the create-page form', async () => {
-    await page.goto('http://localhost:3000/admin/collections/pages/create')
+  test('keeps New Page, Post and Product routes unsaved until an explicit draft save', async () => {
+    for (const slug of ['pages', 'posts', 'products']) {
+      await page.goto(`http://localhost:3000/admin/collections/${slug}/create`)
+      await expect(page.locator('input[name="title"]')).toBeVisible({ timeout: 30_000 })
+      await expect(page).toHaveURL(new RegExp(`/admin/collections/${slug}/create(?:\\?.*)?$`))
+      const save = page.locator('#action-save-draft')
+      await expect(save).toBeEnabled()
+      const response = page.waitForResponse((result) =>
+        result.request().method() === 'POST' && new URL(result.url()).pathname === `/api/${slug}`,
+      )
+      await save.click()
+      expect((await response).status()).toBe(400)
+      await expect(page).toHaveURL(new RegExp(`/admin/collections/${slug}/create(?:\\?.*)?$`))
+    }
+  })
 
-    await expect(page).toHaveURL(/\/admin\/collections\/pages\/[a-zA-Z0-9-_]+/, { timeout: 30_000 })
-    await expect(page.locator('input[name="title"]')).toBeVisible({ timeout: 30_000 })
+  test('shows persisted variations and adds a native row in the product editor', async () => {
+    const slug = `editor-variations-${Date.now()}`
+    const siteResponse = await page.request.post('http://localhost:3000/api/sites', {
+      data: { name: 'Editor variations', slug, domain: `${slug}.example.com`, type: 'store' },
+    })
+    expect(siteResponse.ok(), await siteResponse.text()).toBe(true)
+    const site = (await siteResponse.json()).doc as { id: string }
+    let productId: string | undefined
+    try {
+      const response = await page.request.post('http://localhost:3000/api/products?draft=true', {
+        data: {
+          site: site.id,
+          title: 'Editor variation fixture',
+          slug: `editor-variation-${Date.now()}`,
+          price: 1000,
+          productType: 'variable',
+          attributes: [{ key: 'color', name: 'Color', usedForVariation: true, options: [{ value: 'Red' }, { value: 'Blue' }] }],
+          defaultVariationKey: 'red',
+          variations: [{ key: 'red', label: 'Persisted red', price: 1200, active: true, attributeValues: { color: 'Red' } }],
+        },
+      })
+      expect(response.ok(), await response.text()).toBe(true)
+      productId = ((await response.json()).doc as { id: string }).id
+      await page.goto(`http://localhost:3000/admin/collections/products/${productId}`)
+      const workspace = page.locator('.bizamiz-list')
+      await expect(workspace.getByText('Persisted red', { exact: true })).toBeVisible({ timeout: 30_000 })
+      await expect(workspace.getByRole('button', { name: 'پیش‌فرض', exact: true })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByText(/هنوز تنوعی ساخته نشده است/)).toHaveCount(0)
+      await page.getByRole('button', { name: 'افزودن تنوع دستی', exact: true }).click()
+      await expect(workspace.locator('.bizamiz-list__row')).toHaveCount(2)
+      await expect.poll(async () => {
+        const saved = await page.request.get(`http://localhost:3000/api/products/${productId}?draft=true&depth=0`)
+        const data = await saved.json()
+        return data.variations?.length
+      }, { timeout: 30_000 }).toBe(2)
+      await page.reload()
+      await expect(workspace.locator('.bizamiz-list__row')).toHaveCount(2, { timeout: 30_000 })
+      await expect(workspace.getByText('Persisted red', { exact: true })).toBeVisible()
+      await workspace.locator('.bizamiz-list__row').filter({ hasText: 'Persisted red' }).getByRole('button', { name: 'حذف', exact: true }).click()
+      await expect.poll(async () => {
+        const saved = await page.request.get(`http://localhost:3000/api/products/${productId}?draft=true&depth=0`)
+        const data = await saved.json()
+        return { count: data.variations?.length, defaultKey: data.defaultVariationKey }
+      }, { timeout: 30_000 }).toEqual({ count: 1, defaultKey: null })
+      await expect(workspace.getByText('Persisted red', { exact: true })).toHaveCount(0)
+    } finally {
+      if (productId) await page.request.delete(`http://localhost:3000/api/products/${productId}`)
+      await page.request.delete(`http://localhost:3000/api/sites/${site.id}`)
+      await page.goto('http://localhost:3000/admin', { waitUntil: 'domcontentloaded' }).catch(() => {})
+    }
+  })
+
+  test('keeps hidden Lexical helpers from widening the shared editors', async () => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    for (const slug of ['pages', 'posts', 'products']) {
+      await page.goto(`http://localhost:3000/admin/collections/${slug}/create`)
+      const editor = page.locator('.rich-text-lexical .editor').first()
+      await expect(editor).toBeVisible({ timeout: 60_000 })
+      await expect(editor.locator('.link-editor')).toBeAttached({ timeout: 30_000 })
+      await expect(editor.locator('.draggable-block-menu')).toBeAttached({ timeout: 30_000 })
+      const widths = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }))
+      expect(widths.scroll).toBeLessThanOrEqual(widths.client + 1)
+      expect(await editor.locator('.link-editor').evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+      expect(await editor.locator('.draggable-block-menu').evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+    }
+  })
+
+  test('keeps the RTL sale calendar and mobile Page/Post tabs inside 360×640', async () => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    try {
+      for (const slug of ['pages', 'posts']) {
+        await page.goto(`http://localhost:3000/admin/collections/${slug}/create`)
+        const tabs = page.locator('.tabs-field__tabs-wrap').first()
+        await expect(tabs).toBeVisible({ timeout: 30_000 })
+        const tab = tabs.locator('.tabs-field__tab-button').first()
+        expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        expect(await tabs.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto')
+        if (slug === 'posts') {
+          expect(await tabs.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
+          await page.getByRole('button', { name: 'سئو', exact: true }).click()
+          await expect(page.getByRole('button', { name: 'سئو', exact: true })).toBeVisible()
+        }
+      }
+
+      await page.goto('http://localhost:3000/admin/collections/products/create')
+      // Payload lazy-renders the row children only when their zero-height wrapper
+      // approaches the viewport; scroll to an existing sibling first.
+      await page.locator('input[name="salePrice"]').scrollIntoViewIfNeeded()
+      const field = page.locator('#field-saleStart')
+      await expect(field).toBeAttached({ timeout: 30_000 })
+      await field.scrollIntoViewIfNeeded()
+      await field.locator('.jdp__input').click()
+      const calendar = page.getByRole('dialog', { name: 'تقویم' })
+      await expect(calendar).toBeVisible()
+      const bounds = (await calendar.boundingBox())!
+      expect(bounds.x).toBeGreaterThanOrEqual(8)
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(352)
+      expect(bounds.y).toBeGreaterThanOrEqual(8)
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(632)
+      for (const name of ['قبلی', 'بعدی']) {
+        const button = (await calendar.getByRole('button', { name }).boundingBox())!
+        expect(button.x).toBeGreaterThanOrEqual(8)
+        expect(button.x + button.width).toBeLessThanOrEqual(352)
+      }
+    } finally {
+      await page.setViewportSize({ width: 1440, height: 900 }).catch(() => {})
+    }
   })
 
   test('translates plugin field labels instead of printing their i18n keys', async () => {
@@ -139,12 +257,13 @@ test.describe('Admin Panel', () => {
     // made before that refresh is discarded, so let the page settle first.
     await page.waitForLoadState('networkidle')
     await field.locator('.jdp__input').click()
+    const calendar = page.getByRole('dialog', { name: 'تقویم' })
     // days → months → years, then back down: year, month, day.
-    await field.locator('.jdp__title').click()
-    await field.locator('.jdp__title').click()
-    await field.locator('.jdp__cell', { hasText: '۱۴۰۵' }).click()
-    await field.locator('.jdp__cell', { hasText: 'فروردین' }).click()
-    await field.locator('.jdp__grid--days .jdp__cell', { hasText: /^۱$/ }).click()
+    await calendar.locator('.jdp__title').click()
+    await calendar.locator('.jdp__title').click()
+    await calendar.locator('.jdp__cell', { hasText: '۱۴۰۵' }).click()
+    await calendar.locator('.jdp__cell', { hasText: 'فروردین' }).click()
+    await calendar.locator('.jdp__grid--days .jdp__cell', { hasText: /^۱$/ }).click()
 
     await expect(field.locator('.jdp__input')).toContainText('۱ فروردین ۱۴۰۵')
   })

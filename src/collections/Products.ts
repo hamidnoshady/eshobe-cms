@@ -1119,6 +1119,8 @@ export const Products: CollectionConfig<'products'> = {
     drafts: {
       /** Same interval as pages — see the note in `src/collections/Pages/index.ts`. */
       autosave: { interval: 375 },
+      // Do not persist a blank draft merely by opening /create; the first save is explicit.
+      validate: true,
     },
     maxPerDoc: 25,
   },

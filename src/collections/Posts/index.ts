@@ -312,6 +312,8 @@ export const Posts: CollectionConfig<'posts'> = {
         interval: 375,
       },
       schedulePublish: true,
+      // Do not persist a blank draft merely by opening /create; the first save is explicit.
+      validate: true,
     },
     maxPerDoc: 50,
   },
