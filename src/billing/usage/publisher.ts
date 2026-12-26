@@ -38,6 +38,9 @@ export const publishUsageBatch = async (
     rejected: 0,
     transient: 0,
   }
+  // Leave the outbox untouched until a central billing destination is configured.
+  if (!process.env.CENTRAL_BILLING_URL?.trim()) return stats
+
   stats.recovered = await recoverStaleSending(req)
   const leased = await leaseOutboxBatch(req)
   stats.leased = leased.length

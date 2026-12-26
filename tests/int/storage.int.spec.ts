@@ -21,6 +21,11 @@ import { clearStorageConnectionCache, getActiveConnection } from '@/storage/conn
 import { normaliseStorageError } from '@/storage/errors'
 import { normalizeStorageEndpoint } from '@/storage/endpoint'
 import { runFullStorageTest, runQuickStorageTest } from '@/storage/health'
+import { storageHealthCheck } from '@/storage/task'
+import {
+  STORAGE_HEALTH_PATCH_CONTEXT_KEY,
+  STORAGE_HEALTH_WRITE_CONTEXT_KEY,
+} from '@/collections/hooks/storageConnectionSecrets'
 import { sitePrefix } from '@/hooks/mediaPrefix'
 import { s3ObjectStorageAdapter } from '@/storage/adapter'
 import type { StorageConnection } from '@/storage/types'
@@ -144,6 +149,82 @@ describe('storage connections collection', () => {
     clearStorageConnectionCache()
     const second = await getActiveConnection(req)
     expect(second?.bucket).toBe(first?.bucket ?? undefined)
+  })
+
+  it('preserves the full test on quick checks and invalidates it when the secret rotates', async () => {
+    const row = await payload.create({
+      collection: 'storage-connections',
+      data: {
+        accessKeyId: 'A',
+        bucket: 'scheduled-health-test',
+        enabled: true,
+        endpoint: 'https://s3.ir-thr-at1.arvanstorage.ir',
+        name: `scheduled-health-${Date.now()}`,
+        provider: 'arvancloud',
+        secretAccessKey: 'secret',
+        storageMode: 'object_storage_with_local_mirror',
+      },
+      overrideAccess: true,
+    })
+    const req = { context: {}, payload } as PayloadRequest
+
+    try {
+      expect(await storageHealthCheck(req)).toEqual({ checked: false })
+      expect(sendMock).not.toHaveBeenCalled()
+
+      await payload.update({
+        collection: 'storage-connections',
+        context: {
+          [STORAGE_HEALTH_WRITE_CONTEXT_KEY]: true,
+          [STORAGE_HEALTH_PATCH_CONTEXT_KEY]: {
+            deleteAccessOk: true,
+            healthStatus: 'healthy',
+            readAccessOk: true,
+            writeAccessOk: true,
+          },
+        },
+        data: {},
+        id: row.id,
+        overrideAccess: true,
+      })
+      sendMock.mockRejectedValue(new Error('storage unavailable'))
+
+      expect(await storageHealthCheck(req)).toEqual({ checked: true })
+      const checked = await payload.findByID({
+        collection: 'storage-connections', id: row.id, overrideAccess: true,
+      })
+      expect(checked).toMatchObject({
+        deleteAccessOk: true,
+        enabled: true,
+        healthStatus: 'degraded',
+        readAccessOk: true,
+        writeAccessOk: true,
+      })
+
+      const rotated = await payload.update({
+        collection: 'storage-connections',
+        data: { enabled: false, secretAccessKey: 'replacement-secret' },
+        id: row.id,
+        overrideAccess: true,
+      })
+      expect(rotated).toMatchObject({
+        deleteAccessOk: false,
+        healthStatus: 'retest_required',
+        readAccessOk: false,
+        writeAccessOk: false,
+      })
+      await expect(payload.update({
+        collection: 'storage-connections',
+        data: { enabled: true },
+        id: row.id,
+        overrideAccess: true,
+      })).rejects.toThrow(/خودآزمایی کامل/)
+    } finally {
+      await payload.update({
+        collection: 'storage-connections', data: { enabled: false }, id: row.id, overrideAccess: true,
+      })
+      await payload.delete({ collection: 'storage-connections', id: row.id, overrideAccess: true })
+    }
   })
 
   it('blocks deleting an enabled connection', async () => {
