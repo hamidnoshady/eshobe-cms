@@ -175,7 +175,8 @@ test.describe('Admin Panel', () => {
       await expect(helper).toHaveCSS('visibility', 'hidden')
       await expect(helper).toHaveCSS('pointer-events', 'none')
       const editable = editor.locator('[contenteditable="true"]').first()
-      await editable.click({ position: { x: 15, y: 15 } })
+      // Click the text area, not the Add block handle in the left gutter.
+      await editable.click()
       await expect(editable).toBeFocused()
     }
   })
