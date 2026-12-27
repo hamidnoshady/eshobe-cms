@@ -91,6 +91,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Fail if the committed import map is stale
         # `generate:importmap` rewrites src/app/(payload)/admin/importMap.js. A
         # contributor who adds an admin component and forgets to regenerate it
@@ -161,6 +162,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Seed database (pushes schema via Payload dev mode + writes seed data)
         run: pnpm seed
       - name: Vitest integration suites
@@ -210,6 +212,7 @@ jobs:
         run: pnpm playwright install --with-deps chromium
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Seed database (schema pushed by Payload dev-mode on first init)
         run: pnpm seed
       - name: Playwright e2e suites
