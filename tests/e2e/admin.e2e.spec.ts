@@ -171,6 +171,12 @@ test.describe('Admin Panel', () => {
       expect(widths.scroll).toBeLessThanOrEqual(widths.client + 1)
       expect(await editor.locator('.link-editor').evaluate((element) => getComputedStyle(element).transform)).toBe('none')
       expect(await editor.locator('.draggable-block-menu').evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+      const helper = editor.locator('.link-editor')
+      await expect(helper).toHaveCSS('visibility', 'hidden')
+      await expect(helper).toHaveCSS('pointer-events', 'none')
+      const editable = editor.locator('[contenteditable="true"]').first()
+      await editable.click({ position: { x: 15, y: 15 } })
+      await expect(editable).toBeFocused()
     }
   })
 

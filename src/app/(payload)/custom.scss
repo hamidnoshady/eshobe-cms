@@ -83,6 +83,8 @@ html[lang='fa'] {
   /* Lexical parks hidden helpers at -10000px, which expands RTL scrollWidth. Keep
    * them measurable and at the editor origin until Lexical restores their position. */
   transform: none !important;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (max-width: 768px) {

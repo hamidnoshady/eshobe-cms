@@ -24,7 +24,8 @@ describe('shared editor overflow and mobile tabs', () => {
     expect(hidden.selector).toContain('.inline-toolbar-popup')
     expect(declaration(hidden, 'transform')).toMatchObject({ value: 'none', important: true })
     expect(declaration(hidden, 'display')).toBeUndefined()
-    expect(declaration(hidden, 'visibility')).toBeUndefined()
+    expect(declaration(hidden, 'visibility')).toMatchObject({ value: 'hidden' })
+    expect(declaration(hidden, 'pointer-events')).toMatchObject({ value: 'none' })
 
     document.body.innerHTML = '<div class="collection-edit--products"><div class="rich-text-lexical"><div class="editor"><div class="link-editor" style="opacity: 0; transform: translate(-10000px, -10000px)"></div><button class="draggable-block-menu" style="opacity: 1; transform: translate(-8px, 20px)"></button></div></div></div>'
     const selectors = hidden.selectors
