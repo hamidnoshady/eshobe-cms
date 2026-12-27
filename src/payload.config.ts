@@ -301,6 +301,16 @@ export default buildConfig({
      */
     meta: {
       titleSuffix: 'Bizamiz CMS',
+      icons: [
+        { rel: 'icon', type: 'image/svg+xml', sizes: 'any', url: '/favicon-bizamiz-admin-light.svg' },
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          sizes: 'any',
+          media: '(prefers-color-scheme: dark)',
+          url: '/favicon-bizamiz-admin-dark.svg',
+        },
+      ],
     },
     livePreview: {
       breakpoints: [
