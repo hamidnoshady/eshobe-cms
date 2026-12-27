@@ -3,10 +3,13 @@
 import type { DateFieldClientProps } from 'payload'
 
 import { DateTimeField, FieldDescription, FieldError, FieldLabel, useField, useTranslation } from '@payloadcms/ui'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { formatDate, formatNumber } from '@/lib/format'
 import { jalaliMonthLength as jMonthLength, toGregorian, toJalali } from '@/lib/jalali'
+
+import { jalaliPopoverPosition } from './jalaliPopoverPosition'
 
 const WEEKDAYS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
 const YEAR_PAGE = 12
@@ -79,11 +82,48 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<'days' | 'months' | 'years'>('days')
   const [cursor, setCursor] = useState({ m: start.m, y: start.y })
+  const [position, setPosition] = useState<{ left: number; top: number } | null>(null)
   const root = useRef<HTMLDivElement>(null)
+  const control = useRef<HTMLButtonElement>(null)
+  const popover = useRef<HTMLDivElement>(null)
+  const popoverId = useId()
+
+  useLayoutEffect(() => {
+    if (!open) return
+    const update = () => {
+      if (!control.current || !popover.current) return
+      const viewport = window.visualViewport
+      const next = jalaliPopoverPosition(
+        control.current.getBoundingClientRect(),
+        popover.current.getBoundingClientRect(),
+        viewport
+          ? { width: viewport.width, height: viewport.height, left: viewport.offsetLeft, top: viewport.offsetTop }
+          : { width: window.innerWidth, height: window.innerHeight },
+      )
+      setPosition((current) => current?.left === next.left && current.top === next.top ? current : next)
+    }
+    update()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    if (popover.current) observer?.observe(popover.current)
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', update, true)
+    window.visualViewport?.addEventListener('resize', update)
+    window.visualViewport?.addEventListener('scroll', update)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', update, true)
+      window.visualViewport?.removeEventListener('resize', update)
+      window.visualViewport?.removeEventListener('scroll', update)
+    }
+  }, [cursor.m, cursor.y, open, view, withTime])
 
   useEffect(() => {
     if (!open) return
-    const away = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setOpen(false)
+    const away = (e: MouseEvent) => {
+      const target = e.target as Node
+      if (!root.current?.contains(target) && !popover.current?.contains(target)) setOpen(false)
+    }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('mousedown', away)
     document.addEventListener('keydown', esc)
@@ -97,6 +137,7 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
     if (locked) return
     setCursor({ m: start.m, y: start.y })
     setView('days')
+    if (!open) setPosition(null)
     setOpen((o) => !o)
   }
 
@@ -136,7 +177,16 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
       <div className="field-type__wrap" id={`field-${path.replace(/\./g, '__')}`}>
         <FieldError path={path} showError={showError} />
         <div className="jdp__control">
-          <button className="jdp__input" disabled={locked} onClick={toggle} type="button">
+          <button
+            aria-controls={open ? popoverId : undefined}
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            className="jdp__input"
+            disabled={locked}
+            onClick={toggle}
+            ref={control}
+            type="button"
+          >
             {value ? formatDate(value, 'fa', withTime ? { dateStyle: 'long', timeStyle: 'short' } : { dateStyle: 'long' }) : <span className="jdp__placeholder">انتخاب تاریخ</span>}
           </button>
           {value && !locked && !required && (
@@ -146,8 +196,16 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
           )}
         </div>
 
-        {open && (
-          <div className="jdp__popover" role="dialog">
+        {open && createPortal(
+          <div
+            aria-label="تقویم"
+            className="jdp jdp__popover"
+            dir="rtl"
+            id={popoverId}
+            ref={popover}
+            role="dialog"
+            style={{ left: position?.left, top: position?.top, visibility: position ? 'visible' : 'hidden' }}
+          >
             <div className="jdp__head">
               <button aria-label="قبلی" className="jdp__nav jdp__nav--prev" onClick={() => step(-1)} type="button">
                 <Chevron />
@@ -241,7 +299,8 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
                 />
               </div>
             )}
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
       <FieldDescription description={description} path={path} />

@@ -252,6 +252,25 @@ describe('multi-tenancy', () => {
       }
     })
 
+    it.each([
+      ['About', 'از قبل استفاده شده'],
+      ['Posts', 'بخش دیگری از سایت'],
+    ])('validates the generated page slug for %s before saving a draft', async (title, message) => {
+      await expect(payload.create({
+        collection: 'pages',
+        data: {
+          hero: { type: 'none' },
+          layout: [{ blockType: 'content', columns: [] }],
+          site: acme.id,
+          title,
+        },
+        draft: true,
+        locale: 'fa',
+      })).rejects.toMatchObject({
+        data: { errors: [expect.objectContaining({ message: expect.stringContaining(message), path: 'slug' })] },
+      })
+    })
+
     it('are generated from a Persian title, not stripped to nothing', async () => {
       const page = await payload.create({
         collection: 'pages',

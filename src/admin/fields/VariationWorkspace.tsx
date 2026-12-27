@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, SelectInput, TextInput, toast, useAuth, useField, useFormFields } from '@payloadcms/ui'
+import { Button, SelectInput, TextInput, toast, useAuth, useField, useForm, useFormFields } from '@payloadcms/ui'
 import React, { useMemo, useState } from 'react'
 
 import { userOwnsSite } from '@/lib/commerce-permissions'
@@ -10,8 +10,9 @@ import {
   MAX_VARIATIONS,
   missingCombinations,
   sameCombination,
-  type ProductAttribute,
 } from '@/lib/product-commerce'
+
+import { newVariationFields, readVariationAttributes, readVariationRows, variationFieldUpdates, type VariationRow } from './variationFormState'
 
 /**
  * The one control panel over the variations array: generate, add, reorder,
@@ -24,19 +25,6 @@ import {
  * admin classes — no new button style, no modal, no icon set.
  */
 
-type VariationRow = {
-  active?: boolean | null
-  attributeValues?: null | Record<string, unknown>
-  id?: string
-  inventory?: null | number
-  key?: null | string
-  label?: null | string
-  price?: null | number
-  salePrice?: null | number
-  trackInventory?: boolean | null
-  [key: string]: unknown
-}
-
 const parseInteger = (value: string): null | number => {
   const trimmed = value.trim()
   if (!/^\d+$/.test(trimmed)) return null
@@ -47,9 +35,10 @@ const parseInteger = (value: string): null | number => {
 const priceLabel = (value: unknown): string =>
   typeof value === 'number' && Number.isSafeInteger(value) ? formatNumber(value, 'fa') : '—'
 
-export const VariationWorkspace: React.FC = () => {
+export const VariationWorkspace: React.FC<{ schemaPath?: string }> = ({ schemaPath }) => {
   const { user } = useAuth()
   const fields = useFormFields(([all]) => all)
+  const { addFieldRow, dispatchFields, moveFieldRow, removeFieldRow, setModified } = useForm()
   const site = fields.site?.value
   const connected = Boolean(
     fields['bizamiz.connected']?.value ??
@@ -57,18 +46,18 @@ export const VariationWorkspace: React.FC = () => {
   )
   const productType = fields.productType?.value
   const productPrice = fields.price?.value as null | number | undefined
-  const attributes = (fields.attributes?.value ?? []) as ProductAttribute[]
+  const attributes = useMemo(() => readVariationAttributes(fields), [fields])
 
-  const { setValue: setVariations, value: rawVariations } = useField<VariationRow[]>({
-    path: 'variations',
-  })
   const { setValue: setDefaultKey, value: defaultKey } = useField<string>({
     path: 'defaultVariationKey',
   })
   const { setValue: setAdjustmentReason } = useField<string>({ path: 'adjustmentReason' })
 
-  const variations = useMemo(() => (Array.isArray(rawVariations) ? rawVariations : []), [rawVariations])
+  const variations = useMemo(() => readVariationRows(fields), [fields])
   const canManage = userOwnsSite(user, site) && !connected
+  const variationSchemaPath = schemaPath
+    ? [...schemaPath.split('.').slice(0, -1), 'variations'].join('.')
+    : 'products.variations'
 
   const [bulkPrice, setBulkPrice] = useState('')
   const [bulkPriceTarget, setBulkPriceTarget] = useState<'price' | 'salePrice'>('price')
@@ -86,12 +75,31 @@ export const VariationWorkspace: React.FC = () => {
     )
   }
 
-  const write = (next: VariationRow[], message: string) => {
-    if (next.length > MAX_VARIATIONS) {
-      toast.error(`بیشترین تعداد تنوع ${formatNumber(MAX_VARIATIONS, 'fa')} است.`)
-      return
+  const withinLimit = (count: number) => {
+    if (count <= MAX_VARIATIONS) return true
+    toast.error(`بیشترین تعداد تنوع ${formatNumber(MAX_VARIATIONS, 'fa')} است.`)
+    return false
+  }
+
+  const append = (rows: VariationRow[], message: string) => {
+    if (!withinLimit(variations.length + rows.length)) return
+    rows.forEach((row, index) => {
+      addFieldRow({
+        path: 'variations',
+        rowIndex: variations.length + index,
+        schemaPath: variationSchemaPath,
+        subFieldState: newVariationFields(row),
+      })
+    })
+    toast.success(message)
+  }
+
+  const update = (changes: { index: number; values: Partial<VariationRow> }[], message: string) => {
+    const updates = variationFieldUpdates(fields, changes)
+    if (Object.keys(updates).length) {
+      dispatchFields({ type: 'UPDATE_MANY', formState: updates })
+      setModified(true)
     }
-    setVariations(next)
     toast.success(message)
   }
 
@@ -136,25 +144,22 @@ export const VariationWorkspace: React.FC = () => {
       return
     }
 
-    write([...variations, ...additions], `${formatNumber(additions.length, 'fa')} تنوع ساخته شد.`)
+    append(additions, `${formatNumber(additions.length, 'fa')} تنوع ساخته شد.`)
   }
 
   const addManual = () => {
     const basePrice =
       variations.find((variation) => typeof variation.price === 'number')?.price ??
       (typeof productPrice === 'number' ? productPrice : 0)
-    write(
-      [
-        ...variations,
-        {
-          active: true,
-          attributeValues: {},
-          key: `manual-${Date.now().toString(36)}`,
-          label: '',
-          price: basePrice,
-          trackInventory: false,
-        },
-      ],
+    append(
+      [{
+        active: true,
+        attributeValues: {},
+        key: `manual-${Date.now().toString(36)}`,
+        label: '',
+        price: basePrice,
+        trackInventory: false,
+      }],
       'تنوع تازه اضافه شد. ویژگی‌ها و قیمتش را پر کنید.',
     )
   }
@@ -162,9 +167,7 @@ export const VariationWorkspace: React.FC = () => {
   const move = (index: number, direction: -1 | 1) => {
     const target = index + direction
     if (target < 0 || target >= variations.length) return
-    const next = [...variations]
-    ;[next[index], next[target]] = [next[target], next[index]]
-    setVariations(next)
+    moveFieldRow({ path: 'variations', moveFromIndex: index, moveToIndex: target })
   }
 
   const applyBulkPrice = () => {
@@ -173,8 +176,8 @@ export const VariationWorkspace: React.FC = () => {
       toast.error('قیمت باید عدد صحیح غیرمنفی باشد.')
       return
     }
-    write(
-      variations.map((variation) => ({ ...variation, [bulkPriceTarget]: parsed })),
+    update(
+      variations.map((_variation, index) => ({ index, values: { [bulkPriceTarget]: parsed } })),
       `قیمت ${bulkPriceTarget === 'price' ? 'عادی' : 'فروش ویژه'} همهٔ تنوع‌ها تنظیم شد.`,
     )
   }
@@ -186,19 +189,15 @@ export const VariationWorkspace: React.FC = () => {
       return
     }
     setAdjustmentReason(`تنظیم گروهی موجودی${bulkReason.trim() ? `: ${bulkReason.trim()}` : ''}`)
-    write(
-      variations.map((variation) => ({
-        ...variation,
-        inventory: parsed,
-        trackInventory: true,
-      })),
+    update(
+      variations.map((_variation, index) => ({ index, values: { inventory: parsed, trackInventory: true } })),
       'موجودی همهٔ تنوع‌ها تنظیم شد؛ با ذخیره در تاریخچه ثبت می‌شود.',
     )
   }
 
   const bulkToggle = (active: boolean) =>
-    write(
-      variations.map((variation) => ({ ...variation, active })),
+    update(
+      variations.map((_variation, index) => ({ index, values: { active } })),
       active ? 'همهٔ تنوع‌ها فعال شدند.' : 'همهٔ تنوع‌ها غیرفعال شدند.',
     )
 
@@ -324,6 +323,8 @@ export const VariationWorkspace: React.FC = () => {
                     </Button>
                     <Button
                       buttonStyle={variation.key && variation.key === defaultKey ? 'pill' : 'none'}
+                      disabled={!variation.key}
+                      extraButtonProps={{ 'aria-pressed': Boolean(variation.key && variation.key === defaultKey) }}
                       onClick={() => variation.key && setDefaultKey(variation.key)}
                       size="xsmall"
                       type="button"
@@ -333,10 +334,8 @@ export const VariationWorkspace: React.FC = () => {
                     <Button
                       buttonStyle="none"
                       onClick={() =>
-                        write(
-                          variations.map((row, rowIndex) =>
-                            rowIndex === index ? { ...row, active: variation.active === false } : row,
-                          ),
+                        update(
+                          [{ index, values: { active: variation.active === false } }],
                           variation.active === false ? 'تنوع فعال شد.' : 'تنوع غیرفعال شد.',
                         )
                       }
@@ -347,12 +346,11 @@ export const VariationWorkspace: React.FC = () => {
                     </Button>
                     <Button
                       buttonStyle="error"
-                      onClick={() =>
-                        write(
-                          variations.filter((_row, rowIndex) => rowIndex !== index),
-                          'تنوع از فرم حذف شد؛ با ذخیره اعمال می‌شود.',
-                        )
-                      }
+                      onClick={() => {
+                        removeFieldRow({ path: 'variations', rowIndex: index })
+                        if (variation.key && variation.key === defaultKey) setDefaultKey(null)
+                        toast.success('تنوع از فرم حذف شد؛ با ذخیره اعمال می‌شود.')
+                      }}
                       size="xsmall"
                       type="button"
                     >

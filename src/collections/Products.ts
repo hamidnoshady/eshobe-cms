@@ -13,6 +13,7 @@ import { slugifyField } from '@/lib/slug'
 import { hiddenFromOperators } from '@/admin/visibility'
 import { generatePreviewPath } from '../utilities/generatePreviewPath'
 import { revalidateSiteDoc, revalidateSiteDocDelete } from '../hooks/revalidateSiteDoc'
+import { generateSlugBeforeValidation } from '../hooks/generateSlugBeforeValidation'
 import { uniqueSlugPerSite } from '../hooks/uniqueSlugPerSite'
 import { validatePriceMinor } from '../lib/money'
 import { userOwnsSite } from '@/lib/commerce-permissions'
@@ -1119,6 +1120,8 @@ export const Products: CollectionConfig<'products'> = {
     drafts: {
       /** Same interval as pages — see the note in `src/collections/Pages/index.ts`. */
       autosave: { interval: 375 },
+      // Do not persist a blank draft merely by opening /create; the first save is explicit.
+      validate: true,
     },
     maxPerDoc: 25,
   },
@@ -1129,6 +1132,6 @@ export const Products: CollectionConfig<'products'> = {
     // Access only checked that a site key exists — never trust the payload's own
     // `site` value on a key-authorized write.
     beforeChange: [forceApiKeySite, recordStockAdjustments, stampBizamizSaleRequest],
-    beforeValidate: [forceApiKeySiteBeforeValidate, enforceQuota('products'), uniqueSlugPerSite, validateMenuSource, validateProductCommerce],
+    beforeValidate: [forceApiKeySiteBeforeValidate, enforceQuota('products'), generateSlugBeforeValidation, uniqueSlugPerSite, validateMenuSource, validateProductCommerce],
   },
 }

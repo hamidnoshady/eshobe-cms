@@ -11,6 +11,7 @@ import { hero } from '@/heros/config'
 import { slugifyField } from '@/lib/slug'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
+import { generateSlugBeforeValidation } from '../../hooks/generateSlugBeforeValidation'
 import { uniqueSlugPerSite } from '../../hooks/uniqueSlugPerSite'
 import { revalidateSiteDoc, revalidateSiteDocDelete } from '../../hooks/revalidateSiteDoc'
 import { reservedPageSlug } from '../../hooks/reservedPageSlug'
@@ -157,7 +158,7 @@ export const Pages: CollectionConfig<'pages'> = {
     beforeChange: [populatePublishedAt],
     // Quota before the slug rules: "you are out of pages on this plan" is the more
     // useful refusal, and there is no point validating a document that cannot exist.
-    beforeValidate: [enforceQuota('pages'), uniqueSlugPerSite, reservedPageSlug, validatePageParent],
+    beforeValidate: [enforceQuota('pages'), generateSlugBeforeValidation, uniqueSlugPerSite, reservedPageSlug, validatePageParent],
     afterDelete: [revalidateSiteDocDelete()],
   },
   versions: {
@@ -174,6 +175,9 @@ export const Pages: CollectionConfig<'pages'> = {
         interval: 375,
       },
       schedulePublish: true,
+      // Payload otherwise creates a blank draft just by opening /create. With validation,
+      // the first save is explicit; autosave resumes once the document has an ID.
+      validate: true,
     },
     maxPerDoc: 50,
   },
