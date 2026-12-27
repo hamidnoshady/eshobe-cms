@@ -78,8 +78,8 @@ jobs:
     env:
       # `next build` loads payload.config.ts; these placeholders are enough for the
       # build step — nothing prerenders from the DB. Mirrors Dockerfile.
-      DATABASE_URL: postgres://build:build@localhost:5432/build
-      PAYLOAD_SECRET: build-time-placeholder
+      DATABASE_URL: postgres://build:[redacted]@localhost:5432/build
+      PAYLOAD_SECRET: [redacted]
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
@@ -91,6 +91,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Fail if the committed import map is stale
         # `generate:importmap` rewrites src/app/(payload)/admin/importMap.js. A
         # contributor who adds an admin component and forgets to regenerate it
@@ -131,7 +132,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: eshobe
-          POSTGRES_PASSWORD: eshobe
+          POSTGRES_PASSWORD: [redacted]
           POSTGRES_DB: eshobe
         ports:
           - 5432:5432
@@ -144,11 +145,11 @@ jobs:
       # Integration tests boot Payload directly (getPayload) rather than going
       # through the CLI. NODE_ENV unset defaults Payload to dev/push mode, where
       # it auto-syncs the schema on first init — no manual migrate step needed.
-      DATABASE_URL: postgres://eshobe:eshobe@127.0.0.1:5432/eshobe
-      PAYLOAD_SECRET: ci-test-secret
+      DATABASE_URL: postgres://eshobe:[redacted]@127.0.0.1:5432/eshobe
+      PAYLOAD_SECRET: [redacted]
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
-      CRON_SECRET: ci-cron-secret
-      PREVIEW_SECRET: ci-preview-secret
+      CRON_SECRET: [redacted]
+      PREVIEW_SECRET: [redacted]
       PAYMENT_GATEWAY_SKIP_DNS: 'true'
       PAYMENT_GATEWAY_ALLOW_INSECURE: 'true'
     steps:
@@ -161,6 +162,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Seed database (pushes schema via Payload dev mode + writes seed data)
         run: pnpm seed
       - name: Vitest integration suites
@@ -179,7 +181,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: eshobe
-          POSTGRES_PASSWORD: eshobe
+          POSTGRES_PASSWORD: [redacted]
           POSTGRES_DB: eshobe
         ports:
           - 5432:5432
@@ -191,11 +193,11 @@ jobs:
     env:
       # `pnpm dev` runs in dev mode (NODE_ENV=development) so Payload pushes the
       # schema on first boot — no manual migrate step needed.
-      DATABASE_URL: postgres://eshobe:eshobe@127.0.0.1:5432/eshobe
-      PAYLOAD_SECRET: ci-test-secret
+      DATABASE_URL: postgres://eshobe:[redacted]@127.0.0.1:5432/eshobe
+      PAYLOAD_SECRET: [redacted]
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
-      CRON_SECRET: ci-cron-secret
-      PREVIEW_SECRET: ci-preview-secret
+      CRON_SECRET: [redacted]
+      PREVIEW_SECRET: [redacted]
       PAYMENT_GATEWAY_SKIP_DNS: 'true'
       PAYMENT_GATEWAY_ALLOW_INSECURE: 'true'
     steps:
@@ -210,6 +212,7 @@ jobs:
         run: pnpm playwright install --with-deps chromium
       - name: Generate Payload import map
         run: pnpm generate:importmap
+        timeout-minutes: 2
       - name: Seed database (schema pushed by Payload dev-mode on first init)
         run: pnpm seed
       - name: Playwright e2e suites
@@ -243,7 +246,7 @@ jobs:
           results="${{ join(needs.*.result, ' ') }}"
           echo "job results: $results"
           for result in $results; do
-            if [ "$result" != success ]; then
+            if [redacted-unscanned]; then
               echo "::error::A required CI job did not succeed ($results)."
               exit 1
             fi
