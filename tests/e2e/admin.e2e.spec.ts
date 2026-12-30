@@ -223,6 +223,32 @@ test.describe('Admin Panel', () => {
     }
   })
 
+  test('restores focus on Escape from either RTL sale calendar arrow', async () => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('http://localhost:3000/admin/collections/products/create')
+    await expect(page.locator('html')).toHaveAttribute('dir', /^rtl$/i)
+    // The date row is lazy-rendered as its preceding sale price approaches the viewport.
+    await page.locator('input[name="salePrice"]').scrollIntoViewIfNeeded()
+    const trigger = page.locator('#field-saleStart .jdp__input')
+    const nextField = page.locator('#field-saleEnd .jdp__input')
+    const calendar = page.getByRole('dialog', { name: 'تقویم' })
+    await expect(trigger).toHaveText('انتخاب تاریخ')
+
+    for (const name of ['قبلی', 'بعدی']) {
+      await trigger.press('Enter')
+      await expect(calendar).toBeVisible()
+      const arrow = calendar.getByRole('button', { name, exact: true })
+      await arrow.press('Enter')
+      await expect(arrow).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(calendar).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+      await expect(trigger).toHaveText('انتخاب تاریخ')
+      await page.keyboard.press('Tab')
+      await expect(nextField).toBeFocused()
+    }
+  })
+
   test('translates plugin field labels instead of printing their i18n keys', async () => {
     // `plugin-redirects` ships en/es/fr/ja/pt/sv and no fa, so its labels rendered as
     // raw `plugin-redirects:fromUrl` keys. Any future plugin with a thin dictionary
