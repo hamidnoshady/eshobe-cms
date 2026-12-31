@@ -124,7 +124,12 @@ const JalaliPicker: React.FC<DateFieldClientProps> = (props) => {
       const target = e.target as Node
       if (!root.current?.contains(target) && !popover.current?.contains(target)) setOpen(false)
     }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      // Move focus before removing the portaled calendar, but leave outside focus alone.
+      if (popover.current?.contains(document.activeElement)) control.current?.focus({ preventScroll: true })
+      setOpen(false)
+    }
     document.addEventListener('mousedown', away)
     document.addEventListener('keydown', esc)
     return () => {

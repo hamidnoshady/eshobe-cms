@@ -88,6 +88,27 @@ describe('Jalali popover viewport positioning', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
   })
 
+  for (const name of ['قبلی', 'بعدی']) {
+    it(`returns focus to the trigger on Escape from ${name} without changing the date`, () => {
+      mock.value = '2026-12-30T08:30:00.000Z'
+      render(<JalaliDateField {...props()} />)
+      const trigger = screen.getByRole('button', { expanded: false, name: /۱۴۰۵/ })
+      const dateText = trigger.textContent
+      fireEvent.click(trigger)
+      const arrow = screen.getByRole('button', { name })
+      arrow.focus()
+      fireEvent.click(arrow)
+      expect(document.activeElement).toBe(arrow)
+
+      fireEvent.keyDown(arrow, { key: 'Escape' })
+
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(document.activeElement).toBe(trigger)
+      expect(trigger.textContent).toBe(dateText)
+      expect(mock.setValue).not.toHaveBeenCalled()
+    })
+  }
+
   it('does not close when interacting with the portaled calendar and keeps the English fallback', () => {
     render(<JalaliDateField {...props()} />)
     fireEvent.click(screen.getByRole('button', { name: 'انتخاب تاریخ' }))
