@@ -16,7 +16,7 @@ import { getPayload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@/payload.config'
-import { MAX_SVG_BYTES } from '@/lib/svg'
+import { MAX_SVG_BYTES, validateSvgUpload } from '@/lib/svg'
 
 /**
  * What a customer may put in their media library.
@@ -41,6 +41,13 @@ let siteId: string
 const graphiteLogo = Buffer.from(
   readFileSync(new URL('../fixtures/graphite-animated-logo.svg', import.meta.url), 'utf8').trim(),
   'utf8',
+)
+
+// The exact 19,801-byte customer upload (issue #173), not the simplified fixture
+// above. Its filter graph, CSS comments, reduced-motion block and static blur must
+// survive the full Payload upload path unchanged apart from what the validator trims.
+const originalGraphiteLogo = readFileSync(
+  new URL('../fixtures/graphite-animated-logo-original.svg', import.meta.url),
 )
 
 const maliciousSvg = (inner: string) =>
@@ -146,6 +153,50 @@ describe('media uploads', () => {
     // A rasterized size is a static frame. The public site and branding settings
     // are served `doc.url`, which still carries the CSS keyframes and filters.
     expect(doc.sizes?.thumbnail?.url ?? '').not.toMatch(/\.(png|jpe?g|webp|avif)$/i)
+  })
+
+  it('accepts the exact 19,801-byte original Graphite SVG through the full upload pipeline', async () => {
+    expect(originalGraphiteLogo.byteLength).toBe(19_801)
+    const validated = validateSvgUpload(originalGraphiteLogo)
+    expect(validated.ok, validated.ok ? '' : validated.reason).toBe(true)
+    const storedLength = validated.ok ? Buffer.byteLength(validated.svg, 'utf8') : 0
+
+    const doc = await upload({
+      data: originalGraphiteLogo,
+      mimetype: 'image/svg+xml',
+      name: 'Graphite_Logo_Cinematic_Animated(2).svg',
+    })
+
+    expect(doc.mimeType).toBe('image/svg+xml')
+    expect(doc.url).toMatch(/\.svg(?:\?|$)/)
+    expect(doc.filesize).toBe(storedLength)
+    expect(doc.filesize).toBeLessThan(originalGraphiteLogo.byteLength)
+    expect(doc.sizes?.thumbnail?.url ?? '').not.toMatch(/\.(png|jpe?g|webp|avif)$/i)
+  })
+
+  it('returns the structured SVG validator reason from the upload API', async () => {
+    const failure = await upload({
+      data: maliciousSvg(
+        '<defs><filter id="f"><feImage href="https://evil.example/x.png"/></filter></defs>',
+      ),
+      mimetype: 'image/svg+xml',
+      name: 'Graphite_Logo_Cinematic_Animated(2).svg',
+    }).then(
+      () => null,
+      (error: unknown) =>
+        error as { data?: Record<string, unknown>; message?: string; status?: number },
+    )
+
+    expect(failure).not.toBeNull()
+    expect(failure?.status).toBe(400)
+    expect(failure?.message).toContain('فایل SVG پذیرفته نشد')
+    expect(failure?.data).toMatchObject({
+      code: 'svg-invalid-element',
+      feature: 'feImage',
+      validator: 'svg',
+    })
+    expect(String(failure?.data?.reason)).toContain('feImage')
+    expect(String(failure?.data?.reason)).not.toContain('<svg')
   })
 
   it.each([
